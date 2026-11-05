@@ -1,4 +1,14 @@
 pluginManagement {
-    repositories { gradlePluginPortal(); maven { url = 'https://maven.neoforged.net/releases' } }
+    repositories {
+        gradlePluginPortal()
+        maven { url = 'https://maven.neoforged.net/releases' }
+        maven { url = 'https://maven.fabricmc.net/' }
+    }
 }
+
 rootProject.name = 'mc-bridge'
+
+include 'bridge-common'
+include 'bridge-neoforge'
+include 'bridge-fabric'
+include 'bridge-forge'
