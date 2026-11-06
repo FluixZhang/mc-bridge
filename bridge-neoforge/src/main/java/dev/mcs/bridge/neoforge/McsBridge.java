@@ -43,7 +43,7 @@ public final class McsBridge implements ServerBridgeAdapter {
                 .orElse("20.4.237");
         String bridgeVersion = ModList.get().getModContainerById("mcs_bridge")
                 .map(m -> m.getModInfo().getVersion().toString())
-                .orElse("0.1.1");
+                .orElse("0.1.12");
 
         this.core = new BridgeCore("neoforge", loaderVersion, "1.20.4", bridgeVersion, this);
         if (this.core.start()) {

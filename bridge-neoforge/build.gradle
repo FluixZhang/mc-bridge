@@ -4,6 +4,10 @@ plugins {
 
 base { archivesName = 'mc-bridge-neoforge-1.20.4' }
 
+// Re-released to advertise the whole verified 20.4.x line. The module still
+// compiles against NeoForge 20.4.237; the 20.4.x patch line is binary compatible.
+version = '0.1.12'
+
 dependencies {
     implementation project(':bridge-common')
     implementation 'net.neoforged:neoforge:20.4.237'
@@ -35,12 +39,12 @@ tasks.register('releaseManifest') {
         def digest = java.security.MessageDigest.getInstance('SHA-256').digest(artifact.bytes).encodeHex().toString()
         def metadata = [
             schema: 1,
-            artifact_id: "mc-bridge-neoforge-1.20.4-20.4.237-${project.version}",
+            artifact_id: "mc-bridge-neoforge-1.20.4-20.4.x-${project.version}",
             bridge_version: project.version.toString(),
             protocol: 1,
             loader: 'neoforge',
             mc_versions: ['1.20.4'],
-            loader_versions: ['20.4.237'],
+            loader_versions: ['>=20.4.167 <=20.4.253'],
             java_major: 17,
             sha256: digest,
             size: artifact.length(),

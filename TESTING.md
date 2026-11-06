@@ -45,15 +45,15 @@ uses the explicit integration/probe commands below, not `test NO-SOURCE` as evid
 
 ## Real dedicated-server integration
 
-The published exact NeoForge 20.4.237 runtime was installed outside the build tree at
-`/data/srv/mcs/data/bridge-integration`. At the start of this revision it contained
+The published exact NeoForge 20.4.237 runtime was installed under the project test-data directory at
+`/data/srv/build/mcs/test-data/bridge-integration`. At the start of this revision it contained
 **only seed libraries**, not a running server or persistent service world. Its previously
 accepted EULA was explicitly restored for this disposable test. The harness creates a
 new offline test world, binds the game port to loopback, installs the JAR selected by
 the manifest, and launches Java 17 with only socket path and run ID as bridge settings.
 
 ```sh
-python3 mc-bridge/tests/integration.py /data/srv/mcs/data/bridge-integration
+python3 mc-bridge/tests/integration.py /data/srv/build/mcs/test-data/bridge-integration
 ```
 
 The harness verifies:

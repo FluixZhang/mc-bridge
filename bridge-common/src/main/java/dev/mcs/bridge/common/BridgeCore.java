@@ -121,9 +121,28 @@ public final class BridgeCore implements AutoCloseable {
         } else {
             result.addProperty("tps", Math.min(20, (ticks.size() - 1) / elapsed));
         }
-        result.addProperty("mspt", mspt);
+        // With no tick samples, MSPT is unknown: report null rather than a fabricated 0 ms.
+        if (ticks.isEmpty()) {
+            result.add("mspt", JsonNull.INSTANCE);
+        } else {
+            result.addProperty("mspt", mspt);
+        }
         result.addProperty("sample_ticks", ticks.size());
         result.addProperty("sample_seconds", elapsed);
+
+        // JVM 运行状况：堆/非堆内存占用由桥在 JVM 内部直接读取，比外部进程 RSS 更准确。
+        java.lang.management.MemoryUsage heap =
+                java.lang.management.ManagementFactory.getMemoryMXBean().getHeapMemoryUsage();
+        result.addProperty("jvm_heap_used", heap.getUsed());
+        result.addProperty("jvm_heap_committed", heap.getCommitted());
+        if (heap.getMax() > 0) {
+            result.addProperty("jvm_heap_max", heap.getMax());
+        }
+        java.lang.management.MemoryUsage nonHeap =
+                java.lang.management.ManagementFactory.getMemoryMXBean().getNonHeapMemoryUsage();
+        result.addProperty("jvm_nonheap_used", nonHeap.getUsed());
+        result.addProperty("jvm_threads", java.lang.management.ManagementFactory.getThreadMXBean().getThreadCount());
+        result.addProperty("jvm_uptime_ms", java.lang.management.ManagementFactory.getRuntimeMXBean().getUptime());
 
         // 调用平台适配器提取玩家及维度信息
         adapter.populateTelemetry(result);

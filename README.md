@@ -182,6 +182,6 @@ There are no fabricated TPS/MSPT values and no support claim for safely unloadin
 EULA-accepted NeoForge 20.4.237 dedicated server. It copies the built mod into that
 runtime, checks the hello/ACK gate, telemetry, commands, completion ranges, rejection
 of slash-prefixed input, reconnect identity, and clean shutdown. Use a disposable runtime
-**outside the build tree**, e.g. `/data/srv/mcs/data/bridge-integration`. The script creates
+**in the project test-data directory**, e.g. `/data/srv/build/mcs/test-data/bridge-integration`. The script creates
 an offline test world and binds the Minecraft port to loopback. Do not point it at a
 production world. See `TESTING.md` for actual release verification results.

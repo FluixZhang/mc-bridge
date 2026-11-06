@@ -1,0 +1,147 @@
+plugins {
+    id 'java-library'
+}
+
+// Forge 1.7.10 strictly requires Java 8, so this mod (and its bundled IPC/JNA
+// transport) is compiled for Java 8. The manifest declares java_major = 8.
+// Early 1.7.10 builds (e.g. 10.13.0.1150) ship asm-all-4.1, whose ClassReader
+// rejects any class file newer than Java 7 (major 51), so the jar task below
+// lowers the emitted class-file major version to 51; the code still runs on the
+// Java 8 JVM the instance uses, and Forge's mod scanner can read it.
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(17)
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 8
+}
+
+base { archivesName = 'mc-bridge-forge-1.7.10' }
+
+// This module's release version is bumped independently of the other bridge
+// modules so their hardcoded metadata stays consistent with the root version.
+// The 1.7.10 artifact is re-released to widen its verified build range to the
+// whole 10.13.x line.
+version = '0.1.12'
+
+// The 1.7.10 Forge universal jar is published without a POM, so resolve it as a
+// plain artifact from an Ivy repository. Only the compile-time Forge API is
+// needed; Minecraft is reached via SRG reflection.
+repositories {
+    ivy {
+        name = 'forgeLegacy'
+        url = 'https://maven.minecraftforge.net'
+        patternLayout {
+            artifact 'net/minecraftforge/[module]/[revision]/[module]-[revision]-universal.jar'
+        }
+        metadataSources { artifact() }
+        content { includeGroup('net.minecraftforge') }
+    }
+}
+
+// The verified Forge 1.7.10 build line. The bridge is reflection-based and only
+// uses the stable 1.7.10 FML lifecycle/tick API, so the whole 10.13.x line is
+// covered once both ends (oldest 10.13.0.1150, newest 10.13.4.1614) are verified.
+def verifiedForgeLine = '>=10.13.0.1150 <=10.13.4.1614'
+
+dependencies {
+    implementation project(':bridge-common-legacy')
+    // Compile-only Forge API (cpw.mods.fml.*). Never packaged; Forge supplies
+    // the real classes at runtime. Minecraft itself is reached via SRG
+    // reflection, so no Minecraft classes are needed at compile time.
+    compileOnly('net.minecraftforge:forge:1.7.10-10.13.2.1291') { transitive = false }
+}
+
+jar {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    // The bundled runtime classpath is produced by other projects; declare the
+    // dependency explicitly so Gradle never reads a stale/absent artifact.
+    dependsOn configurations.runtimeClasspath
+    manifest {
+        attributes(
+            'Implementation-Version': project.version,
+            'MCS-Protocol': '1'
+        )
+    }
+    // Bundle the Java 8 legacy common, gson and JNA (with native libs).
+    from({ configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) } }) {
+        exclude 'META-INF/MANIFEST.MF', 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA'
+    }
+    // Forge 1.12.2's bundled asm-debug-all-5.2 cannot parse the multi-release
+    // META-INF/versions/**/module-info.class entries that gson/JNA ship and
+    // rejects the entire jar, so strip them from the final archive.
+    doLast {
+        def archive = archiveFile.get().asFile
+        def probe = new java.util.zip.ZipFile(archive)
+        boolean hasMultiRelease = probe.entries().any { it.name.startsWith('META-INF/versions/') }
+        probe.close()
+        if (hasMultiRelease) {
+            def temp = new File(archive.parentFile, archive.name + '.tmp')
+            def out = new java.util.zip.ZipOutputStream(new java.io.FileOutputStream(temp))
+            def input = new java.util.zip.ZipFile(archive)
+            input.entries().each { entry ->
+                if (!entry.name.startsWith('META-INF/versions/')) {
+                    def copy = new java.util.zip.ZipEntry(entry.name)
+                    copy.time = 0L
+                    out.putNextEntry(copy)
+                    if (!entry.isDirectory()) out.write(input.getInputStream(entry).bytes)
+                    out.closeEntry()
+                }
+            }
+            input.close()
+            out.close()
+            archive.delete()
+            temp.renameTo(archive)
+        }
+        // Lower Java 8 class files (major 52) to major 51 so asm-all-4.1, shipped
+        // by early Forge 1.7.10 builds, can scan the mod. Runs on Java 8 regardless.
+        def lowered = new File(archive.parentFile, archive.name + '.v51')
+        def loweredOut = new java.util.zip.ZipOutputStream(new java.io.FileOutputStream(lowered))
+        def loweredIn = new java.util.zip.ZipFile(archive)
+        loweredIn.entries().each { entry ->
+            byte[] data = entry.isDirectory() ? new byte[0] : loweredIn.getInputStream(entry).bytes
+            if (!entry.isDirectory() && entry.name.endsWith('.class') && data.length >= 8
+                    && (((data[6] & 0xff) << 8) | (data[7] & 0xff)) == 52) {
+                data[6] = 0
+                data[7] = 51
+            }
+            def copy = new java.util.zip.ZipEntry(entry.name)
+            copy.time = 0L
+            loweredOut.putNextEntry(copy)
+            if (!entry.isDirectory()) loweredOut.write(data)
+            loweredOut.closeEntry()
+        }
+        loweredIn.close()
+        loweredOut.close()
+        archive.delete()
+        lowered.renameTo(archive)
+    }
+}
+
+tasks.register('releaseManifest') {
+    dependsOn tasks.jar
+    inputs.file(tasks.jar.archiveFile)
+    inputs.property('bridgeVersion', project.version.toString())
+    inputs.property('forgeLoaderVersions', verifiedForgeLine)
+    outputs.file(layout.buildDirectory.file('libs/manifest.json'))
+    doLast {
+        def artifact = tasks.jar.archiveFile.get().asFile
+        def digest = java.security.MessageDigest.getInstance('SHA-256').digest(artifact.bytes).encodeHex().toString()
+        def metadata = [
+            schema: 1,
+            artifact_id: "mc-bridge-forge-1.7.10-10.13.x-${project.version}",
+            bridge_version: project.version.toString(),
+            protocol: 1,
+            loader: 'forge',
+            mc_versions: ['1.7.10'],
+            loader_versions: [verifiedForgeLine],
+            java_major: 8,
+            sha256: digest,
+            size: artifact.length(),
+            file: artifact.name
+        ]
+        def text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(metadata)) + '\n'
+        new File(artifact.parentFile, 'manifest.json').text = text
+    }
+}
+tasks.build { dependsOn tasks.releaseManifest }

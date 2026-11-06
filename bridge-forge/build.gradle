@@ -2,41 +2,101 @@ plugins {
     id 'java-library'
 }
 
+// Forge 1.12.2 strictly requires Java 8, so this mod (and its bundled IPC/JNA
+// transport) is Java 8 bytecode. The manifest declares java_major = 8 so the
+// platform will only install it on a Java 8 instance.
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(17)
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 8
+}
+
 base { archivesName = 'mc-bridge-forge-1.12.2' }
 
+// The 1.12.2 module is re-released to bundle the JNA 4.x/5.x-tolerant legacy
+// transport and to advertise the whole verified 14.23.5.x build line.
+version = '0.1.12'
+
+// The verified Forge 1.12.2 build line. The bridge reaches Minecraft through SRG
+// reflection and only uses the stable 1.12.2 mod lifecycle/tick API, so the whole
+// 14.23.5.x line is covered once both ends are verified. Older builds (<= 14.23.5.2847)
+// ship JNA 4.4.0 on Forge's launch classpath, which the legacy transport now handles.
+def verifiedForgeLine = '>=14.23.5.2768 <=14.23.5.2864'
+
 dependencies {
-    implementation project(':bridge-common')
-    compileOnly 'com.google.code.gson:gson:2.10.1'
+    implementation project(':bridge-common-legacy')
+    // Compile-only Forge API: @Mod, lifecycle events and TickEvent. Never
+    // packaged; Forge supplies the real classes at runtime. The bridge reaches
+    // Minecraft itself through SRG reflection, so no Minecraft classes are
+    // needed at compile time.
+    compileOnly('net.minecraftforge:forge:1.12.2-14.23.5.2860:universal') { transitive = false }
 }
 
 jar {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    // The bundled runtime classpath is produced by other projects; declare the
+    // dependency explicitly so Gradle never reads a stale/absent artifact.
+    dependsOn configurations.runtimeClasspath
     manifest {
         attributes(
             'Implementation-Version': project.version,
-            'MCS-Protocol': '1',
-            'FMLCorePluginContainsFMLMod': 'true'
+            'MCS-Protocol': '1'
         )
     }
-    from(project(':bridge-common').sourceSets.main.output)
+    // Bundle the Java 8 legacy common, gson and JNA (with its native libs) so a
+    // single mod jar is self-contained on the server.
+    from({ configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) } }) {
+        exclude 'META-INF/MANIFEST.MF', 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA'
+    }
+    // Forge 1.12.2's bundled asm-debug-all-5.2 cannot parse the multi-release
+    // META-INF/versions/**/module-info.class entries that gson/JNA ship and
+    // rejects the entire jar, so strip them from the final archive.
+    doLast {
+        def archive = archiveFile.get().asFile
+        def probe = new java.util.zip.ZipFile(archive)
+        boolean hasMultiRelease = probe.entries().any { it.name.startsWith('META-INF/versions/') }
+        probe.close()
+        if (hasMultiRelease) {
+            def temp = new File(archive.parentFile, archive.name + '.tmp')
+            def out = new java.util.zip.ZipOutputStream(new java.io.FileOutputStream(temp))
+            def input = new java.util.zip.ZipFile(archive)
+            input.entries().each { entry ->
+                if (!entry.name.startsWith('META-INF/versions/')) {
+                    def copy = new java.util.zip.ZipEntry(entry.name)
+                    copy.time = 0L
+                    out.putNextEntry(copy)
+                    if (!entry.isDirectory()) out.write(input.getInputStream(entry).bytes)
+                    out.closeEntry()
+                }
+            }
+            input.close()
+            out.close()
+            archive.delete()
+            temp.renameTo(archive)
+        }
+    }
 }
 
 tasks.register('releaseManifest') {
     dependsOn tasks.jar
     inputs.file(tasks.jar.archiveFile)
     inputs.property('bridgeVersion', project.version.toString())
+    inputs.property('forgeLoaderVersion', verifiedForgeLine)
     outputs.file(layout.buildDirectory.file('libs/manifest.json'))
     doLast {
         def artifact = tasks.jar.archiveFile.get().asFile
         def digest = java.security.MessageDigest.getInstance('SHA-256').digest(artifact.bytes).encodeHex().toString()
         def metadata = [
             schema: 1,
-            artifact_id: "mc-bridge-forge-1.12.2-14.23.5.2859-${project.version}",
+            artifact_id: "mc-bridge-forge-1.12.2-14.23.5.x-${project.version}",
             bridge_version: project.version.toString(),
             protocol: 1,
             loader: 'forge',
             mc_versions: ['1.12.2'],
-            loader_versions: ['14.23.5.2859'],
-            java_major: 17, // 先采用统一 Java 17 容器
+            loader_versions: [verifiedForgeLine],
+            java_major: 8,
             sha256: digest,
             size: artifact.length(),
             file: artifact.name

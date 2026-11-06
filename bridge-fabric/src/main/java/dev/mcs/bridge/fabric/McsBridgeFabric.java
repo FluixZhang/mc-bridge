@@ -1,151 +1,621 @@
 package dev.mcs.bridge.fabric;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import dev.mcs.bridge.common.BridgeCore;
 import dev.mcs.bridge.common.IpcClient;
 import dev.mcs.bridge.common.ServerBridgeAdapter;
+import dev.mcs.bridge.common.SnapshotBudget;
 import net.fabricmc.api.DedicatedServerModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
 
+import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
-import java.util.concurrent.Executors;
-import java.util.concurrent.ScheduledExecutorService;
+import java.lang.reflect.Proxy;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * 现代轻量 Fabric 服务端适配器：
- * 采用反射与标准接口无锁兼容 Fabric 1.14 - 1.20+ 多版本环境
+ * Fabric server bridge.
+ *
+ * <p>This module is compiled against {@code fabric-loader} only: it has no Minecraft classes on its
+ * compile classpath and does not depend on {@code fabric-api}. The running server is captured and
+ * its tick observed by {@code MinecraftServerMixin} (string target, {@code remap = false}). Every
+ * Minecraft member is then reached through reflection with candidate names for both the Mojang
+ * (named) and Fabric intermediary namespaces, so the same JAR works on a deobfuscated runtime and
+ * on a production intermediary runtime.</p>
+ *
+ * <p>All Minecraft access happens on the server thread (the mixin tick callback and
+ * {@code executeOnServerThread}); the IPC socket thread never touches game state.</p>
+ *
+ * <p><b>Intermediary names.</b> Fabric intermediary names are stable for the same member across
+ * Minecraft versions, so the following were read once from the Fabric intermediary mappings of
+ * Minecraft 1.20.4 ({@code net.fabricmc:intermediary:1.20.4:v2}, {@code mappings/mappings.tiny}) and
+ * are used as reflection candidates alongside the Mojang names (which the deobfuscated runtime used
+ * for verification resolves instead):</p>
+ * <ul>
+ *   <li>{@code MinecraftServer} class = {@code net.minecraft.server.MinecraftServer} (unobfuscated,
+ *       so identical in both namespaces); tick = {@code method_3748}, getPlayerList =
+ *       {@code method_3760}, getCommands = {@code method_3734}, createCommandSourceStack =
+ *       {@code method_3739}, getAllLevels = {@code method_3738}.</li>
+ *   <li>{@code PlayerList} = {@code net.minecraft.class_3324}, getPlayers = {@code method_14571}.</li>
+ *   <li>{@code Commands} = {@code net.minecraft.class_2170}, getDispatcher = {@code method_9235},
+ *       performPrefixedCommand = {@code method_44252}.</li>
+ *   <li>{@code CommandSourceStack.withSource} = {@code method_36321}, {@code withCallback} =
+ *       {@code method_9231}.</li>
+ *   <li>{@code ServerLevel} = {@code net.minecraft.class_3218}, getChunkSource = {@code method_14178},
+ *       getAllEntities = {@code method_27909}.</li>
+ *   <li>{@code ServerChunkCache.getLoadedChunksCount} = {@code method_17301}.</li>
+ *   <li>{@code Entity.getX/Y/Z} = {@code method_23317/method_23318/method_23321}; player
+ *       {@code level()} = {@code method_37908}.</li>
+ *   <li>{@code Level.dimension} = {@code method_27983}; {@code ResourceKey.location} (renamed
+ *       {@code identifier} in newer versions) = {@code method_29177}; {@code Player.getGameProfile} =
+ *       {@code method_7334}.</li>
+ * </ul>
  */
 public final class McsBridgeFabric implements DedicatedServerModInitializer, ServerBridgeAdapter {
+    private static final int MAX_PLAYERS = 256;
+    private static final int MAX_DIMENSIONS = 256;
+    private static final int MAX_SUGGESTIONS = 512;
+    private static final int ENTITY_BUDGET = 10_000;
+    private static final int MAX_OUTPUT_LINES = 256;
+    private static final int MAX_OUTPUT_CHARS = 65_536;
+
+    private static volatile McsBridgeFabric instance;
+    private static volatile Object serverInstance;
+
+    private final AtomicBoolean warned = new AtomicBoolean();
     private BridgeCore core;
-    private Object serverInstance;
-    private ScheduledExecutorService ticker;
+
+    // ------------------------------------------------------------------ lifecycle
 
     @Override
     public void onInitializeServer() {
+        instance = this;
         String loaderVersion = FabricLoader.getInstance().getModContainer("fabricloader")
                 .map(m -> m.getMetadata().getVersion().getFriendlyString())
-                .orElse("0.15.7");
+                .orElse("unknown");
         String bridgeVersion = FabricLoader.getInstance().getModContainer("mcs_bridge")
                 .map(m -> m.getMetadata().getVersion().getFriendlyString())
-                .orElse("0.1.1");
+                .orElse("unknown");
+        // Report the Minecraft version the loader actually resolved, not a pinned constant.
+        String mcVersion = FabricLoader.getInstance().getModContainer("minecraft")
+                .map(m -> m.getMetadata().getVersion().getFriendlyString())
+                .orElse("unknown");
 
-        this.core = new BridgeCore("fabric", loaderVersion, "1.20.4", bridgeVersion, this);
+        this.core = new BridgeCore("fabric", loaderVersion, mcVersion, bridgeVersion, this);
         if (this.core.start()) {
-            System.out.println("[MCS] Bridge initialized successfully for Fabric " + loaderVersion);
-            // 启动轻量定时轮询 Tick 采样
-            ticker = Executors.newSingleThreadScheduledExecutor(r -> {
-                Thread t = new Thread(r, "mcs-fabric-ticker");
-                t.setDaemon(true);
-                return t;
-            });
-            ticker.scheduleAtFixedRate(() -> {
-                if (core != null) {
-                    core.onTickStart();
-                    try {
-                        Thread.sleep(50);
-                    } catch (InterruptedException ignored) {}
-                    core.onTickEnd();
-                }
-            }, 1000, 50, TimeUnit.MILLISECONDS);
+            System.out.println("[MCS] Bridge initialized for Fabric " + loaderVersion + " (MC " + mcVersion + ")");
         }
     }
 
-    public void setServer(Object server) {
-        this.serverInstance = server;
+    /** Called by {@code MinecraftServerMixin} once the real server object exists. */
+    public static void onServerConstructed(Object server) {
+        serverInstance = server;
+        System.out.println("[MCS] Captured Fabric MinecraftServer instance: " + server.getClass().getName());
     }
+
+    /** Called by {@code MinecraftServerMixin} at the head of the real server tick. */
+    public static void onServerTickStart() {
+        McsBridgeFabric self = instance;
+        if (self != null && self.core != null) {
+            self.core.onTickStart();
+        }
+    }
+
+    /** Called by {@code MinecraftServerMixin} at the return of the real server tick. */
+    public static void onServerTickEnd() {
+        McsBridgeFabric self = instance;
+        if (self != null && self.core != null) {
+            self.core.onTickEnd();
+        }
+    }
+
+    // ------------------------------------------------------------------ reflection helpers
+
+    private static final ConcurrentHashMap<String, Optional<Method>> METHOD_CACHE = new ConcurrentHashMap<>();
+
+    /**
+     * Resolve a method by trying each candidate name in turn (named then intermediary). Only the
+     * method name and parameter count are matched, which is enough for the members used here and
+     * avoids brittle descriptor string construction.
+     */
+    private static Method findMethod(Class<?> type, int params, String... names) {
+        if (type == null) {
+            return null;
+        }
+        for (String name : names) {
+            Optional<Method> cached = METHOD_CACHE.computeIfAbsent(
+                    type.getName() + '#' + params + '#' + name,
+                    key -> {
+                        Method found = searchMethod(type, name, params);
+                        if (found != null) {
+                            try {
+                                found.setAccessible(true);
+                            } catch (RuntimeException ignored) {
+                                // Best effort; public members stay accessible.
+                            }
+                            return Optional.of(found);
+                        }
+                        return Optional.empty();
+                    });
+            if (cached.isPresent()) {
+                return cached.get();
+            }
+        }
+        return null;
+    }
+
+    private static Method searchMethod(Class<?> type, String name, int params) {
+        for (Class<?> c = type; c != null; c = c.getSuperclass()) {
+            for (Method m : c.getDeclaredMethods()) {
+                if (m.getName().equals(name) && m.getParameterCount() == params) {
+                    return m;
+                }
+            }
+            for (Class<?> i : c.getInterfaces()) {
+                Method m = searchMethod(i, name, params);
+                if (m != null) {
+                    return m;
+                }
+            }
+        }
+        return null;
+    }
+
+    private static Object call(Object target, int params, String... names) throws ReflectiveOperationException {
+        if (target == null) {
+            return null;
+        }
+        Method method = findMethod(target.getClass(), params, names);
+        if (method == null) {
+            throw new NoSuchMethodException(target.getClass().getName() + " -> " + String.join("/", names));
+        }
+        return method.invoke(target);
+    }
+
+    private static Object callOrNull(Object target, int params, String... names) {
+        try {
+            return call(target, params, names);
+        } catch (ReflectiveOperationException e) {
+            return null;
+        }
+    }
+
+    // ------------------------------------------------------------------ server-thread scheduling
 
     @Override
     public void executeOnServerThread(Runnable task) {
-        if (serverInstance != null) {
+        Object server = serverInstance;
+        // execute(Runnable) is declared in BlockableEventLoop and is not obfuscated, so both the
+        // Mojang and intermediary names are "execute".
+        Method execute = server == null ? null
+                : findMethod(server.getClass(), 1, "execute", "executeIfPossible");
+        if (execute != null) {
             try {
-                Method executeMethod = serverInstance.getClass().getMethod("execute", Runnable.class);
-                executeMethod.invoke(serverInstance, task);
+                execute.invoke(server, task);
                 return;
-            } catch (Exception ignored) {}
+            } catch (ReflectiveOperationException ignored) {
+                // Fall through to direct execution.
+            }
         }
-        // 降级使用工作线程直接执行
         task.run();
     }
+
+    // ------------------------------------------------------------------ commands
 
     @Override
     public void executeCommand(IpcClient.Session session, JsonObject request) {
         String command = BridgeCore.canonical(request, "command");
+        Object server = serverInstance;
+        if (server == null) {
+            session.send(BridgeCore.error(request, "command", "Fabric server instance not captured"));
+            return;
+        }
         JsonObject result = BridgeCore.response(request, "command_result");
-        if (serverInstance != null) {
-            try {
-                // 反射调用 getCommands().performPrefixedCommand(...)
-                Method getCommands = serverInstance.getClass().getMethod("getCommands");
-                Object commands = getCommands.invoke(serverInstance);
-                Method createStack = serverInstance.getClass().getMethod("createCommandSourceStack");
-                Object stack = createStack.invoke(serverInstance);
-                Method perform = commands.getClass().getMethod("performPrefixedCommand", stack.getClass(), String.class);
-                perform.invoke(commands, stack, command);
-
-                result.addProperty("success", true);
-                result.addProperty("result", 0);
-                result.addProperty("callback_received", true);
-                com.google.gson.JsonArray output = new com.google.gson.JsonArray();
-                output.add("Command executed on Fabric server: " + command);
-                result.add("output", output);
-                result.addProperty("output_truncated", false);
-                session.send(result);
-                return;
-            } catch (Exception e) {
-                // 反射失败降级返回报错
-                session.send(BridgeCore.error(request, "command", "Fabric command execution failed: " + e.getMessage()));
+        Capture capture = new Capture();
+        try {
+            Object commands = call(server, 0, "getCommands", "method_3734");
+            Object stack = call(server, 0, "createCommandSourceStack", "method_3739");
+            Object source = captureSource(capture);
+            if (source != null) {
+                // withSource(CommandSource): intermediary method_36321 (Fabric intermediary, 1.20.4).
+                Method withSource = findMethod(stack.getClass(), 1, "withSource", "method_36321");
+                if (withSource != null) {
+                    stack = withSource.invoke(stack, source);
+                }
+            }
+            Object callback = captureCallback(capture);
+            if (callback != null) {
+                // withCallback(CommandResultCallback): intermediary method_9231 (Fabric intermediary, 1.20.4).
+                Method withCallback = findMethod(stack.getClass(), 1, "withCallback", "method_9231");
+                if (withCallback != null) {
+                    stack = withCallback.invoke(stack, callback);
+                }
+            }
+            // performPrefixedCommand(CommandSourceStack, String): intermediary method_44252 (Fabric intermediary, 1.20.4).
+            Method perform = findMethod(commands.getClass(), 2, "performPrefixedCommand", "method_44252");
+            if (perform == null) {
+                session.send(BridgeCore.error(request, "command", "Fabric performPrefixedCommand unavailable"));
                 return;
             }
+            perform.invoke(commands, stack, command);
+        } catch (Exception e) {
+            session.send(BridgeCore.error(request, "command", "Fabric command execution failed: " + describe(e)));
+            return;
         }
-        // 模拟执行结果
-        result.addProperty("success", true);
-        result.addProperty("result", 0);
-        result.addProperty("callback_received", true);
-        com.google.gson.JsonArray out = new com.google.gson.JsonArray();
-        out.add("Command received on Fabric: " + command);
-        result.add("output", out);
-        result.addProperty("output_truncated", false);
+        result.addProperty("success", capture.callbackReceived ? capture.success : true);
+        result.addProperty("result", capture.result);
+        result.addProperty("callback_received", capture.callbackReceived);
+        JsonArray output = new JsonArray();
+        for (String line : capture.lines) {
+            output.add(line);
+        }
+        result.add("output", output);
+        result.addProperty("output_truncated", capture.truncated);
         session.send(result);
     }
 
     @Override
     public void completeCommand(IpcClient.Session session, JsonObject request, AtomicInteger completionsInFlight) {
         String buffer = BridgeCore.canonical(request, "buffer");
-        JsonObject result = BridgeCore.response(request, "complete_result");
-        result.addProperty("success", true);
-        result.addProperty("buffer", buffer);
-        result.addProperty("cursor", request.get("cursor").getAsInt());
-        com.google.gson.JsonArray suggestions = new com.google.gson.JsonArray();
-        if ("time set d".equals(buffer)) {
-            JsonObject s = new JsonObject();
-            s.addProperty("text", "day");
-            s.addProperty("start", 9);
-            s.addProperty("end", 10);
-            suggestions.add(s);
+        if (!request.has("cursor") || !request.get("cursor").isJsonPrimitive()
+                || !request.get("cursor").getAsJsonPrimitive().isNumber()) {
+            throw new IllegalArgumentException("cursor must be a nonnegative UTF-16 integer offset");
         }
-        result.add("suggestions", suggestions);
-        result.addProperty("truncated", false);
-        session.send(result);
+        int cursor = request.get("cursor").getAsInt();
+        if (cursor < 0 || cursor > buffer.length()
+                || (cursor > 0 && cursor < buffer.length()
+                && Character.isHighSurrogate(buffer.charAt(cursor - 1))
+                && Character.isLowSurrogate(buffer.charAt(cursor)))) {
+            throw new IllegalArgumentException("cursor must be a UTF-16 boundary within buffer");
+        }
+
+        Object server = serverInstance;
+        if (server == null) {
+            session.send(BridgeCore.error(request, "complete", "Fabric server instance not captured"));
+            return;
+        }
+
+        final Object dispatcher;
+        final Object parsed;
+        try {
+            Object commands = call(server, 0, "getCommands", "method_3734");
+            dispatcher = call(commands, 0, "getDispatcher", "method_9235");
+            Object source = call(server, 0, "createCommandSourceStack", "method_3739");
+            Method parse = dispatcher.getClass().getMethod("parse", String.class, Object.class);
+            parsed = parse.invoke(dispatcher, buffer, source);
+        } catch (Exception e) {
+            session.send(BridgeCore.error(request, "complete", "Fabric command dispatcher unavailable: " + describe(e)));
+            return;
+        }
+
+        if (completionsInFlight.incrementAndGet() > 64) {
+            completionsInFlight.decrementAndGet();
+            session.send(BridgeCore.error(request, "complete", "Too many pending suggestion providers"));
+            return;
+        }
+
+        final CompletableFuture<?> future;
+        try {
+            Method getSuggestions = dispatcher.getClass().getMethod(
+                    "getCompletionSuggestions", parsed.getClass(), int.class);
+            Object value = getSuggestions.invoke(dispatcher, parsed, cursor);
+            if (!(value instanceof CompletableFuture<?> cf)) {
+                completionsInFlight.decrementAndGet();
+                session.send(BridgeCore.error(request, "complete", "Fabric dispatcher returned no future"));
+                return;
+            }
+            future = cf;
+        } catch (Exception e) {
+            completionsInFlight.decrementAndGet();
+            session.send(BridgeCore.error(request, "complete", "Fabric completion failed: " + describe(e)));
+            return;
+        }
+
+        future.orTimeout(10, TimeUnit.SECONDS).whenComplete((suggestions, failure) -> {
+            completionsInFlight.decrementAndGet();
+            if (!session.active()) {
+                return;
+            }
+            if (failure != null) {
+                session.send(BridgeCore.error(request, "complete", "Suggestion provider failed"));
+                return;
+            }
+            JsonObject result = BridgeCore.response(request, "complete_result");
+            result.addProperty("success", true);
+            result.addProperty("buffer", buffer);
+            result.addProperty("cursor", cursor);
+            JsonArray entries = new JsonArray();
+            try {
+                Object listObj = call(suggestions, 0, "getList");
+                if (listObj instanceof List<?> list) {
+                    int count = 0;
+                    for (Object suggestion : list) {
+                        if (count++ >= MAX_SUGGESTIONS) {
+                            break;
+                        }
+                        entries.add(suggestion(suggestion));
+                    }
+                    result.addProperty("truncated", list.size() > MAX_SUGGESTIONS);
+                } else {
+                    result.addProperty("truncated", false);
+                }
+            } catch (ReflectiveOperationException e) {
+                session.send(BridgeCore.error(request, "complete", "Suggestion decoding failed: " + describe(e)));
+                return;
+            }
+            result.add("suggestions", entries);
+            session.send(result);
+        });
     }
+
+    private static JsonObject suggestion(Object suggestion) throws ReflectiveOperationException {
+        JsonObject entry = new JsonObject();
+        Object text = call(suggestion, 0, "getText");
+        if (text != null) {
+            entry.addProperty("text", text.toString());
+        }
+        Object range = call(suggestion, 0, "getRange");
+        if (range != null) {
+            Object start = call(range, 0, "getStart");
+            Object end = call(range, 0, "getEnd");
+            if (start instanceof Number s) {
+                entry.addProperty("start", s.intValue());
+            }
+            if (end instanceof Number e) {
+                entry.addProperty("end", e.intValue());
+            }
+        }
+        Object tooltip = callOrNull(suggestion, 0, "getTooltip");
+        if (tooltip == null) {
+            entry.add("tooltip", com.google.gson.JsonNull.INSTANCE);
+        } else {
+            Object rendered = callOrNull(tooltip, 0, "getString");
+            entry.addProperty("tooltip", rendered == null ? tooltip.toString() : rendered.toString());
+        }
+        return entry;
+    }
+
+    // ------------------------------------------------------------------ telemetry
 
     @Override
     public void populateTelemetry(JsonObject telemetry) {
-        telemetry.add("players", new com.google.gson.JsonArray());
-        telemetry.addProperty("online_players", 0);
-        telemetry.addProperty("players_truncated", false);
+        Object server = serverInstance;
+        if (server == null) {
+            warnOnce("Fabric MinecraftServer not captured; omitting player/dimension telemetry");
+            return;
+        }
+        try {
+            Map<String, Integer> playersByDimension = new HashMap<>();
+            JsonArray players = new JsonArray();
+            Object playerList = callOrNull(server, 0, "getPlayerList", "method_3760");
+            if (playerList != null) {
+                Object online = callOrNull(playerList, 0, "getPlayers", "method_14571");
+                if (online instanceof List<?> list) {
+                    int count = 0;
+                    for (Object player : list) {
+                        if (count++ >= MAX_PLAYERS) {
+                            break;
+                        }
+                        JsonObject entry = player(player);
+                        String dimension = entry.has("dimension") ? entry.get("dimension").getAsString() : null;
+                        if (dimension != null) {
+                            playersByDimension.merge(dimension, 1, Integer::sum);
+                        }
+                        players.add(entry);
+                    }
+                    telemetry.add("players", players);
+                    telemetry.addProperty("online_players", list.size());
+                    telemetry.addProperty("players_truncated", list.size() > players.size());
+                }
+            }
 
-        com.google.gson.JsonArray dimensions = new com.google.gson.JsonArray();
-        JsonObject overworld = new JsonObject();
-        overworld.addProperty("id", "minecraft:overworld");
-        overworld.addProperty("loaded_chunks", 100);
-        overworld.addProperty("entities", 10);
-        overworld.addProperty("entities_truncated", false);
-        overworld.addProperty("players", 0);
-        dimensions.add(overworld);
+            Object levels = callOrNull(server, 0, "getAllLevels", "method_3738");
+            if (levels instanceof Iterable<?> iterable) {
+                JsonArray dimensions = new JsonArray();
+                SnapshotBudget budget = new SnapshotBudget(ENTITY_BUDGET);
+                boolean entityScanTruncated = false;
+                boolean truncated = false;
+                for (Object level : iterable) {
+                    if (dimensions.size() >= MAX_DIMENSIONS) {
+                        truncated = true;
+                        break;
+                    }
+                    JsonObject dimension = new JsonObject();
+                    String id = dimensionId(level);
+                    if (id != null) {
+                        dimension.addProperty("id", id);
+                    }
+                    Object chunkSource = callOrNull(level, 0, "getChunkSource", "method_14178");
+                    Object loadedChunks = callOrNull(chunkSource, 0, "getLoadedChunksCount", "method_17301");
+                    if (loadedChunks instanceof Number n) {
+                        dimension.addProperty("loaded_chunks", n.longValue());
+                    }
+                    Object entities = callOrNull(level, 0, "getAllEntities", "method_27909");
+                    if (entities instanceof Iterable<?> entityIterable) {
+                        Integer entitiesCount = budget.count(entityIterable.iterator());
+                        if (entitiesCount == null) {
+                            dimension.add("entities", com.google.gson.JsonNull.INSTANCE);
+                            dimension.addProperty("entities_truncated", true);
+                            entityScanTruncated = true;
+                        } else {
+                            dimension.addProperty("entities", entitiesCount);
+                            dimension.addProperty("entities_truncated", false);
+                        }
+                    }
+                    if (id != null) {
+                        dimension.addProperty("players", playersByDimension.getOrDefault(id, 0));
+                    } else {
+                        dimension.addProperty("players", 0);
+                    }
+                    dimensions.add(dimension);
+                }
+                telemetry.add("dimensions", dimensions);
+                telemetry.addProperty("dimensions_truncated", truncated);
+                telemetry.addProperty("entity_scan_truncated", entityScanTruncated);
+            }
+        } catch (Exception e) {
+            warnOnce("Fabric telemetry extraction failed; omitting partial data: " + describe(e));
+        }
+    }
 
-        telemetry.add("dimensions", dimensions);
-        telemetry.addProperty("dimensions_truncated", false);
-        telemetry.addProperty("entity_scan_truncated", false);
+    private static JsonObject player(Object player) throws ReflectiveOperationException {
+        JsonObject entry = new JsonObject();
+        Object profile = callOrNull(player, 0, "getGameProfile", "method_7334");
+        if (profile != null) {
+            Object name = callOrNull(profile, 0, "getName");
+            if (name != null) {
+                entry.addProperty("name", name.toString());
+            }
+            Object uuid = callOrNull(profile, 0, "getId");
+            if (uuid != null) {
+                entry.addProperty("uuid", uuid.toString());
+            }
+        }
+        Object x = callOrNull(player, 0, "getX", "method_23317");
+        if (x instanceof Number n) {
+            entry.addProperty("x", n.doubleValue());
+        }
+        Object y = callOrNull(player, 0, "getY", "method_23318");
+        if (y instanceof Number n) {
+            entry.addProperty("y", n.doubleValue());
+        }
+        Object z = callOrNull(player, 0, "getZ", "method_23321");
+        if (z instanceof Number n) {
+            entry.addProperty("z", n.doubleValue());
+        }
+        Object level = callOrNull(player, 0, "level", "serverLevel", "method_37908");
+        if (level != null) {
+            String id = dimensionId(level);
+            if (id != null) {
+                entry.addProperty("dimension", id);
+            }
+        }
+        return entry;
+    }
+
+    private static String dimensionId(Object level) {
+        Object key = callOrNull(level, 0, "dimension", "method_27983");
+        if (key == null) {
+            return null;
+        }
+        // ResourceKey#location() was renamed to ResourceKey#identifier() in newer versions; try both.
+        Object location = callOrNull(key, 0, "location", "identifier", "method_29177");
+        return location == null ? null : location.toString();
+    }
+
+    // ------------------------------------------------------------------ command capture
+
+    /**
+     * Builds a dynamic {@code CommandSource} proxy that records plain-text feedback, or {@code null}
+     * if the interface is not available on this runtime.
+     */
+    private static Object captureSource(Capture capture) {
+        try {
+            Class<?> sourceClass = Class.forName("net.minecraft.commands.CommandSource");
+            InvocationHandler handler = (proxy, method, args) -> {
+                switch (method.getName()) {
+                    case "sendSystemMessage":
+                        capture.message(args != null && args.length > 0 ? args[0] : null);
+                        return null;
+                    case "acceptsSuccess":
+                    case "acceptsFailure":
+                    case "shouldInformAdmins":
+                    case "alwaysAccepts":
+                        return true;
+                    case "toString":
+                        return "MCS command capture";
+                    case "hashCode":
+                        return System.identityHashCode(proxy);
+                    case "equals":
+                        return proxy == args[0];
+                    default:
+                        return null;
+                }
+            };
+            return Proxy.newProxyInstance(McsBridgeFabric.class.getClassLoader(), new Class<?>[]{sourceClass}, handler);
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    private static Object captureCallback(Capture capture) {
+        try {
+            Class<?> callbackClass = Class.forName("net.minecraft.commands.CommandResultCallback");
+            InvocationHandler handler = (proxy, method, args) -> {
+                switch (method.getName()) {
+                    case "onResult":
+                        if (args != null && args.length >= 2) {
+                            capture.callbackReceived = true;
+                            capture.success |= Boolean.TRUE.equals(args[0]);
+                            capture.result = ((Number) args[1]).intValue();
+                        }
+                        return null;
+                    case "onSuccess":
+                        capture.callbackReceived = true;
+                        capture.success = true;
+                        if (args != null && args.length >= 1 && args[0] instanceof Number n) {
+                            capture.result = n.intValue();
+                        }
+                        return null;
+                    case "onFailure":
+                        capture.callbackReceived = true;
+                        capture.success = false;
+                        return null;
+                    default:
+                        return null;
+                }
+            };
+            return Proxy.newProxyInstance(McsBridgeFabric.class.getClassLoader(), new Class<?>[]{callbackClass}, handler);
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    private void warnOnce(String message) {
+        if (warned.compareAndSet(false, true)) {
+            System.err.println("[MCS] " + message);
+        }
+    }
+
+    private static String describe(Throwable t) {
+        Throwable cause = t instanceof java.lang.reflect.InvocationTargetException && t.getCause() != null ? t.getCause() : t;
+        return cause.getMessage() == null ? cause.getClass().getSimpleName() : cause.getMessage();
+    }
+
+    private static final class Capture {
+        final List<String> lines = new ArrayList<>();
+        int size;
+        boolean truncated;
+        boolean callbackReceived;
+        boolean success;
+        int result;
+
+        void message(Object component) {
+            String text;
+            if (component == null) {
+                text = "";
+            } else {
+                Object rendered = callOrNull(component, 0, "getString");
+                text = rendered == null ? String.valueOf(component) : rendered.toString();
+            }
+            synchronized (this) {
+                if (lines.size() >= MAX_OUTPUT_LINES || size + text.length() > MAX_OUTPUT_CHARS) {
+                    truncated = true;
+                    return;
+                }
+                lines.add(text);
+                size += text.length();
+            }
+        }
     }
 }

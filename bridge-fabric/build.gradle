@@ -2,12 +2,22 @@ plugins {
     id 'java-library'
 }
 
-base { archivesName = 'mc-bridge-fabric-1.20.4' }
+base { archivesName = 'mc-bridge-fabric-1.20plus' }
 
 dependencies {
     implementation project(':bridge-common')
     compileOnly 'net.fabricmc:fabric-loader:0.15.7'
+    // Mixin annotations only. At runtime Fabric Loader supplies the mixin service; the annotation
+    // processor is disabled so this module can be built without Minecraft on the classpath. Only
+    // the annotation classes are needed, so transitive ASM/Guava dependencies are excluded.
+    compileOnly('net.fabricmc:sponge-mixin:0.13.1+mixin.0.8.5') { transitive = false }
     compileOnly 'com.google.code.gson:gson:2.10.1'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    // Do not run the Mixin annotation processor: it would try to resolve the (absent) Minecraft
+    // target classes. The annotations are retained in the bytecode and read by the mixin service.
+    options.compilerArgs += ['-proc:none']
 }
 
 jar {
@@ -30,12 +40,12 @@ tasks.register('releaseManifest') {
         def digest = java.security.MessageDigest.getInstance('SHA-256').digest(artifact.bytes).encodeHex().toString()
         def metadata = [
             schema: 1,
-            artifact_id: "mc-bridge-fabric-1.20.4-0.15.7-${project.version}",
+            artifact_id: "mc-bridge-fabric-1.20plus-${project.version}",
             bridge_version: project.version.toString(),
             protocol: 1,
             loader: 'fabric',
-            mc_versions: ['1.20.4'],
-            loader_versions: ['0.15.7'],
+            mc_versions: ['>=1.20.0'],
+            loader_versions: ['>=0.14.0'],
             java_major: 17,
             sha256: digest,
             size: artifact.length(),

@@ -1,0 +1,21 @@
+plugins {
+    id 'java-library'
+}
+
+// Java 8: the legacy Forge adapters run on a Java 8 JVM (Forge 1.7.10 / 1.12.2
+// strictly require Java 8), so this shared module and everything it is linked
+// with must be Java 8 bytecode. The Java 16 Unix-domain-socket transport used by
+// the modern modules is therefore not usable here; LegacyIpcClient talks to the
+// same newline-JSON protocol over a Unix socket via libc (JNA).
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(17)
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 8
+}
+
+dependencies {
+    api 'com.google.code.gson:gson:2.10.1'
+    api 'net.java.dev.jna:jna:5.13.0'
+}

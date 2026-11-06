@@ -9,6 +9,8 @@ pluginManagement {
 rootProject.name = 'mc-bridge'
 
 include 'bridge-common'
+include 'bridge-common-legacy'
 include 'bridge-neoforge'
 include 'bridge-fabric'
 include 'bridge-forge'
+include 'bridge-forge-1.7.10'
