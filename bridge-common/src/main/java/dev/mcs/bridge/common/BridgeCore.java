@@ -55,11 +55,26 @@ public final class BridgeCore implements AutoCloseable {
         for (String cap : List.of("telemetry", "tick_metrics", "players", "dimensions", "command", "complete")) {
             caps.add(cap);
         }
+        for (String capability : adapter.eventCapabilities()) {
+            if (EventFrames.isCapability(capability)) caps.add(capability);
+        }
+        if (adapter.eventCapabilities().length > 0) caps.add("events");
         hello.add("capabilities", caps);
 
         client = new IpcClient(socket, hello, this::handleRequest, () -> snapshot);
         client.start();
         return true;
+    }
+
+    /** Live-only, best-effort event emission. Never performs socket I/O on the game thread. */
+    public void emitEvent(String event, JsonObject player, JsonObject details) {
+        boolean supported = false;
+        for (String capability : adapter.eventCapabilities()) {
+            if (("event_" + event).equals(capability)) supported = true;
+        }
+        if (!supported || client == null) return;
+        JsonObject frame = EventFrames.create(event, player, details);
+        if (frame != null) client.sendEvent(frame);
     }
 
     private void handleRequest(IpcClient.Session session, JsonObject request) {

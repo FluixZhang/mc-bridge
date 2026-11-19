@@ -17,7 +17,7 @@ base { archivesName = 'mc-bridge-forge-1.12.2' }
 
 // The 1.12.2 module is re-released to bundle the JNA 4.x/5.x-tolerant legacy
 // transport and to advertise the whole verified 14.23.5.x build line.
-version = '0.1.12'
+version = '0.1.14'
 
 // The verified Forge 1.12.2 build line. The bridge reaches Minecraft through SRG
 // reflection and only uses the stable 1.12.2 mod lifecycle/tick API, so the whole

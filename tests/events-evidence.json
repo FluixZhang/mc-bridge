@@ -1,0 +1,48 @@
+[
+  {
+    "mode": "modern",
+    "first_session_events": 5,
+    "replacement_session_events": 5,
+    "pre_ack_dropped": true,
+    "no_replay": true,
+    "commands_coexist": true,
+    "utf8_json_escaping": true,
+    "capabilities": [
+      "telemetry",
+      "tick_metrics",
+      "players",
+      "dimensions",
+      "command",
+      "complete",
+      "event_chat",
+      "event_player_join",
+      "event_player_leave",
+      "event_player_death",
+      "event_player_advancement",
+      "events"
+    ]
+  },
+  {
+    "mode": "legacy",
+    "first_session_events": 5,
+    "replacement_session_events": 5,
+    "pre_ack_dropped": true,
+    "no_replay": true,
+    "commands_coexist": true,
+    "utf8_json_escaping": true,
+    "capabilities": [
+      "telemetry",
+      "tick_metrics",
+      "players",
+      "dimensions",
+      "command",
+      "complete",
+      "event_chat",
+      "event_player_join",
+      "event_player_leave",
+      "event_player_death",
+      "event_player_advancement",
+      "events"
+    ]
+  }
+]

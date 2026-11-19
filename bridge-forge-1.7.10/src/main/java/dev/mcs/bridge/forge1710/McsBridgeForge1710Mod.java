@@ -16,10 +16,10 @@ import dev.mcs.bridge.legacy.LegacyForgeVersion;
  * {@code FMLCommonHandler.onPreServerTick/onPostServerTick} post
  * {@code TickEvent.ServerTickEvent} to.</p>
  */
-@Mod(modid = "mcs_bridge", name = "MCS Bridge", version = "0.1.12",
+@Mod(modid = "mcs_bridge", name = "MCS Bridge", version = "0.1.14",
         acceptedMinecraftVersions = "[1.7.10]", acceptableRemoteVersions = "*")
 public class McsBridgeForge1710Mod {
-    private static final String BRIDGE_VERSION = "0.1.12";
+    private static final String BRIDGE_VERSION = "0.1.14";
 
     private final McsBridgeForge1710 bridge = new McsBridgeForge1710();
     private boolean registered;
@@ -28,6 +28,7 @@ public class McsBridgeForge1710Mod {
     public void serverStarted(FMLServerStartedEvent event) {
         if (!registered) {
             FMLCommonHandler.instance().bus().register(this);
+            net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(this);
             registered = true;
         }
         Object server = currentServer();
@@ -40,6 +41,7 @@ public class McsBridgeForge1710Mod {
         bridge.shutdown();
         if (registered) {
             FMLCommonHandler.instance().bus().unregister(this);
+            net.minecraftforge.common.MinecraftForge.EVENT_BUS.unregister(this);
             registered = false;
         }
     }
@@ -47,6 +49,26 @@ public class McsBridgeForge1710Mod {
     @SubscribeEvent
     public void onServerTick(TickEvent.ServerTickEvent event) {
         bridge.onServerTick(event.phase == TickEvent.Phase.START);
+    }
+
+    @SubscribeEvent(priority = cpw.mods.fml.common.eventhandler.EventPriority.LOWEST)
+    public void chat(net.minecraftforge.event.ServerChatEvent event) {
+        bridge.forwardEvent("chat", event);
+    }
+
+    @SubscribeEvent
+    public void joined(cpw.mods.fml.common.gameevent.PlayerEvent.PlayerLoggedInEvent event) {
+        bridge.forwardEvent("player_join", event);
+    }
+
+    @SubscribeEvent
+    public void left(cpw.mods.fml.common.gameevent.PlayerEvent.PlayerLoggedOutEvent event) {
+        bridge.forwardEvent("player_leave", event);
+    }
+
+    @SubscribeEvent(priority = cpw.mods.fml.common.eventhandler.EventPriority.LOWEST)
+    public void died(net.minecraftforge.event.entity.living.LivingDeathEvent event) {
+        bridge.forwardEvent("player_death", event);
     }
 
     private static Object currentServer() {

@@ -3,7 +3,7 @@ loaderVersion="[1,)"
 license="MIT"
 [[mods]]
 modId="mcs_bridge"
-version="0.1.13"
+version="0.1.14"
 displayName="MCS Bridge"
 description='''Private local MCS telemetry and server console bridge.'''
 [[dependencies.mcs_bridge]]

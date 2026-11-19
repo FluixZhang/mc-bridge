@@ -7,7 +7,7 @@ plugins {
 // shared modern source (bridge-neoforge-modern) instead of the 20.2/20.4 source.
 base { archivesName = 'mc-bridge-neoforge-1.21.1' }
 
-version = '0.1.13'
+version = '0.1.14'
 
 java {
     toolchain.languageVersion = JavaLanguageVersion.of(21)

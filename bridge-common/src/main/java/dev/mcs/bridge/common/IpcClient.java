@@ -31,6 +31,7 @@ public final class IpcClient implements AutoCloseable {
 
     public final class Session {
         private final ArrayBlockingQueue<ByteBuffer> outgoing = new ArrayBlockingQueue<>(32);
+        private final ArrayBlockingQueue<ByteBuffer> events = new ArrayBlockingQueue<>(64);
         private volatile boolean negotiated;
         private volatile boolean valid = true;
         public boolean active() { return running && valid && negotiated && current == this; }
@@ -54,6 +55,16 @@ public final class IpcClient implements AutoCloseable {
         this.path = path; this.hello = hello; this.handler = handler; this.telemetry = telemetry;
         thread = new Thread(this::run, "mcs-bridge-ipc");
         thread.setDaemon(true);
+    }
+    /** Event overload drops the new frame, never invalidates command responses. */
+    public void sendEvent(JsonObject event) {
+        Session session = current;
+        if (session == null || !session.active()) return;
+        try {
+            session.events.offer(encode(event));
+            Selector s = selector;
+            if (s != null) s.wakeup();
+        } catch (IOException ignored) { /* best effort */ }
     }
     public void start() { thread.start(); }
     public long telemetryIntervalNanos() { return telemetryIntervalNanos; }
@@ -109,6 +120,7 @@ public final class IpcClient implements AutoCloseable {
                 }
                 if (output == null) {
                     output = session.outgoing.poll();
+                    if (output == null) output = session.events.poll();
                     if (output != null) writeDeadline = now + 5_000_000_000L;
                 }
                 key.interestOps(SelectionKey.OP_READ | (output == null ? 0 : SelectionKey.OP_WRITE));

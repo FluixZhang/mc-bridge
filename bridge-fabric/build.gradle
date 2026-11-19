@@ -3,7 +3,7 @@ plugins {
 }
 
 base { archivesName = 'mc-bridge-fabric-1.18plus' }
-version = '0.1.13'
+version = '0.1.14'
 dependencies {
     implementation project(':bridge-common')
     compileOnly 'net.fabricmc:fabric-loader:0.15.7'
@@ -12,6 +12,13 @@ dependencies {
     // the annotation classes are needed, so transitive ASM/Guava dependencies are excluded.
     compileOnly('net.fabricmc:sponge-mixin:0.13.1+mixin.0.8.5') { transitive = false }
     compileOnly 'com.google.code.gson:gson:2.10.1'
+    // Tests use the published, intermediary-named Fabric event implementation, not a mock Event.
+    testImplementation('net.fabricmc.fabric-api:fabric-api-base:0.4.37+78d798af4f') { transitive = false }
+    testImplementation('net.fabricmc.fabric-api:fabric-message-api-v1:6.0.6+78d798af4f') { transitive = false }
+    testImplementation 'net.fabricmc:fabric-loader:0.15.7'
+    testImplementation 'com.google.code.gson:gson:2.10.1'
+    testRuntimeOnly 'com.google.guava:guava:32.1.2-jre'
+    testRuntimeOnly 'org.slf4j:slf4j-api:2.0.9'
 }
 
 tasks.withType(JavaCompile).configureEach {
@@ -55,4 +62,21 @@ tasks.register('releaseManifest') {
         new File(artifact.parentFile, 'manifest.json').text = text
     }
 }
+
+// Standalone assertion probe: no Minecraft server, sockets, world, or production instance.
+tasks.register('fabricMessageProbe', JavaExec) {
+    dependsOn tasks.testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'dev.mcs.bridge.fabric.FabricMessageProbe'
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(17) }
+}
+tasks.register('fabricNoApiProbe', JavaExec) {
+    dependsOn tasks.testClasses
+    classpath = sourceSets.test.runtimeClasspath.filter {
+        !it.name.startsWith('fabric-api-base-') && !it.name.startsWith('fabric-message-api-v1-')
+    }
+    mainClass = 'dev.mcs.bridge.fabric.FabricNoApiProbe'
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(17) }
+}
+tasks.check { dependsOn tasks.fabricMessageProbe, tasks.fabricNoApiProbe }
 tasks.build { dependsOn tasks.releaseManifest }

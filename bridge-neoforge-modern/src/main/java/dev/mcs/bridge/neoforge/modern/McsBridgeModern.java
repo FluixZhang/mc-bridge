@@ -58,6 +58,73 @@ public final class McsBridgeModern implements ServerBridgeAdapter {
     }
 
     @Override
+    public String[] eventCapabilities() {
+        return new String[] {"event_chat", "event_player_join", "event_player_leave",
+                "event_player_death", "event_player_advancement"};
+    }
+
+    private void emitPlayerEvent(String kind, ServerPlayer player, JsonObject details) {
+        if (core == null || player.getServer() != server) return;
+        JsonObject actor = new JsonObject();
+        actor.addProperty("uuid", player.getUUID().toString());
+        actor.addProperty("name", player.getGameProfile().getName());
+        actor.addProperty("dimension", player.serverLevel().dimension().location().toString());
+        actor.addProperty("x", player.getX());
+        actor.addProperty("y", player.getY());
+        actor.addProperty("z", player.getZ());
+        core.emitEvent(kind, actor, details);
+    }
+
+    @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.LOWEST)
+    public void chat(net.neoforged.neoforge.event.ServerChatEvent event) {
+        if (event.isCanceled()) return;
+        JsonObject details = new JsonObject();
+        details.addProperty("message", event.getRawText());
+        emitPlayerEvent("chat", event.getPlayer(), details);
+    }
+
+    @SubscribeEvent
+    public void joined(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) emitPlayerEvent("player_join", player, null);
+    }
+
+    @SubscribeEvent
+    public void left(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) emitPlayerEvent("player_leave", player, null);
+    }
+
+    @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.LOWEST)
+    public void died(net.neoforged.neoforge.event.entity.living.LivingDeathEvent event) {
+        if (!event.isCanceled() && event.getEntity() instanceof ServerPlayer player) {
+            JsonObject details = new JsonObject();
+            if (!player.level().getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_SHOWDEATHMESSAGES)) return;
+            Component message = event.getSource().getLocalizedDeathMessage(player);
+            details.addProperty("message", message.getString());
+            details.addProperty("message_legacy", legacyText(message));
+            emitPlayerEvent("player_death", player, details);
+        }
+    }
+
+    @SubscribeEvent
+    public void advanced(net.neoforged.neoforge.event.entity.player.AdvancementEvent.AdvancementEarnEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            if (!player.level().getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_ANNOUNCE_ADVANCEMENTS)) return;
+            var advancement = event.getAdvancement();
+            advancement.value().display().ifPresent(display -> {
+                // Recipe/background advancements are not player-facing notifications.
+                if (!display.shouldAnnounceChat()) return;
+                JsonObject details = new JsonObject();
+                details.addProperty("advancement_id", advancement.id().toString());
+                details.addProperty("title", display.getTitle().getString());
+                details.addProperty("description", display.getDescription().getString());
+                details.addProperty("title_legacy", legacyText(display.getTitle()));
+                details.addProperty("description_legacy", legacyText(display.getDescription()));
+                emitPlayerEvent("player_advancement", player, details);
+            });
+        }
+    }
+
+    @Override
     public void executeOnServerThread(Runnable task) {
         if (server != null) {
             server.execute(task);
@@ -192,6 +259,31 @@ public final class McsBridgeModern implements ServerBridgeAdapter {
         telemetry.add("dimensions", dimensions);
         telemetry.addProperty("dimensions_truncated", levels.hasNext());
         telemetry.addProperty("entity_scan_truncated", entityScanTruncated);
+    }
+
+    /** Resolve inherited component styles to safe standard legacy color/format codes only. */
+    private static String legacyText(Component component) {
+        StringBuilder out = new StringBuilder();
+        component.visit((style, text) -> {
+            if (out.length() >= 8192) return java.util.Optional.of(Boolean.TRUE);
+            out.append("\u00a7r");
+            if (style.getColor() != null) {
+                int[] rgb = {0x000000, 0x0000aa, 0x00aa00, 0x00aaaa, 0xaa0000, 0xaa00aa,
+                        0xffaa00, 0xaaaaaa, 0x555555, 0x5555ff, 0x55ff55, 0x55ffff,
+                        0xff5555, 0xff55ff, 0xffff55, 0xffffff};
+                for (int i = 0; i < rgb.length; i++) {
+                    if (style.getColor().getValue() == rgb[i]) out.append('\u00a7').append("0123456789abcdef".charAt(i));
+                }
+            }
+            if (style.isBold()) out.append("\u00a7l");
+            if (style.isItalic()) out.append("\u00a7o");
+            if (style.isUnderlined()) out.append("\u00a7n");
+            if (style.isStrikethrough()) out.append("\u00a7m");
+            // Click, hover, insertion and obfuscation actions are deliberately not exported.
+            out.append(text, 0, Math.min(text.length(), 8192 - Math.min(8192, out.length())));
+            return java.util.Optional.empty();
+        }, net.minecraft.network.chat.Style.EMPTY);
+        return out.toString();
     }
 
     private static CommandSourceStack source(MinecraftServer server, Capture capture) {

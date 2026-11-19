@@ -21,4 +21,7 @@ public interface LegacyServerAdapter {
 
     /** Append player/dimension facts to the telemetry object; omit what is unknown. */
     void populateTelemetry(JsonObject telemetry);
+
+    /** Advertise only event hooks actually installed by this adapter. */
+    default String[] eventCapabilities() { return new String[0]; }
 }

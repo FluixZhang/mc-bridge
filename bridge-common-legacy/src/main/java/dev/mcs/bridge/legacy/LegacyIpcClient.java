@@ -66,6 +66,8 @@ public final class LegacyIpcClient implements AutoCloseable {
 
     public final class Session {
         private volatile OutputStream out;
+        private final java.util.concurrent.ArrayBlockingQueue<JsonObject> events =
+                new java.util.concurrent.ArrayBlockingQueue<JsonObject>(64);
         private volatile boolean negotiated;
         private volatile boolean valid = true;
 
@@ -117,6 +119,12 @@ public final class LegacyIpcClient implements AutoCloseable {
             }
         }, "mcs-bridge-ipc");
         this.thread.setDaemon(true);
+    }
+
+    /** Nonblocking producer; the telemetry worker writes event frames, not the game thread. */
+    public void sendEvent(JsonObject event) {
+        Session session = current;
+        if (session != null && session.active()) session.events.offer(event);
     }
 
     public void start() {
@@ -220,6 +228,12 @@ public final class LegacyIpcClient implements AutoCloseable {
                         return;
                     }
                     if (!session.negotiated) continue;
+                    // Drain at most one bounded batch; a flood cannot grow memory unboundedly.
+                    for (int i = 0; i < 64 && session.active(); i++) {
+                        JsonObject event = session.events.poll();
+                        if (event == null) break;
+                        session.send(event);
+                    }
                     long now = System.nanoTime();
                     if (now < next) continue;
                     next = now + telemetryIntervalNanos;

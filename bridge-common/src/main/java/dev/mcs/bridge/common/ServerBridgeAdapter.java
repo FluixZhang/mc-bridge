@@ -15,4 +15,7 @@ public interface ServerBridgeAdapter {
     void completeCommand(IpcClient.Session session, JsonObject request, AtomicInteger completionsInFlight);
 
     void populateTelemetry(JsonObject telemetry);
+
+    /** Advertise only event hooks actually installed by this adapter. */
+    default String[] eventCapabilities() { return new String[0]; }
 }

@@ -1,0 +1,64 @@
+buildscript {
+    repositories {
+        maven { url = 'https://maven.minecraftforge.net' }
+        mavenCentral()
+        gradlePluginPortal()
+    }
+    dependencies { classpath 'net.minecraftforge.gradle:ForgeGradle:6.0.36' }
+}
+
+apply plugin: 'net.minecraftforge.gradle'
+
+base { archivesName = 'mc-bridge-forge-1.20.1' }
+version = '0.1.14'
+
+java { toolchain.languageVersion = JavaLanguageVersion.of(17) }
+tasks.withType(JavaCompile).configureEach { options.release = 17 }
+
+minecraft { mappings channel: 'official', version: '1.20.1' }
+
+dependencies {
+    minecraft 'net.minecraftforge:forge:1.20.1-47.3.0'
+    implementation project(':bridge-common')
+}
+
+processResources {
+    inputs.property('bridgeVersion', project.version.toString())
+    filesMatching('META-INF/mods.toml') { expand bridgeVersion: project.version.toString() }
+}
+
+jar {
+    manifest {
+        attributes('Implementation-Version': project.version, 'MCS-Protocol': '1')
+    }
+    from(project(':bridge-common').sourceSets.main.output)
+    finalizedBy 'reobfJar'
+}
+
+// Hash only the reobfuscated runtime artifact, never the development JAR.
+tasks.register('releaseManifest') {
+    dependsOn 'reobfJar'
+    inputs.file(tasks.jar.archiveFile)
+    inputs.property('bridgeVersion', project.version.toString())
+    outputs.file(layout.buildDirectory.file('libs/manifest.json'))
+    doLast {
+        def artifact = tasks.jar.archiveFile.get().asFile
+        def digest = java.security.MessageDigest.getInstance('SHA-256').digest(artifact.bytes).encodeHex().toString()
+        def metadata = [
+            schema: 1,
+            artifact_id: "mc-bridge-forge-1.20.1-47.3.0-${project.version}",
+            bridge_version: project.version.toString(),
+            protocol: 1,
+            loader: 'forge',
+            mc_versions: ['1.20.1'],
+            loader_versions: ['47.3.0'],
+            java_major: 17,
+            sha256: digest,
+            size: artifact.length(),
+            file: artifact.name
+        ]
+        new File(artifact.parentFile, 'manifest.json').text =
+            groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(metadata)) + '\n'
+    }
+}
+tasks.build { dependsOn tasks.releaseManifest }

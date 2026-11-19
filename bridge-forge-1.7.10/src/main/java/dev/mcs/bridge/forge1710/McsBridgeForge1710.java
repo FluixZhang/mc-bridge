@@ -95,6 +95,15 @@ public final class McsBridgeForge1710 implements LegacyServerAdapter {
     }
 
     @Override
+    public String[] eventCapabilities() {
+        return new String[] {"event_chat", "event_player_join", "event_player_leave", "event_player_death"};
+    }
+
+    public void forwardEvent(String kind, Object event) {
+        dev.mcs.bridge.legacy.LegacyPlayerEvents.forward(core, kind, event);
+    }
+
+    @Override
     public void executeOnServerThread(Runnable task) {
         // 1.7.10 has no reliable cross-loader addScheduledTask; drain on the tick.
         pendingTasks.add(task);

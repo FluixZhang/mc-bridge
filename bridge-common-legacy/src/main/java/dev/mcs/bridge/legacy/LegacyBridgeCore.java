@@ -75,6 +75,10 @@ public final class LegacyBridgeCore implements AutoCloseable {
             // whose JsonArray has no add(String) overload.
             capabilities.add(new JsonPrimitive(capability));
         }
+        for (String capability : adapter.eventCapabilities()) {
+            if (EventFrames.isCapability(capability)) capabilities.add(new JsonPrimitive(capability));
+        }
+        if (adapter.eventCapabilities().length > 0) capabilities.add(new JsonPrimitive("events"));
         hello.add("capabilities", capabilities);
 
         client = new LegacyIpcClient(socket, hello, new BiConsumer<LegacyIpcClient.Session, JsonObject>() {
@@ -88,6 +92,17 @@ public final class LegacyBridgeCore implements AutoCloseable {
         });
         client.start();
         return true;
+    }
+
+    /** Live-only, best-effort event emission. Never performs socket I/O on the game thread. */
+    public void emitEvent(String event, JsonObject player, JsonObject details) {
+        boolean supported = false;
+        for (String capability : adapter.eventCapabilities()) {
+            if (("event_" + event).equals(capability)) supported = true;
+        }
+        if (!supported || client == null) return;
+        JsonObject frame = EventFrames.create(event, player, details);
+        if (frame != null) client.sendEvent(frame);
     }
 
     private void handleRequest(final LegacyIpcClient.Session session, final JsonObject request) {

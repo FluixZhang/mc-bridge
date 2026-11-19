@@ -74,6 +74,8 @@ public final class McsBridgeFabric implements DedicatedServerModInitializer, Ser
 
     private final AtomicBoolean warned = new AtomicBoolean();
     private BridgeCore core;
+    private Map<String, JsonObject> observedPlayers = new HashMap<>();
+    private boolean chatRegistered;
 
     // ------------------------------------------------------------------ lifecycle
 
@@ -92,6 +94,8 @@ public final class McsBridgeFabric implements DedicatedServerModInitializer, Ser
                 .orElse("unknown");
 
         this.core = new BridgeCore("fabric", loaderVersion, mcVersion, bridgeVersion, this);
+        // Register before start(): the initial hello must advertise only installed hooks.
+        registerMessageEvents();
         if (this.core.start()) {
             System.out.println("[MCS] Bridge initialized for Fabric " + loaderVersion + " (MC " + mcVersion + ")");
         }
@@ -115,7 +119,61 @@ public final class McsBridgeFabric implements DedicatedServerModInitializer, Ser
     public static void onServerTickEnd() {
         McsBridgeFabric self = instance;
         if (self != null && self.core != null) {
+            self.observePlayerPresence();
             self.core.onTickEnd();
+        }
+    }
+
+    @Override
+    public String[] eventCapabilities() {
+        return chatRegistered
+                ? new String[] {"event_player_join", "event_player_leave", "event_chat"}
+                : new String[] {"event_player_join", "event_player_leave"};
+    }
+
+    void registerMessageEvents() {
+        if (!chatRegistered) {
+            chatRegistered = OptionalFabricMessages.register(getClass().getClassLoader(), this::observeChat);
+        }
+    }
+
+    /** Fabric invokes the public broadcast notification on the server thread. */
+    private void observeChat(Object sender, String message) {
+        if (core == null) return;
+        try {
+            JsonObject actor = player(sender);
+            if (!actor.has("uuid") || !actor.has("name")) return;
+            JsonObject details = new JsonObject();
+            details.addProperty("message", message);
+            core.emitEvent("chat", actor, details);
+        } catch (ReflectiveOperationException | RuntimeException ignored) {
+            // Never turn reflection failures into incomplete/guessed player events.
+        }
+    }
+
+    /** Server-thread presence observation; never synthesizes chat/death/advancement from logs. */
+    private void observePlayerPresence() {
+        Object server = serverInstance;
+        if (server == null || core == null) return;
+        Object playerList = callOrNull(server, 0, "getPlayerList", "method_3760");
+        Object online = callOrNull(playerList, 0, "getPlayers", "method_14571");
+        if (!(online instanceof List<?> list) || list.size() > MAX_PLAYERS) return;
+        try {
+            Map<String, JsonObject> currentPlayers = new HashMap<>();
+            for (Object value : list) {
+                JsonObject actor = player(value);
+                if (!actor.has("uuid") || !actor.has("name")) return;
+                currentPlayers.put(actor.get("uuid").getAsString(), actor);
+            }
+            for (Map.Entry<String, JsonObject> entry : currentPlayers.entrySet()) {
+                if (!observedPlayers.containsKey(entry.getKey())) core.emitEvent("player_join", entry.getValue(), null);
+            }
+            for (Map.Entry<String, JsonObject> entry : observedPlayers.entrySet()) {
+                if (!currentPlayers.containsKey(entry.getKey())) core.emitEvent("player_leave", entry.getValue(), null);
+            }
+            observedPlayers = currentPlayers;
+        } catch (ReflectiveOperationException | RuntimeException ignored) {
+            // Do not convert an incomplete reflection snapshot into false leave notifications.
         }
     }
 
@@ -475,11 +533,11 @@ public final class McsBridgeFabric implements DedicatedServerModInitializer, Ser
         JsonObject entry = new JsonObject();
         Object profile = callOrNull(player, 0, "getGameProfile", "method_7334");
         if (profile != null) {
-            Object name = callOrNull(profile, 0, "getName");
+            Object name = callOrNull(profile, 0, "getName", "name");
             if (name != null) {
                 entry.addProperty("name", name.toString());
             }
-            Object uuid = callOrNull(profile, 0, "getId");
+            Object uuid = callOrNull(profile, 0, "getId", "id");
             if (uuid != null) {
                 entry.addProperty("uuid", uuid.toString());
             }

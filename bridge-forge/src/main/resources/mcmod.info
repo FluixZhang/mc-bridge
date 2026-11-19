@@ -3,7 +3,7 @@
   "modid": "mcs_bridge",
   "name": "MCS Bridge",
   "description": "Private local MCS telemetry and server console bridge for Legacy Forge.",
-  "version": "0.1.12",
+  "version": "0.1.14",
   "mcversion": "1.12.2",
   "url": "",
   "updateUrl": "",

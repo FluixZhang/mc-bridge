@@ -6,7 +6,7 @@ base { archivesName = 'mc-bridge-neoforge-1.20.4' }
 
 // Re-released to advertise the whole verified 20.4.x line. The module still
 // compiles against NeoForge 20.4.237; the 20.4.x patch line is binary compatible.
-version = '0.1.12'
+version = '0.1.14'
 
 dependencies {
     implementation project(':bridge-common')
