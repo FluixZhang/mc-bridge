@@ -40,12 +40,16 @@ public final class McsBridge implements ServerBridgeAdapter {
         this.server = event.getServer();
         String loaderVersion = ModList.get().getModContainerById("neoforge")
                 .map(m -> m.getModInfo().getVersion().toString())
-                .orElse("20.4.237");
+                .orElse("unknown");
         String bridgeVersion = ModList.get().getModContainerById("mcs_bridge")
                 .map(m -> m.getModInfo().getVersion().toString())
-                .orElse("0.1.12");
+                .orElse("unknown");
+        // Report the Minecraft version the loader actually resolved, not a pinned constant.
+        String mcVersion = ModList.get().getModContainerById("minecraft")
+                .map(m -> m.getModInfo().getVersion().toString())
+                .orElse("unknown");
 
-        this.core = new BridgeCore("neoforge", loaderVersion, "1.20.4", bridgeVersion, this);
+        this.core = new BridgeCore("neoforge", loaderVersion, mcVersion, bridgeVersion, this);
         if (this.core.start()) {
             LOG.info("MCS bridge enabled for NeoForge (protocol 1, version {})", bridgeVersion);
         } else {

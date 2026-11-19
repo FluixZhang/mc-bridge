@@ -2,8 +2,8 @@ plugins {
     id 'java-library'
 }
 
-base { archivesName = 'mc-bridge-fabric-1.20plus' }
-
+base { archivesName = 'mc-bridge-fabric-1.18plus' }
+version = '0.1.13'
 dependencies {
     implementation project(':bridge-common')
     compileOnly 'net.fabricmc:fabric-loader:0.15.7'
@@ -40,11 +40,11 @@ tasks.register('releaseManifest') {
         def digest = java.security.MessageDigest.getInstance('SHA-256').digest(artifact.bytes).encodeHex().toString()
         def metadata = [
             schema: 1,
-            artifact_id: "mc-bridge-fabric-1.20plus-${project.version}",
+            artifact_id: "mc-bridge-fabric-1.18plus-${project.version}",
             bridge_version: project.version.toString(),
             protocol: 1,
             loader: 'fabric',
-            mc_versions: ['>=1.20.0'],
+            mc_versions: ['>=1.18.0'],
             loader_versions: ['>=0.14.0'],
             java_major: 17,
             sha256: digest,

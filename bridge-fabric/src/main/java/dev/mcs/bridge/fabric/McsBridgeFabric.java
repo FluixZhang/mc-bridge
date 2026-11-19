@@ -241,8 +241,11 @@ public final class McsBridgeFabric implements DedicatedServerModInitializer, Ser
                     stack = withCallback.invoke(stack, callback);
                 }
             }
-            // performPrefixedCommand(CommandSourceStack, String): intermediary method_44252 (Fabric intermediary, 1.20.4).
-            Method perform = findMethod(commands.getClass(), 2, "performPrefixedCommand", "method_44252");
+            // performPrefixedCommand(CommandSourceStack, String): intermediary method_44252 on the
+            // 1.19.4+ mapping line and method_9249 on the 1.18.2/1.19.x mapping line (Fabric
+            // intermediary names are stable for one member within a mapping line but are renamed
+            // when Brigadier-facing signatures change). Both candidates are tried in turn.
+            Method perform = findMethod(commands.getClass(), 2, "performPrefixedCommand", "method_44252", "method_9249");
             if (perform == null) {
                 session.send(BridgeCore.error(request, "command", "Fabric performPrefixedCommand unavailable"));
                 return;
