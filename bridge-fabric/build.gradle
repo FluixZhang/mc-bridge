@@ -3,7 +3,7 @@ plugins {
 }
 
 base { archivesName = 'mc-bridge-fabric-1.18plus' }
-version = '0.1.14'
+version = '0.1.15'
 dependencies {
     implementation project(':bridge-common')
     compileOnly 'net.fabricmc:fabric-loader:0.15.7'
@@ -51,7 +51,7 @@ tasks.register('releaseManifest') {
             bridge_version: project.version.toString(),
             protocol: 1,
             loader: 'fabric',
-            mc_versions: ['>=1.18.0'],
+            mc_versions: ['>=26.1 <27'],
             loader_versions: ['>=0.14.0'],
             java_major: 17,
             sha256: digest,

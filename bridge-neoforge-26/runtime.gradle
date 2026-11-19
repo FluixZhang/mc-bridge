@@ -1,0 +1,66 @@
+// Minecraft 26 is unobfuscated. Compile against the installed, patched runtime,
+// never launch Gradle 8 on Java 25 and never mutate the runtime input directory.
+def runtime = file(providers.gradleProperty(runtimeProperty).getOrElse(defaultRuntime))
+def java25 = providers.gradleProperty('java25Home').orElse(providers.environmentVariable('JAVA25_HOME'))
+        .getOrElse('/usr/lib/jvm/java-25-openjdk-amd64')
+def argsFile = new File(runtime, "libraries/net/neoforged/neoforge/${neoVersion}/unix_args.txt")
+def patched = new File(runtime, "libraries/net/neoforged/minecraft-server-patched/${neoVersion}/minecraft-server-patched-${neoVersion}.jar")
+def universal = new File(runtime, "libraries/net/neoforged/neoforge/${neoVersion}/neoforge-${neoVersion}-universal.jar")
+def runtimeClasspath = providers.provider {
+    if (!argsFile.isFile() || !patched.isFile() || !universal.isFile()) {
+        throw new GradleException("Install NeoForge ${neoVersion} for MC ${minecraftVersion}; set -P${runtimeProperty}=<read-only runtime>")
+    }
+    def lines = argsFile.readLines()
+    def cpIndex = lines.indexOf('-classpath')
+    if (cpIndex < 0) throw new GradleException("Missing runtime classpath in ${argsFile}")
+    [patched, universal] + lines[cpIndex + 1].split(':').collect { new File(runtime, it) }
+}
+
+base { archivesName = "mc-bridge-neoforge-${minecraftVersion}" }
+// DisplayInfo became a record in 26.3. Compile the accessor shim against the
+// actual runtime, rather than doing reflective lookups in game event handlers.
+def accessors = minecraftVersion == '26.3' ? 'record-display' : 'class-display'
+sourceSets.main.java.srcDirs = ['../bridge-neoforge-26/src/main/java', "../bridge-neoforge-26/src/${accessors}/java"]
+sourceSets.main.resources.srcDirs = ['../bridge-neoforge-26/src/main/resources']
+dependencies {
+    implementation project(':bridge-common')
+    compileOnly files(runtimeClasspath)
+}
+tasks.withType(JavaCompile).configureEach {
+    options.release = 25
+    options.fork = true
+    options.forkOptions.executable = "${java25}/bin/javac"
+    // Gradle 8's bytecode analysis predates Java 25.
+    options.incremental = false
+}
+processResources {
+    inputs.property('bridgeVersion', project.version.toString())
+    inputs.property('mcVersion', minecraftVersion)
+    inputs.property('neoVersion', neoVersion)
+    filesMatching('META-INF/neoforge.mods.toml') {
+        expand(bridgeVersion: project.version.toString(), mcVersion: minecraftVersion, neoVersion: neoVersion)
+    }
+}
+jar {
+    from(project(':bridge-common').sourceSets.main.output)
+    manifest { attributes('Implementation-Version': project.version, 'MCS-Protocol': '1') }
+}
+tasks.register('releaseManifest') {
+    dependsOn tasks.jar
+    inputs.file(tasks.jar.archiveFile)
+    inputs.property('bridgeVersion', project.version.toString())
+    inputs.property('mcVersion', minecraftVersion)
+    inputs.property('neoVersion', neoVersion)
+    outputs.file(layout.buildDirectory.file('libs/manifest.json'))
+    doLast {
+        def artifact = tasks.jar.archiveFile.get().asFile
+        def metadata = [schema: 1,
+            artifact_id: "mc-bridge-neoforge-${minecraftVersion}-${neoVersion}-${project.version}",
+            bridge_version: project.version.toString(), protocol: 1, loader: 'neoforge',
+            mc_versions: [minecraftVersion], loader_versions: [neoVersion], java_major: 25,
+            sha256: java.security.MessageDigest.getInstance('SHA-256').digest(artifact.bytes).encodeHex().toString(),
+            size: artifact.length(), file: artifact.name]
+        new File(artifact.parentFile, 'manifest.json').text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(metadata)) + '\n'
+    }
+}
+tasks.build { dependsOn tasks.releaseManifest }

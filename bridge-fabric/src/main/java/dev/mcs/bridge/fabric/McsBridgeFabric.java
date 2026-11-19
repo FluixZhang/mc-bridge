@@ -313,7 +313,9 @@ public final class McsBridgeFabric implements DedicatedServerModInitializer, Ser
             session.send(BridgeCore.error(request, "command", "Fabric command execution failed: " + describe(e)));
             return;
         }
-        result.addProperty("success", capture.callbackReceived ? capture.success : true);
+        // Brigadier parse/permission failures can emit feedback without invoking the result callback.
+        // No callback is not evidence of success; never turn a rejected command into success=true.
+        result.addProperty("success", capture.callbackReceived && capture.success);
         result.addProperty("result", capture.result);
         result.addProperty("callback_received", capture.callbackReceived);
         JsonArray output = new JsonArray();

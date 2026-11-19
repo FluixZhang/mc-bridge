@@ -1,4 +1,9 @@
-# Fabric optional public chat — 0.1.14
+# Fabric optional public chat — 0.1.15
+
+0.1.15 fixes false command success when Brigadier rejects a command without invoking
+its result callback. Success now requires an actual successful callback. This is a
+new immutable artifact; 0.1.14 and its historical compatibility ranges are unchanged.
+See [the 26.x / Java 25 runtime audit](AUDIT-26.md) for executed checks and limitations.
 
 The bridge still compiles against Fabric Loader only and runs without Fabric API.
 `fabric-message-api-v1` is a **suggested**, not required, runtime mod. No Fabric API
@@ -61,5 +66,5 @@ all Minecraft versions. `/say` and blocked-chat tests invoke the callback sequen
 documented by Fabric rather than executing Minecraft commands. Existing version
 ranges have not been broadened.
 
-Release outputs remain `build/libs/mc-bridge-fabric-1.18plus-0.1.14.jar` and its
+Release outputs remain `build/libs/mc-bridge-fabric-1.18plus-0.1.15.jar` and its
 SHA-256/size `build/libs/manifest.json`. Building does not import or deploy them.
