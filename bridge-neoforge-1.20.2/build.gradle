@@ -7,8 +7,6 @@ plugins {
 // classic NeoForge source with bridge-neoforge.
 base { archivesName = 'mc-bridge-neoforge-1.20.2' }
 
-version = '0.1.14'
-
 java {
     toolchain.languageVersion = JavaLanguageVersion.of(17)
 }
@@ -22,6 +20,8 @@ dependencies {
     implementation 'net.neoforged:neoforge:20.2.86'
 }
 
+
+apply from: '../bridge-neoforge-chat/chat.gradle'
 
 runs {
     configureEach { modSource project.sourceSets.main }

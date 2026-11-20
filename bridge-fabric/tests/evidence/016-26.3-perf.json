@@ -1,0 +1,2050 @@
+{
+  "jars": {
+    "baseline": "de24f1a64da0d8b41870ec4b3ef9009be667a4928325a1f0c5f82b094e84fc25",
+    "candidate": "a42b09f7d9ee2d6230f20b746be1a1c3b8bd8b6636f782f8bef00651449756c9",
+    "server": "d052f14d7a173734fba553711e5b570162e2f2a313267ee31a21b975a679be64",
+    "launcher": "b6f570d8948b0eb67cc8469ddbe064ae521c4526c466b2cf7fe3fd02ecbbc235"
+  },
+  "world_level_dat_sha256": "775c29cd5011b66626fc743f453af1bfab5e9c6321abcb306480bdcc27157725",
+  "runs": [
+    {
+      "trial": 1,
+      "version": "0.1.15",
+      "workdir": "/scratch/perf-bcufxe4n",
+      "started": 1795077164.8463426,
+      "host_load_1m_start": 2.90380859375,
+      "windows": {
+        "idle": [
+          {
+            "from": 1795077190119,
+            "to": 1795077194314,
+            "ticks": 84,
+            "mspt": 7.337608749999997,
+            "tps": 20.0238379022646
+          },
+          {
+            "from": 1795077194314,
+            "to": 1795077198463,
+            "ticks": 83,
+            "mspt": 5.062503530120488,
+            "tps": 20.00482043865992
+          },
+          {
+            "from": 1795077198463,
+            "to": 1795077202611,
+            "ticks": 83,
+            "mspt": 4.310530578313253,
+            "tps": 20.009643201542914
+          },
+          {
+            "from": 1795077202611,
+            "to": 1795077206711,
+            "ticks": 82,
+            "mspt": 3.841533829268295,
+            "tps": 20.0
+          }
+        ],
+        "chat": [
+          {
+            "from": 1795077206711,
+            "to": 1795077210810,
+            "ticks": 82,
+            "mspt": 3.5147595487804755,
+            "tps": 20.00487923883874
+          },
+          {
+            "from": 1795077210810,
+            "to": 1795077214960,
+            "ticks": 83,
+            "mspt": 3.2516869518072364,
+            "tps": 20.0
+          },
+          {
+            "from": 1795077214960,
+            "to": 1795077219110,
+            "ticks": 83,
+            "mspt": 3.7438785903614464,
+            "tps": 20.0
+          },
+          {
+            "from": 1795077219110,
+            "to": 1795077223209,
+            "ticks": 82,
+            "mspt": 2.8545250365853616,
+            "tps": 20.00487923883874
+          }
+        ]
+      },
+      "chat_events": [],
+      "settings_hash": "4732ee1dc17feae41c0cc97f788996a09a27626f268f3410b913c15b8336af43",
+      "samples": [
+        {
+          "timestamp": 1795077176790,
+          "sample_ticks": 1,
+          "sample_seconds": 0.0,
+          "mspt": 27.480831,
+          "tps": null,
+          "online_players": 0
+        },
+        {
+          "timestamp": 1795077177808,
+          "sample_ticks": 22,
+          "sample_seconds": 1.018178633,
+          "mspt": 2.4896850454545456,
+          "tps": 20.0,
+          "online_players": 0
+        },
+        {
+          "timestamp": 1795077178859,
+          "sample_ticks": 43,
+          "sample_seconds": 2.069428136,
+          "mspt": 2.7978622093023255,
+          "tps": 20.0,
+          "online_players": 0
+        },
+        {
+          "timestamp": 1795077179871,
+          "sample_ticks": 63,
+          "sample_seconds": 3.081499031,
+          "mspt": 5.531369492063492,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077180914,
+          "sample_ticks": 84,
+          "sample_seconds": 4.124637803,
+          "mspt": 6.256573416666667,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077181995,
+          "sample_ticks": 105,
+          "sample_seconds": 5.204854056,
+          "mspt": 6.348619095238095,
+          "tps": 19.981347965004304,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077183012,
+          "sample_ticks": 126,
+          "sample_seconds": 6.22231748,
+          "mspt": 6.4916508253968255,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077184062,
+          "sample_ticks": 147,
+          "sample_seconds": 7.272434702,
+          "mspt": 6.253921530612245,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077185064,
+          "sample_ticks": 167,
+          "sample_seconds": 8.273831298,
+          "mspt": 6.033721700598802,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077186064,
+          "sample_ticks": 187,
+          "sample_seconds": 9.273838979,
+          "mspt": 5.864775796791443,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077187111,
+          "sample_ticks": 208,
+          "sample_seconds": 10.320753655,
+          "mspt": 5.703206466346154,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077188112,
+          "sample_ticks": 228,
+          "sample_seconds": 11.322645555,
+          "mspt": 5.662059328947368,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077189113,
+          "sample_ticks": 248,
+          "sample_seconds": 12.322922679,
+          "mspt": 5.655404564516129,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077190119,
+          "sample_ticks": 268,
+          "sample_seconds": 13.328820976,
+          "mspt": 6.111587888059701,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077191167,
+          "sample_ticks": 289,
+          "sample_seconds": 14.377165894,
+          "mspt": 6.30411937716263,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077192214,
+          "sample_ticks": 310,
+          "sample_seconds": 15.424679099,
+          "mspt": 6.42705255483871,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077193263,
+          "sample_ticks": 331,
+          "sample_seconds": 16.47288206,
+          "mspt": 6.425225081570997,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077194314,
+          "sample_ticks": 352,
+          "sample_seconds": 17.523730905,
+          "mspt": 6.404161048295454,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077194314,
+          "sample_ticks": 352,
+          "sample_seconds": 17.523730905,
+          "mspt": 6.404161048295454,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077195362,
+          "sample_ticks": 373,
+          "sample_seconds": 18.571750499,
+          "mspt": 6.348779498659518,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077196364,
+          "sample_ticks": 393,
+          "sample_seconds": 19.574191574,
+          "mspt": 6.261110842239186,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077197411,
+          "sample_ticks": 414,
+          "sample_seconds": 20.621396069,
+          "mspt": 6.199361202898551,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077198463,
+          "sample_ticks": 435,
+          "sample_seconds": 21.672719112,
+          "mspt": 6.148166625287357,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077199511,
+          "sample_ticks": 456,
+          "sample_seconds": 22.721178101,
+          "mspt": 6.065846379385965,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077200561,
+          "sample_ticks": 477,
+          "sample_seconds": 23.771228088,
+          "mspt": 5.989596073375262,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077201561,
+          "sample_ticks": 497,
+          "sample_seconds": 24.77125736,
+          "mspt": 5.929795144869215,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077202611,
+          "sample_ticks": 518,
+          "sample_seconds": 25.820828018,
+          "mspt": 5.853719150579151,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077203660,
+          "sample_ticks": 539,
+          "sample_seconds": 26.870588456,
+          "mspt": 5.7746974990723565,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077204710,
+          "sample_ticks": 560,
+          "sample_seconds": 27.920655966,
+          "mspt": 5.7050196875,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077205711,
+          "sample_ticks": 580,
+          "sample_seconds": 28.920849503,
+          "mspt": 5.637810896551724,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077206711,
+          "sample_ticks": 600,
+          "sample_seconds": 29.92099242,
+          "mspt": 5.57872049,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077207760,
+          "sample_ticks": 621,
+          "sample_seconds": 30.970206007,
+          "mspt": 5.510182425120773,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077208761,
+          "sample_ticks": 641,
+          "sample_seconds": 31.970764802,
+          "mspt": 5.445620555382216,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077209810,
+          "sample_ticks": 662,
+          "sample_seconds": 33.020330403,
+          "mspt": 5.3926297522658615,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077210810,
+          "sample_ticks": 682,
+          "sample_seconds": 34.020409812,
+          "mspt": 5.330560963343108,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077211860,
+          "sample_ticks": 703,
+          "sample_seconds": 35.070042073,
+          "mspt": 5.279506625889047,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077212910,
+          "sample_ticks": 724,
+          "sample_seconds": 36.120680081,
+          "mspt": 5.217810476519337,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077213911,
+          "sample_ticks": 744,
+          "sample_seconds": 37.120719609,
+          "mspt": 5.16091132123656,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077214960,
+          "sample_ticks": 765,
+          "sample_seconds": 38.169924264,
+          "mspt": 5.105009926797385,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077215960,
+          "sample_ticks": 785,
+          "sample_seconds": 39.170197291,
+          "mspt": 5.044580644585988,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077217009,
+          "sample_ticks": 806,
+          "sample_seconds": 40.21965094,
+          "mspt": 4.985254983870967,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077218076,
+          "sample_ticks": 826,
+          "sample_seconds": 41.285854789,
+          "mspt": 5.010154140435835,
+          "tps": 19.982630957172503,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077219110,
+          "sample_ticks": 848,
+          "sample_seconds": 42.319812162,
+          "mspt": 4.971785987028301,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077220159,
+          "sample_ticks": 869,
+          "sample_seconds": 43.369683241,
+          "mspt": 4.9249998089758344,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077221160,
+          "sample_ticks": 889,
+          "sample_seconds": 44.369880103,
+          "mspt": 4.876961986501687,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077222209,
+          "sample_ticks": 910,
+          "sample_seconds": 45.419484922,
+          "mspt": 4.825480474725274,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077223209,
+          "sample_ticks": 930,
+          "sample_seconds": 46.419567215,
+          "mspt": 4.78510276344086,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077224210,
+          "sample_ticks": 950,
+          "sample_seconds": 47.420083107,
+          "mspt": 4.742577089473684,
+          "tps": 20.0,
+          "online_players": 1
+        }
+      ],
+      "world_seed": [
+        "Seed: [-5713442313804005253]"
+      ],
+      "send_seconds": [
+        0.1004,
+        0.6003,
+        1.1003,
+        1.6003,
+        2.1003,
+        2.6003,
+        3.1002,
+        3.6003,
+        4.1003,
+        4.6004,
+        5.1003,
+        5.6003,
+        6.101,
+        6.6004,
+        7.1003,
+        7.6003,
+        8.1004,
+        8.6003,
+        9.1003,
+        9.6003,
+        10.1003,
+        10.6003,
+        11.1002,
+        11.6002,
+        12.1003,
+        12.6003,
+        13.1002,
+        13.6003,
+        14.1003,
+        14.6003,
+        15.1003,
+        15.6003
+      ],
+      "game_echo_count": 32,
+      "finished": 1795077225.2680018,
+      "host_load_1m_end": 2.2109375
+    },
+    {
+      "trial": 2,
+      "version": "0.1.16",
+      "workdir": "/scratch/perf-mh21ub2d",
+      "started": 1795077225.4567263,
+      "host_load_1m_start": 2.2109375,
+      "windows": {
+        "idle": [
+          {
+            "from": 1795077250004,
+            "to": 1795077254104,
+            "ticks": 82,
+            "mspt": 6.50049490243902,
+            "tps": 20.0
+          },
+          {
+            "from": 1795077254104,
+            "to": 1795077258156,
+            "ticks": 81,
+            "mspt": 5.097590370370373,
+            "tps": 19.99012833168806
+          },
+          {
+            "from": 1795077258156,
+            "to": 1795077262350,
+            "ticks": 84,
+            "mspt": 3.0582746428571435,
+            "tps": 20.028612303290416
+          },
+          {
+            "from": 1795077262350,
+            "to": 1795077266352,
+            "ticks": 80,
+            "mspt": 3.8433998874999986,
+            "tps": 19.990004997501252
+          }
+        ],
+        "chat": [
+          {
+            "from": 1795077266352,
+            "to": 1795077270451,
+            "ticks": 82,
+            "mspt": 5.736872792682933,
+            "tps": 20.00487923883874
+          },
+          {
+            "from": 1795077270451,
+            "to": 1795077274552,
+            "ticks": 82,
+            "mspt": 4.483544573170725,
+            "tps": 19.99512314069739
+          },
+          {
+            "from": 1795077274552,
+            "to": 1795077278602,
+            "ticks": 81,
+            "mspt": 3.6385457160493804,
+            "tps": 20.0
+          },
+          {
+            "from": 1795077278602,
+            "to": 1795077282652,
+            "ticks": 81,
+            "mspt": 4.121851765432102,
+            "tps": 20.0
+          }
+        ]
+      },
+      "chat_events": [
+        "paired-chat-000-end",
+        "paired-chat-001-end",
+        "paired-chat-002-end",
+        "paired-chat-003-end",
+        "paired-chat-004-end",
+        "paired-chat-005-end",
+        "paired-chat-006-end",
+        "paired-chat-007-end",
+        "paired-chat-008-end",
+        "paired-chat-009-end",
+        "paired-chat-010-end",
+        "paired-chat-011-end",
+        "paired-chat-012-end",
+        "paired-chat-013-end",
+        "paired-chat-014-end",
+        "paired-chat-015-end",
+        "paired-chat-016-end",
+        "paired-chat-017-end",
+        "paired-chat-018-end",
+        "paired-chat-019-end",
+        "paired-chat-020-end",
+        "paired-chat-021-end",
+        "paired-chat-022-end",
+        "paired-chat-023-end",
+        "paired-chat-024-end",
+        "paired-chat-025-end",
+        "paired-chat-026-end",
+        "paired-chat-027-end",
+        "paired-chat-028-end",
+        "paired-chat-029-end",
+        "paired-chat-030-end",
+        "paired-chat-031-end"
+      ],
+      "settings_hash": "4732ee1dc17feae41c0cc97f788996a09a27626f268f3410b913c15b8336af43",
+      "samples": [
+        {
+          "timestamp": 1795077236555,
+          "sample_ticks": 1,
+          "sample_seconds": 0.0,
+          "mspt": 50.037253,
+          "tps": null,
+          "online_players": 0
+        },
+        {
+          "timestamp": 1795077237600,
+          "sample_ticks": 23,
+          "sample_seconds": 1.045592125,
+          "mspt": 3.498395869565217,
+          "tps": 20.0,
+          "online_players": 0
+        },
+        {
+          "timestamp": 1795077238600,
+          "sample_ticks": 43,
+          "sample_seconds": 2.046346136,
+          "mspt": 2.4740242325581394,
+          "tps": 20.0,
+          "online_players": 0
+        },
+        {
+          "timestamp": 1795077239632,
+          "sample_ticks": 55,
+          "sample_seconds": 3.078034232,
+          "mspt": 4.400672290909091,
+          "tps": 17.543664537126567,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077240656,
+          "sample_ticks": 84,
+          "sample_seconds": 4.101845081,
+          "mspt": 5.859870392857142,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077241705,
+          "sample_ticks": 105,
+          "sample_seconds": 5.15138351,
+          "mspt": 6.5436631809523815,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077242754,
+          "sample_ticks": 126,
+          "sample_seconds": 6.200230995,
+          "mspt": 6.67420961904762,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077243806,
+          "sample_ticks": 147,
+          "sample_seconds": 7.251642384,
+          "mspt": 6.502665884353741,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077244854,
+          "sample_ticks": 168,
+          "sample_seconds": 8.300032672,
+          "mspt": 6.394931202380953,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077245902,
+          "sample_ticks": 189,
+          "sample_seconds": 9.348277322,
+          "mspt": 6.287711788359788,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077246902,
+          "sample_ticks": 209,
+          "sample_seconds": 10.348415442,
+          "mspt": 6.229839861244019,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077247952,
+          "sample_ticks": 230,
+          "sample_seconds": 11.398236831,
+          "mspt": 6.149040165217391,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077249002,
+          "sample_ticks": 251,
+          "sample_seconds": 12.448052745,
+          "mspt": 6.117387462151394,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077250004,
+          "sample_ticks": 271,
+          "sample_seconds": 13.45023057,
+          "mspt": 6.368021918819188,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077251005,
+          "sample_ticks": 291,
+          "sample_seconds": 14.451305943,
+          "mspt": 6.418269474226804,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077252054,
+          "sample_ticks": 312,
+          "sample_seconds": 15.499679337,
+          "mspt": 6.4216424294871794,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077253104,
+          "sample_ticks": 333,
+          "sample_seconds": 16.549544629,
+          "mspt": 6.4314792402402405,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077254104,
+          "sample_ticks": 353,
+          "sample_seconds": 17.550056389,
+          "mspt": 6.398794679886685,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077255153,
+          "sample_ticks": 374,
+          "sample_seconds": 18.599030368,
+          "mspt": 6.331475470588235,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077256154,
+          "sample_ticks": 394,
+          "sample_seconds": 19.599614611,
+          "mspt": 6.259261251269036,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077257154,
+          "sample_ticks": 414,
+          "sample_seconds": 20.599678345,
+          "mspt": 6.222058299516908,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077258156,
+          "sample_ticks": 434,
+          "sample_seconds": 21.60219013,
+          "mspt": 6.155943184331797,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077259202,
+          "sample_ticks": 455,
+          "sample_seconds": 22.647576391,
+          "mspt": 6.058813947252748,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077260251,
+          "sample_ticks": 476,
+          "sample_seconds": 23.696973016,
+          "mspt": 5.914754848739496,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077261301,
+          "sample_ticks": 497,
+          "sample_seconds": 24.746667323,
+          "mspt": 5.777157738430584,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077262350,
+          "sample_ticks": 518,
+          "sample_seconds": 25.796375717,
+          "mspt": 5.653618555984556,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077263350,
+          "sample_ticks": 538,
+          "sample_seconds": 26.796398776,
+          "mspt": 5.549211531598513,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077264352,
+          "sample_ticks": 558,
+          "sample_seconds": 27.797754973,
+          "mspt": 5.487802725806452,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077265352,
+          "sample_ticks": 578,
+          "sample_seconds": 28.798129438,
+          "mspt": 5.451022076124567,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077266352,
+          "sample_ticks": 598,
+          "sample_seconds": 29.798169406,
+          "mspt": 5.41144883444816,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077267401,
+          "sample_ticks": 619,
+          "sample_seconds": 30.84736328,
+          "mspt": 5.350487823909531,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077268402,
+          "sample_ticks": 639,
+          "sample_seconds": 31.847973762,
+          "mspt": 5.46232320344288,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077269403,
+          "sample_ticks": 659,
+          "sample_seconds": 32.849000044,
+          "mspt": 5.474860151745068,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077270451,
+          "sample_ticks": 680,
+          "sample_seconds": 33.897308155,
+          "mspt": 5.450691135294118,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077271455,
+          "sample_ticks": 700,
+          "sample_seconds": 34.900580933,
+          "mspt": 5.436482234285714,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077272500,
+          "sample_ticks": 721,
+          "sample_seconds": 35.945809305,
+          "mspt": 5.4036596407766995,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077273505,
+          "sample_ticks": 741,
+          "sample_seconds": 36.951367931,
+          "mspt": 5.37280708097166,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077274552,
+          "sample_ticks": 762,
+          "sample_seconds": 37.997990408,
+          "mspt": 5.346614996062992,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077275553,
+          "sample_ticks": 782,
+          "sample_seconds": 38.998855256,
+          "mspt": 5.298136502557545,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077276601,
+          "sample_ticks": 803,
+          "sample_seconds": 40.046856577,
+          "mspt": 5.267305109589041,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077277601,
+          "sample_ticks": 823,
+          "sample_seconds": 41.046978538,
+          "mspt": 5.218458473876063,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077278602,
+          "sample_ticks": 843,
+          "sample_seconds": 42.047614125,
+          "mspt": 5.182494460260973,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077279602,
+          "sample_ticks": 863,
+          "sample_seconds": 43.048216952,
+          "mspt": 5.161884515643106,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077280652,
+          "sample_ticks": 884,
+          "sample_seconds": 44.097690342,
+          "mspt": 5.1373475067873295,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077281652,
+          "sample_ticks": 904,
+          "sample_seconds": 45.097737786,
+          "mspt": 5.108017305309734,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077282652,
+          "sample_ticks": 924,
+          "sample_seconds": 46.097921387,
+          "mspt": 5.0895160422077925,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077283702,
+          "sample_ticks": 945,
+          "sample_seconds": 47.148148583,
+          "mspt": 5.052988368253969,
+          "tps": 20.0,
+          "online_players": 1
+        }
+      ],
+      "world_seed": [
+        "Seed: [-5713442313804005253]"
+      ],
+      "send_seconds": [
+        0.1003,
+        0.6003,
+        1.1003,
+        1.6004,
+        2.1003,
+        2.6004,
+        3.1003,
+        3.6003,
+        4.1002,
+        4.6003,
+        5.1003,
+        5.6016,
+        6.1003,
+        6.6002,
+        7.1003,
+        7.6002,
+        8.1019,
+        8.6004,
+        9.1007,
+        9.6003,
+        10.1002,
+        10.6002,
+        11.1003,
+        11.6003,
+        12.1006,
+        12.6004,
+        13.1003,
+        13.6004,
+        14.1003,
+        14.6004,
+        15.1003,
+        15.6004
+      ],
+      "game_echo_count": 32,
+      "finished": 1795077285.1696033,
+      "host_load_1m_end": 2.986328125
+    },
+    {
+      "trial": 3,
+      "version": "0.1.16",
+      "workdir": "/scratch/perf-s95ossnm",
+      "started": 1795077285.3606036,
+      "host_load_1m_start": 2.986328125,
+      "windows": {
+        "idle": [
+          {
+            "from": 1795077310797,
+            "to": 1795077314913,
+            "ticks": 83,
+            "mspt": 5.627534072289155,
+            "tps": 20.165208940719147
+          },
+          {
+            "from": 1795077314913,
+            "to": 1795077319059,
+            "ticks": 83,
+            "mspt": 5.1178089879518085,
+            "tps": 20.019295706705257
+          },
+          {
+            "from": 1795077319059,
+            "to": 1795077323210,
+            "ticks": 83,
+            "mspt": 4.114112650602412,
+            "tps": 19.9951818838834
+          },
+          {
+            "from": 1795077323210,
+            "to": 1795077327310,
+            "ticks": 82,
+            "mspt": 4.346765256097559,
+            "tps": 20.0
+          }
+        ],
+        "chat": [
+          {
+            "from": 1795077327310,
+            "to": 1795077332363,
+            "ticks": 101,
+            "mspt": 6.332244455445548,
+            "tps": 19.988125865822283
+          },
+          {
+            "from": 1795077332363,
+            "to": 1795077335461,
+            "ticks": 62,
+            "mspt": 5.13882703225806,
+            "tps": 20.01291155584248
+          },
+          {
+            "from": 1795077335461,
+            "to": 1795077339609,
+            "ticks": 83,
+            "mspt": 4.273368469879511,
+            "tps": 20.009643201542914
+          },
+          {
+            "from": 1795077339609,
+            "to": 1795077343759,
+            "ticks": 83,
+            "mspt": 3.8824890000000067,
+            "tps": 20.0
+          }
+        ]
+      },
+      "chat_events": [
+        "paired-chat-000-end",
+        "paired-chat-001-end",
+        "paired-chat-002-end",
+        "paired-chat-003-end",
+        "paired-chat-004-end",
+        "paired-chat-005-end",
+        "paired-chat-006-end",
+        "paired-chat-007-end",
+        "paired-chat-008-end",
+        "paired-chat-009-end",
+        "paired-chat-010-end",
+        "paired-chat-011-end",
+        "paired-chat-012-end",
+        "paired-chat-013-end",
+        "paired-chat-014-end",
+        "paired-chat-015-end",
+        "paired-chat-016-end",
+        "paired-chat-017-end",
+        "paired-chat-018-end",
+        "paired-chat-019-end",
+        "paired-chat-020-end",
+        "paired-chat-021-end",
+        "paired-chat-022-end",
+        "paired-chat-023-end",
+        "paired-chat-024-end",
+        "paired-chat-025-end",
+        "paired-chat-026-end",
+        "paired-chat-027-end",
+        "paired-chat-028-end",
+        "paired-chat-029-end",
+        "paired-chat-030-end",
+        "paired-chat-031-end"
+      ],
+      "settings_hash": "4732ee1dc17feae41c0cc97f788996a09a27626f268f3410b913c15b8336af43",
+      "samples": [
+        {
+          "timestamp": 1795077297193,
+          "sample_ticks": 1,
+          "sample_seconds": 0.0,
+          "mspt": 31.271303,
+          "tps": null,
+          "online_players": 0
+        },
+        {
+          "timestamp": 1795077298207,
+          "sample_ticks": 22,
+          "sample_seconds": 1.013664351,
+          "mspt": 2.855347727272727,
+          "tps": 20.0,
+          "online_players": 0
+        },
+        {
+          "timestamp": 1795077299357,
+          "sample_ticks": 42,
+          "sample_seconds": 2.1644918,
+          "mspt": 3.0577329285714288,
+          "tps": 18.94209070230712,
+          "online_players": 0
+        },
+        {
+          "timestamp": 1795077300431,
+          "sample_ticks": 53,
+          "sample_seconds": 3.237946767,
+          "mspt": 6.304262358490566,
+          "tps": 16.059559882196172,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077301465,
+          "sample_ticks": 87,
+          "sample_seconds": 4.272228416,
+          "mspt": 7.487371333333333,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077302510,
+          "sample_ticks": 108,
+          "sample_seconds": 5.317552776,
+          "mspt": 7.507938333333333,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077303567,
+          "sample_ticks": 129,
+          "sample_seconds": 6.374244199,
+          "mspt": 7.224193054263566,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077304612,
+          "sample_ticks": 150,
+          "sample_seconds": 7.419028854,
+          "mspt": 7.151472046666667,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077305612,
+          "sample_ticks": 170,
+          "sample_seconds": 8.419185762,
+          "mspt": 7.0283778588235295,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077306661,
+          "sample_ticks": 191,
+          "sample_seconds": 9.4683601,
+          "mspt": 6.93513229842932,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077307662,
+          "sample_ticks": 211,
+          "sample_seconds": 10.468950281,
+          "mspt": 6.768489781990522,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077308710,
+          "sample_ticks": 232,
+          "sample_seconds": 11.517476323,
+          "mspt": 6.5588050258620685,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077309760,
+          "sample_ticks": 253,
+          "sample_seconds": 12.566721088,
+          "mspt": 6.36931495256917,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077310797,
+          "sample_ticks": 273,
+          "sample_seconds": 13.60421403,
+          "mspt": 6.56350226007326,
+          "tps": 19.993804816668266,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077311813,
+          "sample_ticks": 294,
+          "sample_seconds": 14.620603884,
+          "mspt": 6.54446200340136,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077312860,
+          "sample_ticks": 315,
+          "sample_seconds": 15.667289125,
+          "mspt": 6.505924234920635,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077313911,
+          "sample_ticks": 336,
+          "sample_seconds": 16.717851786,
+          "mspt": 6.415611791666667,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077314913,
+          "sample_ticks": 356,
+          "sample_seconds": 17.720624768,
+          "mspt": 6.345284957865168,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077315960,
+          "sample_ticks": 377,
+          "sample_seconds": 18.767540618,
+          "mspt": 6.2824297267904505,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077316962,
+          "sample_ticks": 397,
+          "sample_seconds": 19.769380739,
+          "mspt": 6.24512788161209,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077318009,
+          "sample_ticks": 418,
+          "sample_seconds": 20.81635654,
+          "mspt": 6.192385074162679,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077319059,
+          "sample_ticks": 439,
+          "sample_seconds": 21.865897012,
+          "mspt": 6.1132109134396355,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077320109,
+          "sample_ticks": 460,
+          "sample_seconds": 22.915843539,
+          "mspt": 6.01187525,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077320109,
+          "sample_ticks": 460,
+          "sample_seconds": 22.915843539,
+          "mspt": 6.01187525,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077321158,
+          "sample_ticks": 481,
+          "sample_seconds": 23.965544556,
+          "mspt": 5.891657571725571,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077322161,
+          "sample_ticks": 501,
+          "sample_seconds": 24.967919826,
+          "mspt": 5.819396445109781,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077323210,
+          "sample_ticks": 522,
+          "sample_seconds": 26.017017021,
+          "mspt": 5.7953466302682,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077324210,
+          "sample_ticks": 542,
+          "sample_seconds": 27.017400125,
+          "mspt": 5.75711433394834,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077325259,
+          "sample_ticks": 563,
+          "sample_seconds": 28.06619393,
+          "mspt": 5.701390685612789,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077326308,
+          "sample_ticks": 584,
+          "sample_seconds": 29.115468342,
+          "mspt": 5.648044119863013,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077327310,
+          "sample_ticks": 604,
+          "sample_seconds": 30.116717714,
+          "mspt": 5.598684920529801,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077328359,
+          "sample_ticks": 625,
+          "sample_seconds": 31.165880396,
+          "mspt": 5.555668991999999,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077329360,
+          "sample_ticks": 645,
+          "sample_seconds": 32.166812557,
+          "mspt": 5.531105474418605,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077330360,
+          "sample_ticks": 665,
+          "sample_seconds": 33.166979647,
+          "mspt": 5.644211622556391,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077332363,
+          "sample_ticks": 705,
+          "sample_seconds": 35.170199176,
+          "mspt": 5.703776428368795,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077333410,
+          "sample_ticks": 726,
+          "sample_seconds": 36.216936873,
+          "mspt": 5.6814306212121215,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077334412,
+          "sample_ticks": 746,
+          "sample_seconds": 37.219105275,
+          "mspt": 5.648208534852547,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077335461,
+          "sample_ticks": 767,
+          "sample_seconds": 38.26841887,
+          "mspt": 5.658109071707953,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077336512,
+          "sample_ticks": 788,
+          "sample_seconds": 39.319227286,
+          "mspt": 5.63485964467005,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077337559,
+          "sample_ticks": 809,
+          "sample_seconds": 40.366167337,
+          "mspt": 5.603470925834364,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077338609,
+          "sample_ticks": 830,
+          "sample_seconds": 41.415833245,
+          "mspt": 5.563402566265061,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077339609,
+          "sample_ticks": 850,
+          "sample_seconds": 42.415948047,
+          "mspt": 5.522893224705882,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077340659,
+          "sample_ticks": 871,
+          "sample_seconds": 43.466152171,
+          "mspt": 5.47405667967853,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077341710,
+          "sample_ticks": 892,
+          "sample_seconds": 44.516739204,
+          "mspt": 5.437614056053811,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077342710,
+          "sample_ticks": 912,
+          "sample_seconds": 45.516752171,
+          "mspt": 5.4081275,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077343759,
+          "sample_ticks": 933,
+          "sample_seconds": 46.565891224,
+          "mspt": 5.376962302250804,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077344760,
+          "sample_ticks": 953,
+          "sample_seconds": 47.566702315,
+          "mspt": 5.361251656873033,
+          "tps": 20.0,
+          "online_players": 1
+        }
+      ],
+      "world_seed": [
+        "Seed: [-5713442313804005253]"
+      ],
+      "send_seconds": [
+        0.1004,
+        0.6004,
+        1.1004,
+        1.6003,
+        2.1003,
+        2.6003,
+        3.1004,
+        3.6003,
+        4.1003,
+        4.6004,
+        5.1004,
+        5.6003,
+        6.1003,
+        6.6003,
+        7.1003,
+        7.6003,
+        8.1003,
+        8.6003,
+        9.1003,
+        9.6011,
+        10.1003,
+        10.6003,
+        11.1003,
+        11.6003,
+        12.1003,
+        12.6003,
+        13.1003,
+        13.6003,
+        14.1003,
+        14.6004,
+        15.1003,
+        15.6003
+      ],
+      "game_echo_count": 32,
+      "finished": 1795077345.7268548,
+      "host_load_1m_end": 1.97216796875
+    },
+    {
+      "trial": 4,
+      "version": "0.1.15",
+      "workdir": "/scratch/perf-uquaf8dp",
+      "started": 1795077345.9099278,
+      "host_load_1m_start": 1.97216796875,
+      "windows": {
+        "idle": [
+          {
+            "from": 1795077371381,
+            "to": 1795077375529,
+            "ticks": 83,
+            "mspt": 7.715964518072289,
+            "tps": 20.009643201542914
+          },
+          {
+            "from": 1795077375529,
+            "to": 1795077379630,
+            "ticks": 82,
+            "mspt": 5.387864756097559,
+            "tps": 19.99512314069739
+          },
+          {
+            "from": 1795077379630,
+            "to": 1795077383831,
+            "ticks": 84,
+            "mspt": 4.091970797619048,
+            "tps": 19.99523922875506
+          },
+          {
+            "from": 1795077383831,
+            "to": 1795077387979,
+            "ticks": 83,
+            "mspt": 4.118961650602412,
+            "tps": 20.009643201542914
+          }
+        ],
+        "chat": [
+          {
+            "from": 1795077387979,
+            "to": 1795077392079,
+            "ticks": 82,
+            "mspt": 3.9216654512195075,
+            "tps": 20.0
+          },
+          {
+            "from": 1795077392079,
+            "to": 1795077396179,
+            "ticks": 82,
+            "mspt": 3.3398499024390222,
+            "tps": 20.0
+          },
+          {
+            "from": 1795077396179,
+            "to": 1795077400329,
+            "ticks": 83,
+            "mspt": 3.583179819277109,
+            "tps": 20.0
+          },
+          {
+            "from": 1795077400329,
+            "to": 1795077404428,
+            "ticks": 82,
+            "mspt": 3.323531768292691,
+            "tps": 20.00487923883874
+          }
+        ]
+      },
+      "chat_events": [],
+      "settings_hash": "4732ee1dc17feae41c0cc97f788996a09a27626f268f3410b913c15b8336af43",
+      "samples": [
+        {
+          "timestamp": 1795077358015,
+          "sample_ticks": 1,
+          "sample_seconds": 0.0,
+          "mspt": 32.247442,
+          "tps": null,
+          "online_players": 0
+        },
+        {
+          "timestamp": 1795077359027,
+          "sample_ticks": 22,
+          "sample_seconds": 1.012898906,
+          "mspt": 2.8823530454545456,
+          "tps": 20.0,
+          "online_players": 0
+        },
+        {
+          "timestamp": 1795077360078,
+          "sample_ticks": 43,
+          "sample_seconds": 2.063360173,
+          "mspt": 3.1907332558139534,
+          "tps": 20.0,
+          "online_players": 0
+        },
+        {
+          "timestamp": 1795077361092,
+          "sample_ticks": 63,
+          "sample_seconds": 3.07738838,
+          "mspt": 5.215466380952381,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077362129,
+          "sample_ticks": 84,
+          "sample_seconds": 4.114765932,
+          "mspt": 5.985273511904762,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077363130,
+          "sample_ticks": 104,
+          "sample_seconds": 5.115382436,
+          "mspt": 5.855890653846154,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077364181,
+          "sample_ticks": 125,
+          "sample_seconds": 6.166916594,
+          "mspt": 5.649112008,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077365182,
+          "sample_ticks": 145,
+          "sample_seconds": 7.168102445,
+          "mspt": 5.471610827586207,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077366229,
+          "sample_ticks": 166,
+          "sample_seconds": 8.215156104,
+          "mspt": 5.252940728915663,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077367230,
+          "sample_ticks": 186,
+          "sample_seconds": 9.215358006,
+          "mspt": 5.092058059139785,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077368279,
+          "sample_ticks": 207,
+          "sample_seconds": 10.264621234,
+          "mspt": 4.903971787439613,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077369329,
+          "sample_ticks": 228,
+          "sample_seconds": 11.314257613,
+          "mspt": 4.719622039473684,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077370379,
+          "sample_ticks": 249,
+          "sample_seconds": 12.365211975,
+          "mspt": 5.0253131405622495,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077371381,
+          "sample_ticks": 269,
+          "sample_seconds": 13.367089516,
+          "mspt": 5.584137947955391,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077372391,
+          "sample_ticks": 289,
+          "sample_seconds": 14.377027681,
+          "mspt": 5.980103972318339,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077373436,
+          "sample_ticks": 310,
+          "sample_seconds": 15.422199292,
+          "mspt": 6.135951996774194,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077374480,
+          "sample_ticks": 331,
+          "sample_seconds": 16.465865976,
+          "mspt": 6.1322733897280965,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077375529,
+          "sample_ticks": 352,
+          "sample_seconds": 17.514777636,
+          "mspt": 6.086812963068182,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077376537,
+          "sample_ticks": 372,
+          "sample_seconds": 18.522663058,
+          "mspt": 6.113829344086021,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077377580,
+          "sample_ticks": 393,
+          "sample_seconds": 19.565836649,
+          "mspt": 6.050562503816794,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077378582,
+          "sample_ticks": 413,
+          "sample_seconds": 20.567328642,
+          "mspt": 5.982783508474577,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077379630,
+          "sample_ticks": 434,
+          "sample_seconds": 21.61543077,
+          "mspt": 5.954753624423963,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077380680,
+          "sample_ticks": 455,
+          "sample_seconds": 22.665704028,
+          "mspt": 5.863628553846153,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077380680,
+          "sample_ticks": 455,
+          "sample_seconds": 22.665704028,
+          "mspt": 5.863628553846153,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077381730,
+          "sample_ticks": 476,
+          "sample_seconds": 23.716209141,
+          "mspt": 5.798515888655462,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077382780,
+          "sample_ticks": 497,
+          "sample_seconds": 24.765524263,
+          "mspt": 5.730591720321932,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077383831,
+          "sample_ticks": 518,
+          "sample_seconds": 25.816709235,
+          "mspt": 5.652680733590733,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077384879,
+          "sample_ticks": 539,
+          "sample_seconds": 26.865127963,
+          "mspt": 5.5970887105751395,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077385930,
+          "sample_ticks": 560,
+          "sample_seconds": 27.915752195,
+          "mspt": 5.538889955357143,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077386979,
+          "sample_ticks": 581,
+          "sample_seconds": 28.9648639,
+          "mspt": 5.495427571428571,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077387979,
+          "sample_ticks": 601,
+          "sample_seconds": 29.965130495,
+          "mspt": 5.44086927953411,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077388980,
+          "sample_ticks": 621,
+          "sample_seconds": 30.96526895,
+          "mspt": 5.402756893719807,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077390030,
+          "sample_ticks": 642,
+          "sample_seconds": 32.016093802,
+          "mspt": 5.3636892102803735,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077391078,
+          "sample_ticks": 663,
+          "sample_seconds": 33.064234206,
+          "mspt": 5.304948408748115,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077392079,
+          "sample_ticks": 683,
+          "sample_seconds": 34.064658818,
+          "mspt": 5.2584758477306,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077393128,
+          "sample_ticks": 704,
+          "sample_seconds": 35.114240096,
+          "mspt": 5.200254948863637,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077394129,
+          "sample_ticks": 724,
+          "sample_seconds": 36.114520345,
+          "mspt": 5.153279091160221,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077395179,
+          "sample_ticks": 745,
+          "sample_seconds": 37.164302929,
+          "mspt": 5.104203010738256,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077396179,
+          "sample_ticks": 765,
+          "sample_seconds": 38.164836255,
+          "mspt": 5.052819210457516,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077397180,
+          "sample_ticks": 785,
+          "sample_seconds": 39.165423689,
+          "mspt": 5.014160360509554,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077398229,
+          "sample_ticks": 806,
+          "sample_seconds": 40.214456238,
+          "mspt": 4.984942021091811,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077399279,
+          "sample_ticks": 827,
+          "sample_seconds": 41.264646732,
+          "mspt": 4.949881111245466,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077400329,
+          "sample_ticks": 848,
+          "sample_seconds": 42.314652798,
+          "mspt": 4.908974788915094,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077401329,
+          "sample_ticks": 868,
+          "sample_seconds": 43.31520232,
+          "mspt": 4.877374215437787,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077402379,
+          "sample_ticks": 889,
+          "sample_seconds": 44.364164552,
+          "mspt": 4.843719033745781,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077403428,
+          "sample_ticks": 910,
+          "sample_seconds": 45.41385106,
+          "mspt": 4.808558105494506,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077404428,
+          "sample_ticks": 930,
+          "sample_seconds": 46.414057821,
+          "mspt": 4.769183038709678,
+          "tps": 20.0,
+          "online_players": 1
+        },
+        {
+          "timestamp": 1795077405429,
+          "sample_ticks": 950,
+          "sample_seconds": 47.414603827,
+          "mspt": 4.752188671578947,
+          "tps": 20.0,
+          "online_players": 1
+        }
+      ],
+      "world_seed": [
+        "Seed: [-5713442313804005253]"
+      ],
+      "send_seconds": [
+        0.1003,
+        0.6004,
+        1.1003,
+        1.6004,
+        2.1003,
+        2.6004,
+        3.1003,
+        3.6003,
+        4.1003,
+        4.6003,
+        5.1003,
+        5.6003,
+        6.1003,
+        6.6004,
+        7.1003,
+        7.6003,
+        8.1003,
+        8.6003,
+        9.1005,
+        9.6003,
+        10.1003,
+        10.6003,
+        11.1003,
+        11.6004,
+        12.1004,
+        12.6003,
+        13.1003,
+        13.6003,
+        14.1003,
+        14.6003,
+        15.1004,
+        15.6009
+      ],
+      "game_echo_count": 32,
+      "finished": 1795077406.6243143,
+      "host_load_1m_end": 1.74365234375
+    }
+  ],
+  "world_tree_sha256": "61db2663932897e2b9b2a9142d60329d2f285818fc10ef9d48eae0a6d2ff6d84"
+}

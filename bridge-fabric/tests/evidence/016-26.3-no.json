@@ -1,0 +1,495 @@
+{
+  "mc": "26.3",
+  "workdir": "/scratch/mcs-fab-audit-uzgddqhb",
+  "bridge_sha256": "a42b09f7d9ee2d6230f20b746be1a1c3b8bd8b6636f782f8bef00651449756c9",
+  "moderation_sha256": null,
+  "launcher_sha256": "b6f570d8948b0eb67cc8469ddbe064ae521c4526c466b2cf7fe3fd02ecbbc235",
+  "server_sha256": "d052f14d7a173734fba553711e5b570162e2f2a313267ee31a21b975a679be64",
+  "api_sha256": {},
+  "java": "Picked up JAVA_TOOL_OPTIONS: -XX:ActiveProcessorCount=2\nopenjdk version \"25.0.5\" 2026-10-20 LTS\nOpenJDK Runtime Environment Temurin-25.0.5+8 (build 25.0.5+8-LTS)\nOpenJDK 64-Bit Server VM Temurin-25.0.5+8 (build 25.0.5+8-LTS, mixed mode, sharing)\n",
+  "frames": [
+    {
+      "type": "hello",
+      "protocol": 1,
+      "run_id": "0208b74b654645c4b81589e517cafff2",
+      "mc_version": "26.3",
+      "loader": "fabric",
+      "loader_version": "0.20.1",
+      "bridge_version": "0.1.16",
+      "capabilities": [
+        "telemetry",
+        "tick_metrics",
+        "players",
+        "dimensions",
+        "command",
+        "complete",
+        "event_player_join",
+        "event_player_leave",
+        "event_chat",
+        "events"
+      ]
+    },
+    {
+      "type": "telemetry",
+      "timestamp": 1795076767210,
+      "tps": null,
+      "mspt": 38.170414,
+      "sample_ticks": 1,
+      "sample_seconds": 0.0,
+      "jvm_heap_used": 163420800,
+      "jvm_heap_committed": 360710144,
+      "jvm_heap_max": 1258291200,
+      "jvm_nonheap_used": 137113712,
+      "jvm_threads": 24,
+      "jvm_uptime_ms": 14220,
+      "players": [],
+      "online_players": 0,
+      "players_truncated": false,
+      "dimensions": [
+        {
+          "id": "minecraft:overworld",
+          "loaded_chunks": 529,
+          "entities": 0,
+          "entities_truncated": false,
+          "players": 0
+        },
+        {
+          "id": "minecraft:the_end",
+          "loaded_chunks": 0,
+          "entities": 0,
+          "entities_truncated": false,
+          "players": 0
+        },
+        {
+          "id": "minecraft:the_nether",
+          "loaded_chunks": 0,
+          "entities": 0,
+          "entities_truncated": false,
+          "players": 0
+        }
+      ],
+      "dimensions_truncated": false,
+      "entity_scan_truncated": false
+    },
+    {
+      "type": "telemetry",
+      "timestamp": 1795076768220,
+      "tps": 20.0,
+      "mspt": 5.821208772727273,
+      "sample_ticks": 22,
+      "sample_seconds": 1.010024907,
+      "jvm_heap_used": 264241152,
+      "jvm_heap_committed": 360710144,
+      "jvm_heap_max": 1258291200,
+      "jvm_nonheap_used": 136858040,
+      "jvm_threads": 24,
+      "jvm_uptime_ms": 15228,
+      "players": [],
+      "online_players": 0,
+      "players_truncated": false,
+      "dimensions": [
+        {
+          "id": "minecraft:overworld",
+          "loaded_chunks": 0,
+          "entities": 0,
+          "entities_truncated": false,
+          "players": 0
+        },
+        {
+          "id": "minecraft:the_end",
+          "loaded_chunks": 0,
+          "entities": 0,
+          "entities_truncated": false,
+          "players": 0
+        },
+        {
+          "id": "minecraft:the_nether",
+          "loaded_chunks": 0,
+          "entities": 0,
+          "entities_truncated": false,
+          "players": 0
+        }
+      ],
+      "dimensions_truncated": false,
+      "entity_scan_truncated": false
+    },
+    {
+      "type": "telemetry",
+      "timestamp": 1795076769268,
+      "tps": 20.0,
+      "mspt": 3.4684272325581396,
+      "sample_ticks": 43,
+      "sample_seconds": 2.057934502,
+      "jvm_heap_used": 270532608,
+      "jvm_heap_committed": 360710144,
+      "jvm_heap_max": 1258291200,
+      "jvm_nonheap_used": 137023632,
+      "jvm_threads": 24,
+      "jvm_uptime_ms": 16276,
+      "players": [],
+      "online_players": 0,
+      "players_truncated": false,
+      "dimensions": [
+        {
+          "id": "minecraft:overworld",
+          "loaded_chunks": 0,
+          "entities": 0,
+          "entities_truncated": false,
+          "players": 0
+        },
+        {
+          "id": "minecraft:the_end",
+          "loaded_chunks": 0,
+          "entities": 0,
+          "entities_truncated": false,
+          "players": 0
+        },
+        {
+          "id": "minecraft:the_nether",
+          "loaded_chunks": 0,
+          "entities": 0,
+          "entities_truncated": false,
+          "players": 0
+        }
+      ],
+      "dimensions_truncated": false,
+      "entity_scan_truncated": false
+    },
+    {
+      "type": "telemetry",
+      "timestamp": 1795076770271,
+      "tps": 20.0,
+      "mspt": 2.7589301269841267,
+      "sample_ticks": 63,
+      "sample_seconds": 3.061116902,
+      "jvm_heap_used": 270532608,
+      "jvm_heap_committed": 360710144,
+      "jvm_heap_max": 1258291200,
+      "jvm_nonheap_used": 137056736,
+      "jvm_threads": 24,
+      "jvm_uptime_ms": 17279,
+      "players": [],
+      "online_players": 0,
+      "players_truncated": false,
+      "dimensions": [
+        {
+          "id": "minecraft:overworld",
+          "loaded_chunks": 0,
+          "entities": 0,
+          "entities_truncated": false,
+          "players": 0
+        },
+        {
+          "id": "minecraft:the_end",
+          "loaded_chunks": 0,
+          "entities": 0,
+          "entities_truncated": false,
+          "players": 0
+        },
+        {
+          "id": "minecraft:the_nether",
+          "loaded_chunks": 0,
+          "entities": 0,
+          "entities_truncated": false,
+          "players": 0
+        }
+      ],
+      "dimensions_truncated": false,
+      "entity_scan_truncated": false
+    },
+    {
+      "id": 0,
+      "type": "command_result",
+      "success": true,
+      "result": 0,
+      "callback_received": true,
+      "output": [
+        "There are 0 of a max of 20 players online: "
+      ],
+      "output_truncated": false
+    },
+    {
+      "id": 1,
+      "type": "command_result",
+      "success": true,
+      "result": 1000,
+      "callback_received": true,
+      "output": [
+        "Set minecraft:overworld to time marker minecraft:day"
+      ],
+      "output_truncated": false
+    },
+    {
+      "id": "unknown",
+      "type": "command_result",
+      "success": false,
+      "result": 0,
+      "callback_received": false,
+      "output": [
+        "Unknown or incomplete command. See below for error",
+        "mcs_audit_nonexistent_command<--[HERE]"
+      ],
+      "output_truncated": false
+    },
+    {
+      "id": "tab",
+      "type": "complete_result",
+      "success": true,
+      "buffer": "time set d",
+      "cursor": 10,
+      "truncated": false,
+      "suggestions": [
+        {
+          "text": "minecraft:day",
+          "start": 9,
+          "end": 10,
+          "tooltip": null
+        }
+      ]
+    },
+    {
+      "type": "telemetry",
+      "timestamp": 1795076771317,
+      "tps": 20.0,
+      "mspt": 2.3372224404761903,
+      "sample_ticks": 84,
+      "sample_seconds": 4.107738643,
+      "jvm_heap_used": 281018368,
+      "jvm_heap_committed": 360710144,
+      "jvm_heap_max": 1258291200,
+      "jvm_nonheap_used": 138565392,
+      "jvm_threads": 25,
+      "jvm_uptime_ms": 18326,
+      "players": [],
+      "online_players": 0,
+      "players_truncated": false,
+      "dimensions": [
+        {
+          "id": "minecraft:overworld",
+          "loaded_chunks": 0,
+          "entities": 0,
+          "entities_truncated": false,
+          "players": 0
+        },
+        {
+          "id": "minecraft:the_end",
+          "loaded_chunks": 0,
+          "entities": 0,
+          "entities_truncated": false,
+          "players": 0
+        },
+        {
+          "id": "minecraft:the_nether",
+          "loaded_chunks": 0,
+          "entities": 0,
+          "entities_truncated": false,
+          "players": 0
+        }
+      ],
+      "dimensions_truncated": false,
+      "entity_scan_truncated": false
+    },
+    {
+      "type": "event",
+      "event": "player_join",
+      "timestamp": 1795076772679,
+      "player": {
+        "uuid": "2e13c8ca-3ae1-3994-92ba-88fdc6381cfe",
+        "name": "McsAuditPlayer",
+        "dimension": "minecraft:overworld",
+        "x": 5.5,
+        "y": -60.0,
+        "z": 6.5
+      }
+    },
+    {
+      "type": "telemetry",
+      "timestamp": 1795076772679,
+      "tps": 18.466049027898062,
+      "mspt": 3.631186960784314,
+      "sample_ticks": 102,
+      "sample_seconds": 5.469497013,
+      "jvm_heap_used": 287309824,
+      "jvm_heap_committed": 360710144,
+      "jvm_heap_max": 1258291200,
+      "jvm_nonheap_used": 147468640,
+      "jvm_threads": 26,
+      "jvm_uptime_ms": 19688,
+      "players": [
+        {
+          "name": "McsAuditPlayer",
+          "uuid": "2e13c8ca-3ae1-3994-92ba-88fdc6381cfe",
+          "x": 5.5,
+          "y": -60.0,
+          "z": 6.5,
+          "dimension": "minecraft:overworld"
+        }
+      ],
+      "online_players": 1,
+      "players_truncated": false,
+      "dimensions": [
+        {
+          "id": "minecraft:overworld",
+          "loaded_chunks": 841,
+          "entities": 1,
+          "entities_truncated": false,
+          "players": 1
+        },
+        {
+          "id": "minecraft:the_end",
+          "loaded_chunks": 0,
+          "entities": 0,
+          "entities_truncated": false,
+          "players": 0
+        },
+        {
+          "id": "minecraft:the_nether",
+          "loaded_chunks": 0,
+          "entities": 0,
+          "entities_truncated": false,
+          "players": 0
+        }
+      ],
+      "dimensions_truncated": false,
+      "entity_scan_truncated": false
+    },
+    {
+      "type": "event",
+      "event": "chat",
+      "timestamp": 1795076773305,
+      "player": {
+        "uuid": "2e13c8ca-3ae1-3994-92ba-88fdc6381cfe",
+        "name": "McsAuditPlayer",
+        "dimension": "minecraft:overworld",
+        "x": 5.5,
+        "y": -60.0,
+        "z": 6.5
+      },
+      "message": "Native public chat \u2728 0208b74b"
+    },
+    {
+      "id": "op",
+      "type": "command_result",
+      "success": true,
+      "result": 1,
+      "callback_received": true,
+      "output": [
+        "Made McsAuditPlayer a server operator"
+      ],
+      "output_truncated": false
+    },
+    {
+      "type": "event",
+      "event": "chat",
+      "timestamp": 1795076773406,
+      "player": {
+        "uuid": "2e13c8ca-3ae1-3994-92ba-88fdc6381cfe",
+        "name": "McsAuditPlayer",
+        "dimension": "minecraft:overworld",
+        "x": 5.5,
+        "y": -60.0,
+        "z": 6.5
+      },
+      "message": "me-0208b74b"
+    },
+    {
+      "type": "event",
+      "event": "chat",
+      "timestamp": 1795076773409,
+      "player": {
+        "uuid": "2e13c8ca-3ae1-3994-92ba-88fdc6381cfe",
+        "name": "McsAuditPlayer",
+        "dimension": "minecraft:overworld",
+        "x": 5.5,
+        "y": -60.0,
+        "z": 6.5
+      },
+      "message": "say-0208b74b"
+    },
+    {
+      "id": "team-0",
+      "type": "command_result",
+      "success": true,
+      "result": 1,
+      "callback_received": true,
+      "output": [
+        "Created team [audit]"
+      ],
+      "output_truncated": false
+    },
+    {
+      "id": "team-1",
+      "type": "command_result",
+      "success": true,
+      "result": 1,
+      "callback_received": true,
+      "output": [
+        "Added McsAuditPlayer to team [audit]"
+      ],
+      "output_truncated": false
+    },
+    {
+      "type": "event",
+      "event": "player_leave",
+      "timestamp": 1795076773575,
+      "player": {
+        "uuid": "2e13c8ca-3ae1-3994-92ba-88fdc6381cfe",
+        "name": "McsAuditPlayer",
+        "dimension": "minecraft:overworld",
+        "x": 5.5,
+        "y": -60.0,
+        "z": 6.5
+      }
+    },
+    {
+      "type": "telemetry",
+      "timestamp": 1795076773716,
+      "tps": 20.0,
+      "mspt": 4.6666772803030305,
+      "sample_ticks": 132,
+      "sample_seconds": 6.506107316,
+      "jvm_heap_used": 224395264,
+      "jvm_heap_committed": 360710144,
+      "jvm_heap_max": 1258291200,
+      "jvm_nonheap_used": 149977344,
+      "jvm_threads": 26,
+      "jvm_uptime_ms": 20724,
+      "players": [],
+      "online_players": 0,
+      "players_truncated": false,
+      "dimensions": [
+        {
+          "id": "minecraft:overworld",
+          "loaded_chunks": 841,
+          "entities": 0,
+          "entities_truncated": false,
+          "players": 0
+        },
+        {
+          "id": "minecraft:the_end",
+          "loaded_chunks": 0,
+          "entities": 0,
+          "entities_truncated": false,
+          "players": 0
+        },
+        {
+          "id": "minecraft:the_nether",
+          "loaded_chunks": 0,
+          "entities": 0,
+          "entities_truncated": false,
+          "players": 0
+        }
+      ],
+      "dimensions_truncated": false,
+      "entity_scan_truncated": false
+    }
+  ],
+  "public_echo_packet": 66,
+  "me_echo_packet": 33,
+  "say_echo_packet": 33,
+  "private_echo_packet": 33,
+  "team_echo_packet": 33,
+  "console_echo_packet": 33,
+  "exit_code": 0,
+  "passed": true
+}

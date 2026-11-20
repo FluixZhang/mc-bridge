@@ -8,18 +8,36 @@ public final class EventFrames {
     private EventFrames() {}
 
     public static boolean isCapability(String capability) {
+        return "event_server_chat".equals(capability) || isPlayerCapability(capability);
+    }
+
+    private static boolean isPlayerCapability(String capability) {
         return "event_chat".equals(capability) || "event_player_join".equals(capability)
                 || "event_player_leave".equals(capability) || "event_player_death".equals(capability)
                 || "event_player_advancement".equals(capability);
     }
 
+    /** Commands are not delivery receipts. Called only from an observed server /say broadcast. */
+    public static JsonObject serverChat(String message) {
+        if (message == null || message.isEmpty()) return null;
+        JsonObject frame = envelope("chat");
+        frame.addProperty("source", "server");
+        putBounded(frame, "message", message, 4096, frame);
+        return frame;
+    }
+
+    private static JsonObject envelope(String event) {
+        JsonObject frame = new JsonObject();
+        frame.addProperty("type", "event");
+        frame.addProperty("event", event);
+        frame.addProperty("timestamp", System.currentTimeMillis());
+        return frame;
+    }
+
     public static JsonObject create(String event, JsonObject player, JsonObject details) {
-        if (!isCapability("event_" + event) || player == null
+        if (!isPlayerCapability("event_" + event) || player == null
                 || string(player, "uuid") == null || string(player, "name") == null) return null;
-        JsonObject result = new JsonObject();
-        result.addProperty("type", "event");
-        result.addProperty("event", event);
-        result.addProperty("timestamp", System.currentTimeMillis());
+        JsonObject result = envelope(event);
         JsonObject actor = new JsonObject();
         copy(player, actor, "uuid", 128, result);
         copy(player, actor, "name", 128, result);
@@ -55,7 +73,10 @@ public final class EventFrames {
 
     private static void copy(JsonObject source, JsonObject target, String key, int limit, JsonObject result) {
         String value = string(source, key);
-        if (value == null) return;
+        if (value != null) putBounded(target, key, value, limit, result);
+    }
+
+    private static void putBounded(JsonObject target, String key, String value, int limit, JsonObject result) {
         if (value.length() > limit) {
             // UTF-16 clipping must not split a supplementary Unicode character.
             int end = Character.isHighSurrogate(value.charAt(limit - 1)) ? limit - 1 : limit;

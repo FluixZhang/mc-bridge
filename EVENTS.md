@@ -1,4 +1,4 @@
-# Protocol 1 live player events — bridge 0.1.14
+# Protocol 1 live game events
 
 This is the final bridge-side wire contract for backend and loader integration.
 Existing telemetry, commands, completions and hello ACK are unchanged. Event support
@@ -9,6 +9,7 @@ is additive; old bridges with no event capabilities remain valid telemetry peers
 Hello adds `events` and one or more of:
 
 - `event_chat`
+- `event_server_chat` (server `/say`; independent of player identity)
 - `event_player_join`
 - `event_player_leave`
 - `event_player_death`
@@ -23,6 +24,7 @@ and frames must not invalidate an otherwise compatible protocol-1 session.
 
 ```json
 {"type":"event","event":"chat","timestamp":1730000000000,"player":{"uuid":"00000000-0000-0000-0000-000000000001","name":"Alex","dimension":"minecraft:overworld","x":1.0,"y":64.0,"z":2.0},"message":"hello"}
+{"type":"event","event":"chat","source":"server","timestamp":1730000000000,"message":"Restart in ten minutes"}
 {"type":"event","event":"player_join","timestamp":1730000000001,"player":{"uuid":"00000000-0000-0000-0000-000000000001","name":"Alex"}}
 {"type":"event","event":"player_leave","timestamp":1730000000002,"player":{"uuid":"00000000-0000-0000-0000-000000000001","name":"Alex"}}
 {"type":"event","event":"player_death","timestamp":1730000000003,"player":{"uuid":"00000000-0000-0000-0000-000000000001","name":"Alex"},"message":"Alex fell from a high place"}
@@ -30,12 +32,16 @@ and frames must not invalidate an otherwise compatible protocol-1 session.
 ```
 
 Required envelope fields: `type:"event"`, `event` from the five labels above,
-`timestamp` (Unix epoch milliseconds of observation), and `player.uuid,name` strings.
+`timestamp` (Unix epoch milliseconds of observation), and, for player events, `player.uuid,name` strings.
 Optional player context: `dimension` string and finite numeric `x,y,z`. Legacy Forge
 uses its actual numeric dimension ID rendered as a string (`"0"`, `"-1"`, etc.); do not
 pretend these are namespaced resource IDs.
 
-- `chat`: required `message`, original player text, without console formatting.
+- `chat`: required `message`. Player chat carries the real player identity. Only an
+  observed public server `/say` broadcast has `source:"server"` and **no** `player`.
+  Its text does not include the `[Server]` display prefix. Accept this variant only
+  when both `event_chat` and `event_server_chat` were advertised; neither arbitrary console output nor a successful command
+  response is a game message. Modern adapters emit it with `BridgeCore.emitServerChat`.
 - `player_join`, `player_leave`: no additional required fields.
 - `player_death`: required `message`, plain localized Minecraft death text.
 - `player_advancement`: required namespaced `advancement_id`; optional plain `title`
@@ -43,7 +49,7 @@ pretend these are namespaced resource IDs.
   forwarded, not recipe/background grants. There is no advancement support claim
   on Minecraft 1.7.10 (which predates advancements).
 
-NeoForge and legacy Forge suppress death events when `showDeathMessages` is false
+Fabric 0.1.17, NeoForge and legacy Forge suppress death events when `showDeathMessages` is false
 and advancement events when `announceAdvancements` is false. Advancement display
 metadata must also allow chat announcements. These hooks do not bypass broadcast
 privacy choices merely because an external client is connected.

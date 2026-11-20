@@ -61,6 +61,18 @@ public final class EventProbe {
         check(!details.has("truncated"), "caller not mutated");
         System.out.println("PASS " + pkg + " payload validation (12 assertions)");
     }
+    static void serverChatFrame() {
+        check(dev.mcs.bridge.common.EventFrames.serverChat(null) == null, "no absent server message");
+        JsonObject frame = dev.mcs.bridge.common.EventFrames.serverChat(new String(new char[4095]).replace('\0', 'x') + "\uD83D\uDE00");
+        check(frame.get("source").getAsString().equals("server") && frame.get("event").getAsString().equals("chat")
+                && !frame.has("player"), "server chat has no fictional player");
+        check(frame.get("message").getAsString().length() == 4095 && frame.get("truncated").getAsBoolean(), "bounded server text");
+        JsonObject details = new JsonObject();
+        details.addProperty("message", "normal");
+        details.addProperty("source", "server");
+        check(!dev.mcs.bridge.common.EventFrames.create("chat", actor(), details).has("source"), "player cannot spoof server source");
+        check(dev.mcs.bridge.common.EventFrames.create("server_chat", actor(), details) == null, "capability is not a new event kind");
+    }
     static void queues() throws Exception {
         IpcClient modern = new IpcClient("/unused", new JsonObject(), (s, r) -> {}, () -> null);
         IpcClient.Session session = modern.new Session();
@@ -100,7 +112,7 @@ public final class EventProbe {
     }
     public static void main(String[] args) throws Exception {
         if (args.length == 0) {
-            frames("dev.mcs.bridge.common"); frames("dev.mcs.bridge.legacy"); queues(); return;
+            frames("dev.mcs.bridge.common"); frames("dev.mcs.bridge.legacy"); serverChatFrame(); queues(); return;
         }
         BiConsumer<String, JsonObject> producer;
         AutoCloseable core;

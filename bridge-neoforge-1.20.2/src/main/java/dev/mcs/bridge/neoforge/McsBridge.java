@@ -2,10 +2,10 @@ package dev.mcs.bridge.neoforge;
 
 import com.google.gson.*;
 import dev.mcs.bridge.common.BridgeCore;
+import dev.mcs.bridge.neoforge.chat.PublicChat;
 import dev.mcs.bridge.common.IpcClient;
 import dev.mcs.bridge.common.ServerBridgeAdapter;
 import dev.mcs.bridge.common.SnapshotBudget;
-import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -51,6 +51,7 @@ public final class McsBridge implements ServerBridgeAdapter {
 
         this.core = new BridgeCore("neoforge", loaderVersion, mcVersion, bridgeVersion, this);
         if (this.core.start()) {
+            PublicChat.start(server, this::chat, core::emitServerChat);
             LOG.info("MCS bridge enabled for NeoForge (protocol 1, version {})", bridgeVersion);
         } else {
             LOG.warn("MCS bridge disabled: environment variables not provided");
@@ -59,7 +60,7 @@ public final class McsBridge implements ServerBridgeAdapter {
 
     @Override
     public String[] eventCapabilities() {
-        return new String[] {"event_chat", "event_player_join", "event_player_leave",
+        return new String[] {"event_chat", "event_server_chat", "event_player_join", "event_player_leave",
                 "event_player_death", "event_player_advancement"};
     }
 
@@ -75,12 +76,11 @@ public final class McsBridge implements ServerBridgeAdapter {
         core.emitEvent(kind, actor, details);
     }
 
-    @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.LOWEST)
-    public void chat(net.neoforged.neoforge.event.ServerChatEvent event) {
-        if (event.isCanceled()) return;
+    private void chat(ServerPlayer player, Component message) {
         JsonObject details = new JsonObject();
-        details.addProperty("message", event.getRawText());
-        emitPlayerEvent("chat", event.getPlayer(), details);
+        details.addProperty("message", message.getString());
+        details.addProperty("message_legacy", legacyText(message));
+        emitPlayerEvent("chat", player, details);
     }
 
     @SubscribeEvent
@@ -309,12 +309,13 @@ public final class McsBridge implements ServerBridgeAdapter {
     @SubscribeEvent
     public void stopping(ServerStoppingEvent event) {
         if (core != null) {
+            PublicChat.stop(server);
             core.close();
             core = null;
         }
     }
 
-    private static final class Capture implements CommandSource {
+    private static final class Capture implements PublicChat.PanelSource {
         final List<String> lines = new ArrayList<>();
         int size;
         boolean truncated, callbackReceived, success;

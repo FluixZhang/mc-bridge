@@ -6,8 +6,6 @@ plugins {
 // ServerTickEvent.Post, so this module shares the modern source with bridge-neoforge-1.21.
 base { archivesName = 'mc-bridge-neoforge-1.20.6' }
 
-version = '0.1.14'
-
 java {
     toolchain.languageVersion = JavaLanguageVersion.of(21)
 }
@@ -22,6 +20,8 @@ dependencies {
 }
 
 sourceSets.main.java.srcDirs = ['../bridge-neoforge-modern/src/main/java']
+
+apply from: '../bridge-neoforge-chat/chat.gradle'
 
 runs {
     configureEach { modSource project.sourceSets.main }

@@ -1,0 +1,584 @@
+{
+  "mc": "1.20.1",
+  "bridge_sha256": "bbecd1126677bd6ab6720592194f0c2d66a22b5c5e1e0f69e16dc2cb52c156ed",
+  "server_sha256": "3af73a9dc5a102e38147946360dd27d4d70bae7055bf91cf2151cd5d121b79e0",
+  "java": "Picked up JAVA_TOOL_OPTIONS: -XX:ActiveProcessorCount=2\nopenjdk version \"17.0.21\" 2026-10-20\nOpenJDK Runtime Environment Temurin-17.0.21+9 (build 17.0.21+9)\nOpenJDK 64-Bit Server VM Temurin-17.0.21+9 (build 17.0.21+9, mixed mode, sharing)\n",
+  "hello": {
+    "type": "hello",
+    "protocol": 1,
+    "run_id": "3751c1efc8c24ff08d74c91c7a83644b",
+    "mc_version": "1.20.1",
+    "loader": "fabric",
+    "loader_version": "0.20.1",
+    "bridge_version": "0.1.18",
+    "capabilities": [
+      "telemetry",
+      "tick_metrics",
+      "players",
+      "dimensions",
+      "command",
+      "complete",
+      "event_player_join",
+      "event_player_leave",
+      "event_chat",
+      "event_server_chat",
+      "event_player_death",
+      "event_player_advancement",
+      "events"
+    ]
+  },
+  "list": {
+    "id": "list",
+    "type": "command_result",
+    "success": true,
+    "result": 0,
+    "callback_received": true,
+    "output": [
+      "There are 0 of a max of 20 players online: "
+    ],
+    "output_truncated": false
+  },
+  "gameplay_frames": [
+    {
+      "id": "gameplay-1",
+      "type": "command_result",
+      "success": true,
+      "result": 1,
+      "callback_received": true,
+      "output": [
+        "Created new objective [auditDeaths]"
+      ],
+      "output_truncated": false
+    },
+    {
+      "type": "event",
+      "event": "player_join",
+      "timestamp": 1795081869068,
+      "player": {
+        "uuid": "c25c5c15-5921-383d-ab45-99a0bd4e0d77",
+        "name": "QuietAudit",
+        "dimension": "minecraft:overworld",
+        "x": -7.5,
+        "y": -60.0,
+        "z": 8.5
+      }
+    },
+    {
+      "type": "telemetry",
+      "timestamp": 1795081868779,
+      "tps": 19.807583119841464,
+      "mspt": 23.134998045454548,
+      "sample_ticks": 22,
+      "sample_seconds": 1.060200019,
+      "jvm_heap_used": 457439232,
+      "jvm_heap_committed": 811597824,
+      "jvm_heap_max": 1048576000,
+      "jvm_nonheap_used": 114666752,
+      "jvm_threads": 25,
+      "jvm_uptime_ms": 22865,
+      "players": [],
+      "online_players": 0,
+      "players_truncated": false,
+      "dimensions": [
+        {
+          "id": "minecraft:overworld",
+          "loaded_chunks": 441,
+          "entities": 0,
+          "entities_truncated": false,
+          "players": 0
+        },
+        {
+          "id": "minecraft:the_end",
+          "loaded_chunks": 0,
+          "entities": 0,
+          "entities_truncated": false,
+          "players": 0
+        },
+        {
+          "id": "minecraft:the_nether",
+          "loaded_chunks": 0,
+          "entities": 0,
+          "entities_truncated": false,
+          "players": 0
+        }
+      ],
+      "dimensions_truncated": false,
+      "entity_scan_truncated": false
+    },
+    {
+      "id": "gameplay-2",
+      "type": "command_result",
+      "success": true,
+      "result": 0,
+      "callback_received": true,
+      "output": [
+        "Gamerule showDeathMessages is now set to: false"
+      ],
+      "output_truncated": false
+    },
+    {
+      "id": "gameplay-3",
+      "type": "command_result",
+      "success": true,
+      "result": 0,
+      "callback_received": true,
+      "output": [
+        "Gamerule announceAdvancements is now set to: false"
+      ],
+      "output_truncated": false
+    },
+    {
+      "id": "gameplay-4",
+      "type": "command_result",
+      "success": true,
+      "result": 1,
+      "callback_received": true,
+      "output": [
+        "Granted the advancement [Acquire Hardware] to QuietAudit"
+      ],
+      "output_truncated": false
+    },
+    {
+      "id": "gameplay-5",
+      "type": "command_result",
+      "success": true,
+      "result": 1,
+      "callback_received": true,
+      "output": [
+        "Granted the advancement minecraft:recipes/brewing/blaze_powder to QuietAudit"
+      ],
+      "output_truncated": false
+    },
+    {
+      "id": "gameplay-6",
+      "type": "command_result",
+      "success": true,
+      "result": 1,
+      "callback_received": true,
+      "output": [
+        "Granted criterion 'minecraft:blaze' of advancement [Monsters Hunted] to QuietAudit"
+      ],
+      "output_truncated": false
+    },
+    {
+      "id": "gameplay-7",
+      "type": "command_result",
+      "success": true,
+      "result": 1,
+      "callback_received": true,
+      "output": [
+        "Killed QuietAudit"
+      ],
+      "output_truncated": false
+    },
+    {
+      "id": "gameplay-8",
+      "type": "command_result",
+      "success": true,
+      "result": 1,
+      "callback_received": true,
+      "output": [
+        "Test passed"
+      ],
+      "output_truncated": false
+    },
+    {
+      "type": "telemetry",
+      "timestamp": 1795081869811,
+      "tps": 20.0,
+      "mspt": 28.603063906976743,
+      "sample_ticks": 43,
+      "sample_seconds": 2.09278167,
+      "jvm_heap_used": 582219776,
+      "jvm_heap_committed": 811597824,
+      "jvm_heap_max": 1048576000,
+      "jvm_nonheap_used": 121940368,
+      "jvm_threads": 25,
+      "jvm_uptime_ms": 23897,
+      "players": [
+        {
+          "name": "QuietAudit",
+          "uuid": "c25c5c15-5921-383d-ab45-99a0bd4e0d77",
+          "x": 2.5,
+          "y": -60.0,
+          "z": -5.5,
+          "dimension": "minecraft:overworld"
+        }
+      ],
+      "online_players": 1,
+      "players_truncated": false,
+      "dimensions": [
+        {
+          "id": "minecraft:overworld",
+          "loaded_chunks": 441,
+          "entities": 10,
+          "entities_truncated": false,
+          "players": 1
+        },
+        {
+          "id": "minecraft:the_end",
+          "loaded_chunks": 0,
+          "entities": 0,
+          "entities_truncated": false,
+          "players": 0
+        },
+        {
+          "id": "minecraft:the_nether",
+          "loaded_chunks": 0,
+          "entities": 0,
+          "entities_truncated": false,
+          "players": 0
+        }
+      ],
+      "dimensions_truncated": false,
+      "entity_scan_truncated": false
+    },
+    {
+      "type": "event",
+      "event": "player_leave",
+      "timestamp": 1795081870318,
+      "player": {
+        "uuid": "c25c5c15-5921-383d-ab45-99a0bd4e0d77",
+        "name": "QuietAudit",
+        "dimension": "minecraft:overworld",
+        "x": 2.5,
+        "y": -60.0,
+        "z": -5.5
+      }
+    },
+    {
+      "type": "telemetry",
+      "timestamp": 1795081870841,
+      "tps": 20.0,
+      "mspt": 23.38369825,
+      "sample_ticks": 64,
+      "sample_seconds": 3.122670614,
+      "jvm_heap_used": 598996992,
+      "jvm_heap_committed": 811597824,
+      "jvm_heap_max": 1048576000,
+      "jvm_nonheap_used": 123004488,
+      "jvm_threads": 25,
+      "jvm_uptime_ms": 24927,
+      "players": [],
+      "online_players": 0,
+      "players_truncated": false,
+      "dimensions": [
+        {
+          "id": "minecraft:overworld",
+          "loaded_chunks": 441,
+          "entities": 13,
+          "entities_truncated": false,
+          "players": 0
+        },
+        {
+          "id": "minecraft:the_end",
+          "loaded_chunks": 0,
+          "entities": 0,
+          "entities_truncated": false,
+          "players": 0
+        },
+        {
+          "id": "minecraft:the_nether",
+          "loaded_chunks": 0,
+          "entities": 0,
+          "entities_truncated": false,
+          "players": 0
+        }
+      ],
+      "dimensions_truncated": false,
+      "entity_scan_truncated": false
+    },
+    {
+      "type": "event",
+      "event": "player_join",
+      "timestamp": 1795081871664,
+      "player": {
+        "uuid": "796521fa-d424-37cd-8b3c-0e284e1e2ac2",
+        "name": "PublicAudit",
+        "dimension": "minecraft:overworld",
+        "x": -0.5,
+        "y": -60.0,
+        "z": 7.5
+      }
+    },
+    {
+      "id": "gameplay-9",
+      "type": "command_result",
+      "success": true,
+      "result": 1,
+      "callback_received": true,
+      "output": [
+        "Gamerule showDeathMessages is now set to: true"
+      ],
+      "output_truncated": false
+    },
+    {
+      "id": "gameplay-10",
+      "type": "command_result",
+      "success": true,
+      "result": 1,
+      "callback_received": true,
+      "output": [
+        "Gamerule announceAdvancements is now set to: true"
+      ],
+      "output_truncated": false
+    },
+    {
+      "type": "event",
+      "event": "player_advancement",
+      "timestamp": 1795081871807,
+      "player": {
+        "uuid": "796521fa-d424-37cd-8b3c-0e284e1e2ac2",
+        "name": "PublicAudit",
+        "dimension": "minecraft:overworld",
+        "x": -0.5,
+        "y": -60.0,
+        "z": 7.5
+      },
+      "advancement_id": "minecraft:story/mine_stone",
+      "title": "Stone Age",
+      "description": "Mine Stone with your new Pickaxe"
+    },
+    {
+      "id": "gameplay-11",
+      "type": "command_result",
+      "success": true,
+      "result": 1,
+      "callback_received": true,
+      "output": [
+        "Granted the advancement [Stone Age] to PublicAudit"
+      ],
+      "output_truncated": false
+    },
+    {
+      "id": "gameplay-12",
+      "type": "command_result",
+      "success": true,
+      "result": 1,
+      "callback_received": true,
+      "output": [
+        "Granted the advancement minecraft:recipes/brewing/blaze_powder to PublicAudit"
+      ],
+      "output_truncated": false
+    },
+    {
+      "id": "gameplay-13",
+      "type": "command_result",
+      "success": true,
+      "result": 1,
+      "callback_received": true,
+      "output": [
+        "Granted criterion 'minecraft:blaze' of advancement [Monsters Hunted] to PublicAudit"
+      ],
+      "output_truncated": false
+    },
+    {
+      "id": "gameplay-14",
+      "type": "command_result",
+      "success": true,
+      "result": 1,
+      "callback_received": true,
+      "output": [
+        "Killed PublicAudit"
+      ],
+      "output_truncated": false
+    },
+    {
+      "type": "event",
+      "event": "player_death",
+      "timestamp": 1795081871820,
+      "player": {
+        "uuid": "796521fa-d424-37cd-8b3c-0e284e1e2ac2",
+        "name": "PublicAudit",
+        "dimension": "minecraft:overworld",
+        "x": -0.5,
+        "y": -60.0,
+        "z": 7.5
+      },
+      "message": "PublicAudit was killed"
+    },
+    {
+      "id": "gameplay-15",
+      "type": "command_result",
+      "success": true,
+      "result": 1,
+      "callback_received": true,
+      "output": [
+        "Test passed"
+      ],
+      "output_truncated": false
+    },
+    {
+      "type": "telemetry",
+      "timestamp": 1795081871855,
+      "tps": 20.0,
+      "mspt": 19.74581511904762,
+      "sample_ticks": 84,
+      "sample_seconds": 4.136390584,
+      "jvm_heap_used": 611579904,
+      "jvm_heap_committed": 811597824,
+      "jvm_heap_max": 1048576000,
+      "jvm_nonheap_used": 124548744,
+      "jvm_threads": 26,
+      "jvm_uptime_ms": 25941,
+      "players": [
+        {
+          "name": "PublicAudit",
+          "uuid": "796521fa-d424-37cd-8b3c-0e284e1e2ac2",
+          "x": -0.5,
+          "y": -60.0,
+          "z": 7.5,
+          "dimension": "minecraft:overworld"
+        }
+      ],
+      "online_players": 1,
+      "players_truncated": false,
+      "dimensions": [
+        {
+          "id": "minecraft:overworld",
+          "loaded_chunks": 441,
+          "entities": 13,
+          "entities_truncated": false,
+          "players": 1
+        },
+        {
+          "id": "minecraft:the_end",
+          "loaded_chunks": 0,
+          "entities": 0,
+          "entities_truncated": false,
+          "players": 0
+        },
+        {
+          "id": "minecraft:the_nether",
+          "loaded_chunks": 0,
+          "entities": 0,
+          "entities_truncated": false,
+          "players": 0
+        }
+      ],
+      "dimensions_truncated": false,
+      "entity_scan_truncated": false
+    },
+    {
+      "type": "event",
+      "event": "player_leave",
+      "timestamp": 1795081872365,
+      "player": {
+        "uuid": "796521fa-d424-37cd-8b3c-0e284e1e2ac2",
+        "name": "PublicAudit",
+        "dimension": "minecraft:overworld",
+        "x": 5.5,
+        "y": -60.0,
+        "z": 4.5
+      }
+    }
+  ],
+  "panel_command": {
+    "id": "panel-say",
+    "type": "command_result",
+    "success": true,
+    "result": 1,
+    "callback_received": true,
+    "output": [],
+    "output_truncated": false
+  },
+  "events": [
+    {
+      "type": "event",
+      "event": "player_join",
+      "timestamp": 1795081874041,
+      "player": {
+        "uuid": "3cfea9b7-1bad-32bb-88c0-deaa9a02e0a6",
+        "name": "AuditPlayer",
+        "dimension": "minecraft:overworld",
+        "x": -8.5,
+        "y": -60.0,
+        "z": 8.5
+      }
+    },
+    {
+      "type": "event",
+      "event": "chat",
+      "timestamp": 1795081874066,
+      "source": "server",
+      "message": "audit-panel AuditPlayer"
+    },
+    {
+      "type": "event",
+      "event": "chat",
+      "timestamp": 1795081874087,
+      "source": "server",
+      "message": "hello AuditPlayer"
+    },
+    {
+      "type": "event",
+      "event": "chat",
+      "timestamp": 1795081874174,
+      "player": {
+        "uuid": "3cfea9b7-1bad-32bb-88c0-deaa9a02e0a6",
+        "name": "AuditPlayer",
+        "dimension": "minecraft:overworld",
+        "x": -8.5,
+        "y": -60.0,
+        "z": 8.5
+      },
+      "message": "audit-public"
+    },
+    {
+      "type": "event",
+      "event": "chat",
+      "timestamp": 1795081875467,
+      "player": {
+        "uuid": "3cfea9b7-1bad-32bb-88c0-deaa9a02e0a6",
+        "name": "AuditPlayer",
+        "dimension": "minecraft:overworld",
+        "x": -8.5,
+        "y": -60.0,
+        "z": 8.5
+      },
+      "message": "audit-action"
+    },
+    {
+      "type": "event",
+      "event": "chat",
+      "timestamp": 1795081876120,
+      "player": {
+        "uuid": "3cfea9b7-1bad-32bb-88c0-deaa9a02e0a6",
+        "name": "AuditPlayer",
+        "dimension": "minecraft:overworld",
+        "x": -8.5,
+        "y": -60.0,
+        "z": 8.5
+      },
+      "message": "audit-player-say"
+    },
+    {
+      "type": "event",
+      "event": "chat",
+      "timestamp": 1795081876772,
+      "player": {
+        "uuid": "3cfea9b7-1bad-32bb-88c0-deaa9a02e0a6",
+        "name": "AuditPlayer",
+        "dimension": "minecraft:overworld",
+        "x": -8.5,
+        "y": -60.0,
+        "z": 8.5
+      },
+      "message": "audit-end"
+    },
+    {
+      "type": "event",
+      "event": "player_leave",
+      "timestamp": 1795081878050,
+      "player": {
+        "uuid": "3cfea9b7-1bad-32bb-88c0-deaa9a02e0a6",
+        "name": "AuditPlayer",
+        "dimension": "minecraft:overworld",
+        "x": -8.5,
+        "y": -60.0,
+        "z": 8.5
+      }
+    }
+  ],
+  "passed": true
+}

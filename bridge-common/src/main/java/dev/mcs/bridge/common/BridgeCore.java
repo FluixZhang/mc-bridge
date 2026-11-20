@@ -68,13 +68,22 @@ public final class BridgeCore implements AutoCloseable {
 
     /** Live-only, best-effort event emission. Never performs socket I/O on the game thread. */
     public void emitEvent(String event, JsonObject player, JsonObject details) {
-        boolean supported = false;
-        for (String capability : adapter.eventCapabilities()) {
-            if (("event_" + event).equals(capability)) supported = true;
-        }
-        if (!supported || client == null) return;
+        if (client == null || !supports("event_" + event)) return;
         JsonObject frame = EventFrames.create(event, player, details);
         if (frame != null) client.sendEvent(frame);
+    }
+
+    public void emitServerChat(String message) {
+        if (client == null || !supports("event_server_chat")) return;
+        JsonObject frame = EventFrames.serverChat(message);
+        if (frame != null) client.sendEvent(frame);
+    }
+
+    private boolean supports(String capability) {
+        for (String supported : adapter.eventCapabilities()) {
+            if (capability.equals(supported)) return true;
+        }
+        return false;
     }
 
     private void handleRequest(IpcClient.Session session, JsonObject request) {

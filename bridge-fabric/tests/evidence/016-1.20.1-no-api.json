@@ -1,0 +1,107 @@
+{
+  "mc": "1.20.1",
+  "bridge_sha256": "a42b09f7d9ee2d6230f20b746be1a1c3b8bd8b6636f782f8bef00651449756c9",
+  "hello": {
+    "type": "hello",
+    "protocol": 1,
+    "run_id": "5a6b45f2d3984c5aae7372b832680780",
+    "mc_version": "1.20.1",
+    "loader": "fabric",
+    "loader_version": "0.20.1",
+    "bridge_version": "0.1.16",
+    "capabilities": [
+      "telemetry",
+      "tick_metrics",
+      "players",
+      "dimensions",
+      "command",
+      "complete",
+      "event_player_join",
+      "event_player_leave",
+      "event_chat",
+      "events"
+    ]
+  },
+  "list": {
+    "id": "list",
+    "type": "command_result",
+    "success": true,
+    "result": 0,
+    "callback_received": true,
+    "output": [
+      "There are 0 of a max of 20 players online: "
+    ],
+    "output_truncated": false
+  },
+  "events": [
+    {
+      "type": "event",
+      "event": "player_join",
+      "timestamp": 1795076670705,
+      "player": {
+        "uuid": "3cfea9b7-1bad-32bb-88c0-deaa9a02e0a6",
+        "name": "AuditPlayer",
+        "dimension": "minecraft:overworld",
+        "x": -360.5,
+        "y": 67.0,
+        "z": 2.5
+      }
+    },
+    {
+      "type": "event",
+      "event": "chat",
+      "timestamp": 1795076670949,
+      "player": {
+        "uuid": "3cfea9b7-1bad-32bb-88c0-deaa9a02e0a6",
+        "name": "AuditPlayer",
+        "dimension": "minecraft:overworld",
+        "x": -360.5,
+        "y": 67.0,
+        "z": 2.5
+      },
+      "message": "audit-public"
+    },
+    {
+      "type": "event",
+      "event": "chat",
+      "timestamp": 1795076672268,
+      "player": {
+        "uuid": "3cfea9b7-1bad-32bb-88c0-deaa9a02e0a6",
+        "name": "AuditPlayer",
+        "dimension": "minecraft:overworld",
+        "x": -360.5,
+        "y": 67.0,
+        "z": 2.5
+      },
+      "message": "audit-action"
+    },
+    {
+      "type": "event",
+      "event": "chat",
+      "timestamp": 1795076672914,
+      "player": {
+        "uuid": "3cfea9b7-1bad-32bb-88c0-deaa9a02e0a6",
+        "name": "AuditPlayer",
+        "dimension": "minecraft:overworld",
+        "x": -360.5,
+        "y": 67.0,
+        "z": 2.5
+      },
+      "message": "audit-end"
+    },
+    {
+      "type": "event",
+      "event": "player_leave",
+      "timestamp": 1795076674200,
+      "player": {
+        "uuid": "3cfea9b7-1bad-32bb-88c0-deaa9a02e0a6",
+        "name": "AuditPlayer",
+        "dimension": "minecraft:overworld",
+        "x": -360.5,
+        "y": 67.0,
+        "z": 2.5
+      }
+    }
+  ],
+  "passed": true
+}

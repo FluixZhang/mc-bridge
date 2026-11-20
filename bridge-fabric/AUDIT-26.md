@@ -1,5 +1,7 @@
 # Fabric 26.x / Java 25 audit — 2026-11-19
 
+**Historical: 0.1.14 / 0.1.15 only.** For 0.1.16 native chat and real-player evidence see [AUDIT-NATIVE.md](AUDIT-NATIVE.md). The reproduction command below refers to the 0.1.15 revision of the harness.
+
 ## Finding and immutable fix
 
 0.1.14 genuinely starts and operates on the tested 26.x runtimes, but is **not fully

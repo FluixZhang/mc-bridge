@@ -1,125 +1,110 @@
 package dev.mcs.bridge.fabric;
 
 import com.google.gson.JsonObject;
-import java.lang.reflect.Method;
-import java.lang.reflect.Modifier;
-import java.util.ArrayList;
-import java.util.Arrays;
+import com.google.gson.JsonParser;
+import dev.mcs.bridge.common.BridgeCore;
+import dev.mcs.bridge.common.IpcClient;
+import java.lang.reflect.Field;
+import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
-import net.fabricmc.fabric.api.event.Event;
-import net.fabricmc.fabric.api.message.v1.ServerMessageEvents;
-import net.minecraft.class_2168;
-import net.minecraft.class_2556.class_7602;
-import net.minecraft.class_2561;
-import net.minecraft.class_3222;
-import net.minecraft.class_7471;
-import net.minecraft.server.MinecraftServer;
+import java.util.UUID;
+import java.util.concurrent.BlockingQueue;
 
-/** Real Fabric 1.20.4 event implementation + small Minecraft stand-ins, not a dedicated-server test. */
+/** Adapter-to-wire test: no Minecraft, Fabric API, socket or running IPC thread. */
 public final class FabricMessageProbe {
-    private static int assertions;
-
-    public static void main(String[] args) throws Exception {
-        ClassLoader loader = FabricMessageProbe.class.getClassLoader();
-        List<String> messages = new ArrayList<>();
-        List<Object> actors = new ArrayList<>();
-        check(Event.class.getProtectionDomain().getCodeSource().getLocation().toString().endsWith(".jar"),
-                "Event API must be the published jar, not a stub");
-        check(ServerMessageEvents.class.getProtectionDomain().getCodeSource().getLocation().toString().endsWith(".jar"),
-                "ServerMessageEvents must be the published jar");
-        check(Event.class.getMethod("register", Object.class) != null, "real erased generic registration");
-        check(!Modifier.isPublic(ServerMessageEvents.CHAT_MESSAGE.getClass().getModifiers()),
-                "real ArrayBackedEvent implementation is non-public");
-
-        ClassLoader noApi = new ClassLoader(loader) {
-            @Override protected Class<?> loadClass(String name, boolean resolve) throws ClassNotFoundException {
-                if (name.startsWith("net.fabricmc.fabric.")) throw new ClassNotFoundException(name);
-                return super.loadClass(name, resolve);
-            }
-        };
-        check(!OptionalFabricMessages.register(noApi, (p, m) -> messages.add(m)), "no API retains presence only");
-        ClassLoader brokenApi = new ClassLoader(loader) {
-            @Override protected Class<?> loadClass(String name, boolean resolve) throws ClassNotFoundException {
-                if (name.startsWith("net.fabricmc.fabric.")) throw new NoClassDefFoundError("incompatible API fixture");
-                return super.loadClass(name, resolve);
-            }
-        };
-        check(!OptionalFabricMessages.register(brokenApi, (p, m) -> messages.add(m)), "API linkage failure is optional");
-        check(messages.isEmpty(), "failed hooks do not emit");
-
-        check(OptionalFabricMessages.register(loader, (player, message) -> {
-            actors.add(player);
-            messages.add(message);
-        }), "register official CHAT_MESSAGE");
-        class_3222 player = new class_3222();
-        class_7602 params = new class_7602();
-        ServerMessageEvents.CHAT_MESSAGE.invoker().onChatMessage(new class_7471("hello 😀"), player, params);
-        check(messages.equals(List.of("hello 😀")), "original intermediary signed text, not decoration or toString");
-        check(actors.get(0) == player, "real callback sender position retained");
-
-        // Official API documents COMMAND_MESSAGE followed by CHAT_MESSAGE for player /say.
-        // Invoke that documented sequence: this does not claim to run Minecraft's mixins.
-        class_7471 say = new class_7471("say once");
-        ServerMessageEvents.COMMAND_MESSAGE.invoker().onCommandMessage(say, new class_2168(), params);
-        ServerMessageEvents.CHAT_MESSAGE.invoker().onChatMessage(say, player, params);
-        check(messages.equals(List.of("hello 😀", "say once")), "player /say sequence emits once");
-        ServerMessageEvents.COMMAND_MESSAGE.invoker().onCommandMessage(new class_7471("console"), new class_2168(), params);
-        ServerMessageEvents.GAME_MESSAGE.invoker().onGameMessage(new MinecraftServer(), new class_2561("public system"), false);
-        ServerMessageEvents.GAME_MESSAGE.invoker().onGameMessage(new MinecraftServer(), new class_2561("overlay"), true);
-        check(messages.size() == 2, "no unattributed command/system or overlay forwarding");
-
-        ServerMessageEvents.CHAT_MESSAGE.invoker().onChatMessage(null, player, params);
-        ServerMessageEvents.CHAT_MESSAGE.invoker().onChatMessage(new class_7471("orphan"), null, params);
-        ServerMessageEvents.CHAT_MESSAGE.invoker().onChatMessage(new class_7471(null), player, params);
-        check(messages.size() == 2, "malformed messages and reflection failures dropped");
-        // The bridge does not register ALLOW_CHAT_MESSAGE. A later allow listener can veto normally.
-        ServerMessageEvents.ALLOW_CHAT_MESSAGE.register((message, sender, parameters) -> false);
-        class_7471 blocked = new class_7471("blocked");
-        if (ServerMessageEvents.ALLOW_CHAT_MESSAGE.invoker().allowChatMessage(blocked, player, params)) {
-            ServerMessageEvents.CHAT_MESSAGE.invoker().onChatMessage(blocked, player, params);
-        }
-        check(messages.size() == 2, "documented post-allow sequence does not emit blocked chat");
-
-        check(OptionalFabricMessages.register(loader, (p, m) -> { throw new IllegalStateException("sink failure"); }),
-                "register throwing consumer");
-        ServerMessageEvents.CHAT_MESSAGE.invoker().onChatMessage(new class_7471("survives"), player, params);
-        check(messages.size() == 3, "consumer exception cannot break the broadcast");
-
-        McsBridgeFabric adapter = new McsBridgeFabric();
-        check(Arrays.equals(adapter.eventCapabilities(), new String[] {"event_player_join", "event_player_leave"}),
-                "unregistered adapter does not advertise chat");
-        adapter.registerMessageEvents();
-        adapter.registerMessageEvents();
-        check(Arrays.equals(adapter.eventCapabilities(), new String[] {"event_player_join", "event_player_leave", "event_chat"}),
-                "registered adapter advertises chat only, no unsupported advancement/death");
-        Method actor = McsBridgeFabric.class.getDeclaredMethod("player", Object.class);
-        actor.setAccessible(true);
-        JsonObject identity = (JsonObject) actor.invoke(null, player);
-        check(identity.get("name").getAsString().equals("Alex"), "record-style authlib profile name");
-        check(identity.get("uuid").getAsString().equals("00000000-0000-0000-0000-000000000001"), "profile UUID");
-
-        Method getter = OptionalFabricMessages.class.getDeclaredMethod("getter", Class.class, Class.class, String[].class);
-        getter.setAccessible(true);
-        Method yarn = (Method) getter.invoke(null, YarnSigned.class, String.class,
-                new String[] {"getSignedContent", "signedContent", "method_44862"});
-        Method mojang = (Method) getter.invoke(null, MojangSigned.class, String.class,
-                new String[] {"getSignedContent", "signedContent", "method_44862"});
-        check(yarn.invoke(new YarnSigned()).equals("yarn"), "Yarn getter candidate");
-        check(mojang.invoke(new MojangSigned()).equals("mojang"), "Mojang getter candidate");
-        check(getter.invoke(null, BadSigned.class, String.class, new String[] {"signedContent"}) == null,
-                "incompatible getter return type rejected");
-        check(getter.invoke(null, StaticSigned.class, String.class, new String[] {"signedContent"}) == null,
-                "static getter rejected");
-        System.out.println("FabricMessageProbe PASS: " + assertions + " assertions; real Fabric message/base API 1.20.4; Minecraft stand-ins");
+    private record Profile(String name, UUID id) {}
+    private record Player(Profile profile) {
+        public Profile method_7334() { return profile; }
     }
 
-    public static final class YarnSigned { public String getSignedContent() { return "yarn"; } }
-    public static final class MojangSigned { public String signedContent() { return "mojang"; } }
-    public static final class BadSigned { public Object signedContent() { return "bad"; } }
-    public static final class StaticSigned { public static String signedContent() { return "bad"; } }
+    public static void main(String[] args) throws Exception {
+        FabricChatTransformProbe.run();
+        check(!NativeChatSupport.available(), "no transformed player-list class on this probe classpath");
+        check(!NativeServerChatSupport.available(), "no transformed command broadcast");
+        check(!NativeDeathSupport.available(), "no transformed server player class");
+        check(!NativeAdvancementSupport.available(), "no transformed player advancements class");
+        McsBridgeFabric adapter = new McsBridgeFabric();
+        BridgeCore core = new BridgeCore("fabric", "test", "test", "test", adapter);
+        try (IpcClient ipc = new IpcClient("/unused", new JsonObject(), (s, r) -> {}, () -> null)) {
+            IpcClient.Session session = ipc.new Session();
+            field(IpcClient.class, "current").set(ipc, session);
+            field(BridgeCore.class, "client").set(core, ipc);
+            field(McsBridgeFabric.class, "instance").set(null, adapter);
+            field(McsBridgeFabric.class, "core").set(adapter, core);
+            BlockingQueue<?> frames = (BlockingQueue<?>) field(session.getClass(), "events").get(session);
+            Player player = new Player(new Profile("Alex", UUID.fromString("00000000-0000-0000-0000-000000000001")));
+            check(List.of(adapter.eventCapabilities()).equals(List.of("event_player_join", "event_player_leave")),
+                    "unverified hook must not advertise chat");
+            field(session.getClass(), "negotiated").setBoolean(session, true);
+            McsBridgeFabric.onServerChat("disabled");
+            McsBridgeFabric.onPublicChat(player, "disabled");
+            McsBridgeFabric.onPlayerDeath(player, "disabled");
+            McsBridgeFabric.onPlayerAdvancement(player, "test:disabled", "Stone Age", "Mine stone");
+            check(frames.isEmpty(), "disabled hook must not emit");
+
+            // Model the hook verifier's positive result; this tests the adapter, not Mixin application.
+            field(McsBridgeFabric.class, "nativeChatAvailable").setBoolean(adapter, true);
+            check(List.of(adapter.eventCapabilities()).equals(List.of("event_player_join", "event_player_leave", "event_chat")),
+                    "availability enables only chat");
+            field(session.getClass(), "negotiated").setBoolean(session, false);
+            McsBridgeFabric.onPublicChat(player, "before ACK");
+            field(session.getClass(), "negotiated").setBoolean(session, true);
+            McsBridgeFabric.onPublicChat(null, "no sender");
+            McsBridgeFabric.onPublicChat(player, null);
+            McsBridgeFabric.onPublicChat(new Object(), "no profile");
+            check(frames.isEmpty(), "pre-ACK and incomplete observations must not emit");
+            field(McsBridgeFabric.class, "nativeServerChatAvailable").setBoolean(adapter, true);
+            check(List.of(adapter.eventCapabilities()).contains("event_server_chat"), "verified server chat");
+            McsBridgeFabric.onServerChat("announcement");
+            JsonObject console = JsonParser.parseString(StandardCharsets.UTF_8.decode((ByteBuffer) frames.remove()).toString()).getAsJsonObject();
+            check(console.get("event").getAsString().equals("chat") && console.get("source").getAsString().equals("server")
+                    && console.get("message").getAsString().equals("announcement") && !console.has("player"), "console shape");
+            String message = "hello 😀";
+            McsBridgeFabric.onPublicChat(player, message);
+            check(frames.size() == 1, "one native callback produces one frame");
+            JsonObject frame = JsonParser.parseString(StandardCharsets.UTF_8.decode((ByteBuffer) frames.remove()).toString()).getAsJsonObject();
+            check(frame.get("event").getAsString().equals("chat") && frame.get("message").getAsString().equals(message), "public text");
+            JsonObject actor = frame.getAsJsonObject("player");
+            check(actor.get("name").getAsString().equals("Alex") && actor.get("uuid").getAsString().equals(player.profile.id.toString()), "profile");
+            for (boolean death : new boolean[]{false, true}) {
+                field(McsBridgeFabric.class, "nativeDeathAvailable").setBoolean(adapter, death);
+                field(McsBridgeFabric.class, "nativeAdvancementAvailable").setBoolean(adapter, !death);
+                List<String> caps = List.of(adapter.eventCapabilities());
+                check(caps.contains("event_player_death") == death && caps.contains("event_player_advancement") != death,
+                        "availability is independent");
+                field(session.getClass(), "negotiated").setBoolean(session, false);
+                McsBridgeFabric.onPlayerDeath(player, "pre-ACK");
+                McsBridgeFabric.onPlayerAdvancement(player, "test:pre_ack", "Stone Age", "Mine stone");
+                field(session.getClass(), "negotiated").setBoolean(session, true);
+                McsBridgeFabric.onPlayerDeath(new Object(), "orphan");
+                McsBridgeFabric.onPlayerAdvancement(null, "test:orphan", "Stone Age", "Mine stone");
+                McsBridgeFabric.onPlayerDeath(player, null);
+                McsBridgeFabric.onPlayerAdvancement(player, null, "Stone Age", "Mine stone");
+                McsBridgeFabric.onPlayerDeath(player, "Alex died");
+                McsBridgeFabric.onPlayerAdvancement(player, "minecraft:story/mine_stone", "Stone Age", "Mine stone");
+                check(frames.size() == 1, "only verified, negotiated, complete observations produce frames");
+                JsonObject observed = JsonParser.parseString(StandardCharsets.UTF_8.decode((ByteBuffer) frames.remove()).toString()).getAsJsonObject();
+                check(observed.get("event").getAsString().equals(death ? "player_death" : "player_advancement"), "event type");
+                check(observed.get(death ? "message" : "advancement_id").getAsString().equals(death ? "Alex died" : "minecraft:story/mine_stone"), "payload");
+                if (!death) check(observed.get("title").getAsString().equals("Stone Age") && observed.get("description").getAsString().equals("Mine stone"), "display info");
+                check(observed.getAsJsonObject("player").equals(actor), "profile matches chat actor");
+            }
+            for (int i = 0; i < 256; i++) McsBridgeFabric.onPublicChat(player, "repeat");
+            check(frames.size() == 64 && session.active(), "repeated broadcasts stay distinct until queue saturation; overload drops, not disconnects");
+        } finally {
+            field(McsBridgeFabric.class, "instance").set(null, null);
+        }
+        System.out.println("FabricMessageProbe PASS: native callback -> bounded session queue (simulated hook availability)");
+    }
+
+    private static Field field(Class<?> type, String name) throws NoSuchFieldException {
+        Field value = type.getDeclaredField(name);
+        value.setAccessible(true);
+        return value;
+    }
 
     private static void check(boolean condition, String description) {
-        assertions++;
         if (!condition) throw new AssertionError(description);
     }
 }

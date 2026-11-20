@@ -1,0 +1,313 @@
+[
+  {
+    "mc": "1.20.4",
+    "artifact_id": "mc-bridge-neoforge-1.20.4-20.4.x-0.1.18",
+    "sha256": "291f996c772a61eb312e4320f0cfabbbcc0cfcef04875e614a27110e83aed4bd",
+    "live_loader": "20.4.237",
+    "observed_chat": [
+      {
+        "message": "physical-stdin",
+        "source": "server"
+      },
+      {
+        "message": "panel-ipc",
+        "source": "server"
+      }
+    ],
+    "player_test": false,
+    "downstream_cancel_test": false
+  },
+  {
+    "mc": "1.20.2",
+    "artifact_id": "mc-bridge-neoforge-1.20.2-20.2.x-0.1.18",
+    "sha256": "b502ad053867bb3e451cf5b978eacd049ffabd4d4916d80c86855b224157adb1",
+    "live_loader": null,
+    "compile_and_abi_check": "20.2.86"
+  },
+  {
+    "mc": "1.20.6",
+    "artifact_id": "mc-bridge-neoforge-1.20.6-20.6.x-0.1.18",
+    "sha256": "4ae62ebcfb04a7c2afaa6eec9cb44441d5c63a093f7d6911983a053363fde188",
+    "live_loader": "20.6.144",
+    "observed_chat": [
+      {
+        "message": "physical-stdin",
+        "source": "server"
+      },
+      {
+        "message": "panel-ipc",
+        "source": "server"
+      }
+    ],
+    "player_test": false,
+    "downstream_cancel_test": false
+  },
+  {
+    "mc": "1.21.1",
+    "artifact_id": "mc-bridge-neoforge-1.21.1-21.1.x-0.1.18",
+    "sha256": "ff6a9ad7b16345aac3e33db0f1ffecb26d24ca9947101a2f00449a47b2c7d88f",
+    "live_loader": "21.1.250",
+    "observed_chat": [
+      {
+        "message": "physical-stdin",
+        "source": "server"
+      },
+      {
+        "message": "panel-ipc",
+        "source": "server"
+      }
+    ],
+    "player_test": false,
+    "downstream_cancel_test": false
+  },
+  {
+    "mc": "26.1.2",
+    "artifact_id": "mc-bridge-neoforge-26.1.2-26.1.2.127-0.1.18",
+    "sha256": "2aac1d1d9e7cf00b4b94592c6d28eb442d49562c1021f3313e60d10e4e97b619",
+    "live_loader": "26.1.2.127",
+    "observed_chat": [
+      {
+        "message": "physical-stdin",
+        "source": "server"
+      },
+      {
+        "message": "panel-ipc",
+        "source": "server"
+      },
+      {
+        "message": "normal-player",
+        "player": {
+          "uuid": "2e13c8ca-3ae1-3994-92ba-88fdc6381cfe",
+          "name": "McsAuditPlayer",
+          "dimension": "minecraft:overworld",
+          "x": 4.5,
+          "y": -60.0,
+          "z": 2.5
+        },
+        "message_legacy": "§rnormal-player"
+      },
+      {
+        "message": "player-say",
+        "player": {
+          "uuid": "2e13c8ca-3ae1-3994-92ba-88fdc6381cfe",
+          "name": "McsAuditPlayer",
+          "dimension": "minecraft:overworld",
+          "x": 4.5,
+          "y": -60.0,
+          "z": 2.5
+        },
+        "message_legacy": "§rplayer-say"
+      },
+      {
+        "message": "online-physical",
+        "source": "server"
+      },
+      {
+        "message": "welcome McsAuditPlayer",
+        "source": "server"
+      }
+    ],
+    "player_test": true,
+    "downstream_cancel_test": false
+  },
+  {
+    "mc": "26.1",
+    "artifact_id": "mc-bridge-neoforge-26.1-26.1.0.19-beta-0.1.18",
+    "sha256": "38a7c607115f2bb7118822abfadd82c9c570b529956be673cb1e5761b5a7a893",
+    "live_loader": "26.1.0.19-beta",
+    "observed_chat": [
+      {
+        "message": "physical-stdin",
+        "source": "server"
+      },
+      {
+        "message": "panel-ipc",
+        "source": "server"
+      },
+      {
+        "message": "normal-player",
+        "player": {
+          "uuid": "2e13c8ca-3ae1-3994-92ba-88fdc6381cfe",
+          "name": "McsAuditPlayer",
+          "dimension": "minecraft:overworld",
+          "x": 0.5,
+          "y": -60.0,
+          "z": 10.5
+        },
+        "message_legacy": "§rnormal-player"
+      },
+      {
+        "message": "player-say",
+        "player": {
+          "uuid": "2e13c8ca-3ae1-3994-92ba-88fdc6381cfe",
+          "name": "McsAuditPlayer",
+          "dimension": "minecraft:overworld",
+          "x": 0.5,
+          "y": -60.0,
+          "z": 10.5
+        },
+        "message_legacy": "§rplayer-say"
+      },
+      {
+        "message": "online-physical",
+        "source": "server"
+      },
+      {
+        "message": "welcome McsAuditPlayer",
+        "source": "server"
+      }
+    ],
+    "player_test": true,
+    "downstream_cancel_test": false
+  },
+  {
+    "mc": "26.1.1",
+    "artifact_id": "mc-bridge-neoforge-26.1.1-26.1.1.15-beta-0.1.18",
+    "sha256": "5540ba1a93ac56a94b0460c8f979dd5a4433a5a0cf295338cc3e452da3add5d7",
+    "live_loader": "26.1.1.15-beta",
+    "observed_chat": [
+      {
+        "message": "physical-stdin",
+        "source": "server"
+      },
+      {
+        "message": "panel-ipc",
+        "source": "server"
+      },
+      {
+        "message": "normal-player",
+        "player": {
+          "uuid": "2e13c8ca-3ae1-3994-92ba-88fdc6381cfe",
+          "name": "McsAuditPlayer",
+          "dimension": "minecraft:overworld",
+          "x": 2.5,
+          "y": -60.0,
+          "z": -5.5
+        },
+        "message_legacy": "§rnormal-player"
+      },
+      {
+        "message": "player-say",
+        "player": {
+          "uuid": "2e13c8ca-3ae1-3994-92ba-88fdc6381cfe",
+          "name": "McsAuditPlayer",
+          "dimension": "minecraft:overworld",
+          "x": 2.5,
+          "y": -60.0,
+          "z": -5.5
+        },
+        "message_legacy": "§rplayer-say"
+      },
+      {
+        "message": "online-physical",
+        "source": "server"
+      },
+      {
+        "message": "welcome McsAuditPlayer",
+        "source": "server"
+      }
+    ],
+    "player_test": true,
+    "downstream_cancel_test": false
+  },
+  {
+    "mc": "26.2",
+    "artifact_id": "mc-bridge-neoforge-26.2-26.2.0.95-0.1.18",
+    "sha256": "4e4533e5a6b910ccd0ef338107f767898e78f4e40ee0874e3fb5341e27338286",
+    "live_loader": "26.2.0.95",
+    "observed_chat": [
+      {
+        "message": "physical-stdin",
+        "source": "server"
+      },
+      {
+        "message": "panel-ipc",
+        "source": "server"
+      },
+      {
+        "message": "normal-player",
+        "player": {
+          "uuid": "2e13c8ca-3ae1-3994-92ba-88fdc6381cfe",
+          "name": "McsAuditPlayer",
+          "dimension": "minecraft:overworld",
+          "x": 7.5,
+          "y": -60.0,
+          "z": -9.5
+        },
+        "message_legacy": "§rnormal-player"
+      },
+      {
+        "message": "player-say",
+        "player": {
+          "uuid": "2e13c8ca-3ae1-3994-92ba-88fdc6381cfe",
+          "name": "McsAuditPlayer",
+          "dimension": "minecraft:overworld",
+          "x": 7.5,
+          "y": -60.0,
+          "z": -9.5
+        },
+        "message_legacy": "§rplayer-say"
+      },
+      {
+        "message": "online-physical",
+        "source": "server"
+      },
+      {
+        "message": "welcome McsAuditPlayer",
+        "source": "server"
+      }
+    ],
+    "player_test": true,
+    "downstream_cancel_test": false
+  },
+  {
+    "mc": "26.3",
+    "artifact_id": "mc-bridge-neoforge-26.3-26.3.0.113-0.1.18",
+    "sha256": "1b1dbf95c89cba5136fefdfaa1519f6747287ce5abde3de35e3505c9f48f3a46",
+    "live_loader": "26.3.0.113",
+    "observed_chat": [
+      {
+        "message": "physical-stdin",
+        "source": "server"
+      },
+      {
+        "message": "panel-ipc",
+        "source": "server"
+      },
+      {
+        "message": "normal-player",
+        "player": {
+          "uuid": "2e13c8ca-3ae1-3994-92ba-88fdc6381cfe",
+          "name": "McsAuditPlayer",
+          "dimension": "minecraft:overworld",
+          "x": -3.5,
+          "y": -60.0,
+          "z": 5.5
+        },
+        "message_legacy": "§rnormal-player"
+      },
+      {
+        "message": "player-say",
+        "player": {
+          "uuid": "2e13c8ca-3ae1-3994-92ba-88fdc6381cfe",
+          "name": "McsAuditPlayer",
+          "dimension": "minecraft:overworld",
+          "x": -3.5,
+          "y": -60.0,
+          "z": 5.5
+        },
+        "message_legacy": "§rplayer-say"
+      },
+      {
+        "message": "online-physical",
+        "source": "server"
+      },
+      {
+        "message": "welcome McsAuditPlayer",
+        "source": "server"
+      }
+    ],
+    "player_test": true,
+    "downstream_cancel_test": true
+  }
+]

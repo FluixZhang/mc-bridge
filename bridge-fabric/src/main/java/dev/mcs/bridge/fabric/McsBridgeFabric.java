@@ -75,13 +75,15 @@ public final class McsBridgeFabric implements DedicatedServerModInitializer, Ser
     private final AtomicBoolean warned = new AtomicBoolean();
     private BridgeCore core;
     private Map<String, JsonObject> observedPlayers = new HashMap<>();
-    private boolean chatRegistered;
+    private boolean nativeChatAvailable;
+    private boolean nativeServerChatAvailable;
+    private boolean nativeDeathAvailable;
+    private boolean nativeAdvancementAvailable;
 
     // ------------------------------------------------------------------ lifecycle
 
     @Override
     public void onInitializeServer() {
-        instance = this;
         String loaderVersion = FabricLoader.getInstance().getModContainer("fabricloader")
                 .map(m -> m.getMetadata().getVersion().getFriendlyString())
                 .orElse("unknown");
@@ -94,11 +96,15 @@ public final class McsBridgeFabric implements DedicatedServerModInitializer, Ser
                 .orElse("unknown");
 
         this.core = new BridgeCore("fabric", loaderVersion, mcVersion, bridgeVersion, this);
-        // Register before start(): the initial hello must advertise only installed hooks.
-        registerMessageEvents();
+        // Freeze capabilities before hello; never send events the session did not negotiate.
+        nativeChatAvailable = NativeChatSupport.available();
+        nativeServerChatAvailable = nativeChatAvailable && NativeServerChatSupport.available();
+        nativeDeathAvailable = NativeDeathSupport.available();
+        nativeAdvancementAvailable = NativeAdvancementSupport.available();
         if (this.core.start()) {
             System.out.println("[MCS] Bridge initialized for Fabric " + loaderVersion + " (MC " + mcVersion + ")");
         }
+        instance = this;
     }
 
     /** Called by {@code MinecraftServerMixin} once the real server object exists. */
@@ -126,27 +132,57 @@ public final class McsBridgeFabric implements DedicatedServerModInitializer, Ser
 
     @Override
     public String[] eventCapabilities() {
-        return chatRegistered
-                ? new String[] {"event_player_join", "event_player_leave", "event_chat"}
-                : new String[] {"event_player_join", "event_player_leave"};
+        List<String> caps = new ArrayList<>(List.of("event_player_join", "event_player_leave"));
+        if (nativeChatAvailable) caps.add("event_chat");
+        if (nativeServerChatAvailable) caps.add("event_server_chat");
+        if (nativeDeathAvailable) caps.add("event_player_death");
+        if (nativeAdvancementAvailable) caps.add("event_player_advancement");
+        return caps.toArray(String[]::new);
     }
 
-    void registerMessageEvents() {
-        if (!chatRegistered) {
-            chatRegistered = OptionalFabricMessages.register(getClass().getClassLoader(), this::observeChat);
+    /** Called once per public player broadcast by the native hook, never per recipient. */
+    public static void onPublicChat(Object sender, String message) {
+        McsBridgeFabric self = instance;
+        if (self != null && self.nativeChatAvailable) self.emitPlayerEvent(sender, "chat", "message", message);
+    }
+
+    static boolean isConsoleOutput(Object output) {
+        return output != null && (output == serverInstance || output instanceof NativeServerChatSupport.IpcConsoleOutput);
+    }
+
+    public static void onServerChat(String message) {
+        McsBridgeFabric self = instance;
+        if (self != null && self.nativeServerChatAvailable) self.core.emitServerChat(message);
+    }
+
+    public static void onPlayerDeath(Object player, String message) {
+        McsBridgeFabric self = instance;
+        if (self != null && self.nativeDeathAvailable) self.emitPlayerEvent(player, "player_death", "message", message);
+    }
+
+    public static void onPlayerAdvancement(Object player, String advancementId, String title, String description) {
+        McsBridgeFabric self = instance;
+        if (self != null && self.nativeAdvancementAvailable) {
+            self.emitPlayerEvent(player, "player_advancement", "advancement_id", advancementId, title, description);
         }
     }
 
-    /** Fabric invokes the public broadcast notification on the server thread. */
-    private void observeChat(Object sender, String message) {
-        if (core == null) return;
+    private void emitPlayerEvent(Object sender, String event, String key, String value) {
+        emitPlayerEvent(sender, event, key, value, null, null);
+    }
+
+    private void emitPlayerEvent(Object sender, String event, String key, String value, String title, String description) {
+        if (sender == null || value == null) return;
         try {
             JsonObject actor = player(sender);
             if (!actor.has("uuid") || !actor.has("name")) return;
             JsonObject details = new JsonObject();
-            details.addProperty("message", message);
-            core.emitEvent("chat", actor, details);
-        } catch (ReflectiveOperationException | RuntimeException ignored) {
+            details.addProperty(key, value);
+            if (title != null) details.addProperty("title", title);
+            if (description != null) details.addProperty("description", description);
+            // Snapshot Minecraft state here; only a bounded wire frame reaches the IPC daemon.
+            core.emitEvent(event, actor, details);
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError ignored) {
             // Never turn reflection failures into incomplete/guessed player events.
         }
     }
@@ -179,7 +215,11 @@ public final class McsBridgeFabric implements DedicatedServerModInitializer, Ser
 
     // ------------------------------------------------------------------ reflection helpers
 
-    private static final ConcurrentHashMap<String, Optional<Method>> METHOD_CACHE = new ConcurrentHashMap<>();
+    private static final ClassValue<ConcurrentHashMap<String, Optional<Method>>> METHOD_CACHE = new ClassValue<>() {
+        @Override protected ConcurrentHashMap<String, Optional<Method>> computeValue(Class<?> type) {
+            return new ConcurrentHashMap<>();
+        }
+    };
 
     /**
      * Resolve a method by trying each candidate name in turn (named then intermediary). Only the
@@ -191,8 +231,8 @@ public final class McsBridgeFabric implements DedicatedServerModInitializer, Ser
             return null;
         }
         for (String name : names) {
-            Optional<Method> cached = METHOD_CACHE.computeIfAbsent(
-                    type.getName() + '#' + params + '#' + name,
+            Optional<Method> cached = METHOD_CACHE.get(type).computeIfAbsent(
+                    params + "#" + name,
                     key -> {
                         Method found = searchMethod(type, name, params);
                         if (found != null) {
@@ -283,27 +323,14 @@ public final class McsBridgeFabric implements DedicatedServerModInitializer, Ser
         try {
             Object commands = call(server, 0, "getCommands", "method_3734");
             Object stack = call(server, 0, "createCommandSourceStack", "method_3739");
-            Object source = captureSource(capture);
-            if (source != null) {
-                // withSource(CommandSource): intermediary method_36321 (Fabric intermediary, 1.20.4).
-                Method withSource = findMethod(stack.getClass(), 1, "withSource", "method_36321");
-                if (withSource != null) {
-                    stack = withSource.invoke(stack, source);
-                }
+            Method withSource = findMethod(stack.getClass(), 1, "withSource", "method_36321");
+            Method withCallback = findMethod(stack.getClass(), 1, "withCallback", "method_9231");
+            if (withSource == null || withCallback == null) {
+                throw new NoSuchMethodException("Fabric command capture unavailable");
             }
-            Object callback = captureCallback(capture);
-            if (callback != null) {
-                // withCallback(CommandResultCallback): intermediary method_9231 (Fabric intermediary, 1.20.4).
-                Method withCallback = findMethod(stack.getClass(), 1, "withCallback", "method_9231");
-                if (withCallback != null) {
-                    stack = withCallback.invoke(stack, callback);
-                }
-            }
-            // performPrefixedCommand(CommandSourceStack, String): intermediary method_44252 on the
-            // 1.19.4+ mapping line and method_9249 on the 1.18.2/1.19.x mapping line (Fabric
-            // intermediary names are stable for one member within a mapping line but are renamed
-            // when Brigadier-facing signatures change). Both candidates are tried in turn.
-            Method perform = findMethod(commands.getClass(), 2, "performPrefixedCommand", "method_44252", "method_9249");
+            stack = withSource.invoke(stack, captureSource(withSource.getParameterTypes()[0], capture));
+            stack = withCallback.invoke(stack, captureCallback(withCallback.getParameterTypes()[0], capture));
+            Method perform = findMethod(commands.getClass(), 2, "performPrefixedCommand", "method_44252");
             if (perform == null) {
                 session.send(BridgeCore.error(request, "command", "Fabric performPrefixedCommand unavailable"));
                 return;
@@ -578,70 +605,45 @@ public final class McsBridgeFabric implements DedicatedServerModInitializer, Ser
 
     // ------------------------------------------------------------------ command capture
 
-    /**
-     * Builds a dynamic {@code CommandSource} proxy that records plain-text feedback, or {@code null}
-     * if the interface is not available on this runtime.
-     */
-    private static Object captureSource(Capture capture) {
-        try {
-            Class<?> sourceClass = Class.forName("net.minecraft.commands.CommandSource");
-            InvocationHandler handler = (proxy, method, args) -> {
-                switch (method.getName()) {
-                    case "sendSystemMessage":
-                        capture.message(args != null && args.length > 0 ? args[0] : null);
-                        return null;
-                    case "acceptsSuccess":
-                    case "acceptsFailure":
-                    case "shouldInformAdmins":
-                    case "alwaysAccepts":
-                        return true;
-                    case "toString":
-                        return "MCS command capture";
-                    case "hashCode":
-                        return System.identityHashCode(proxy);
-                    case "equals":
-                        return proxy == args[0];
-                    default:
-                        return null;
-                }
+    // Use the actual setter parameter: pre-1.20.3 uses Brigadier ResultConsumer,
+    // later servers use Minecraft CommandResultCallback (class_8935 on intermediary).
+    private static Object captureCallback(Class<?> type, Capture capture) {
+        InvocationHandler handler = (proxy, method, args) -> {
+            if (method.getDeclaringClass() == Object.class) return proxyObject(proxy, method, args);
+            if (method.isDefault()) return InvocationHandler.invokeDefault(proxy, method, args);
+            int offset = switch (method.getName()) {
+                case "onCommandComplete" -> 1; // context, success, result
+                case "onResult" -> 0;          // success, result
+                default -> throw new UnsupportedOperationException(method.toString());
             };
-            return Proxy.newProxyInstance(McsBridgeFabric.class.getClassLoader(), new Class<?>[]{sourceClass}, handler);
-        } catch (Throwable t) {
+            capture.callbackReceived = true;
+            capture.success |= (boolean) args[offset];
+            capture.result = (int) args[offset + 1];
             return null;
-        }
+        };
+        return Proxy.newProxyInstance(type.getClassLoader(), new Class<?>[]{type}, handler);
     }
 
-    private static Object captureCallback(Capture capture) {
-        try {
-            Class<?> callbackClass = Class.forName("net.minecraft.commands.CommandResultCallback");
-            InvocationHandler handler = (proxy, method, args) -> {
-                switch (method.getName()) {
-                    case "onResult":
-                        if (args != null && args.length >= 2) {
-                            capture.callbackReceived = true;
-                            capture.success |= Boolean.TRUE.equals(args[0]);
-                            capture.result = ((Number) args[1]).intValue();
-                        }
-                        return null;
-                    case "onSuccess":
-                        capture.callbackReceived = true;
-                        capture.success = true;
-                        if (args != null && args.length >= 1 && args[0] instanceof Number n) {
-                            capture.result = n.intValue();
-                        }
-                        return null;
-                    case "onFailure":
-                        capture.callbackReceived = true;
-                        capture.success = false;
-                        return null;
-                    default:
-                        return null;
-                }
+    private static Object captureSource(Class<?> type, Capture capture) {
+        InvocationHandler handler = (proxy, method, args) -> {
+            if (method.getDeclaringClass() == Object.class) return proxyObject(proxy, method, args);
+            return switch (method.getName()) {
+                case "sendSystemMessage", "method_43496" -> { capture.message(args[0]); yield null; }
+                case "acceptsSuccess", "method_9200", "acceptsFailure", "method_9202",
+                     "shouldInformAdmins", "method_9201", "alwaysAccepts", "method_36320" -> true;
+                default -> throw new UnsupportedOperationException(method.toString());
             };
-            return Proxy.newProxyInstance(McsBridgeFabric.class.getClassLoader(), new Class<?>[]{callbackClass}, handler);
-        } catch (Throwable t) {
-            return null;
-        }
+        };
+        return Proxy.newProxyInstance(type.getClassLoader(), new Class<?>[]{type, NativeServerChatSupport.IpcConsoleOutput.class}, handler);
+    }
+
+    private static Object proxyObject(Object proxy, Method method, Object[] args) {
+        return switch (method.getName()) {
+            case "toString" -> "MCS command capture";
+            case "hashCode" -> System.identityHashCode(proxy);
+            case "equals" -> proxy == args[0];
+            default -> throw new UnsupportedOperationException(method.toString());
+        };
     }
 
     private void warnOnce(String message) {

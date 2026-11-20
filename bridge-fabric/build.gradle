@@ -2,23 +2,21 @@ plugins {
     id 'java-library'
 }
 
-base { archivesName = 'mc-bridge-fabric-1.18plus' }
-version = '0.1.15'
+base { archivesName = 'mc-bridge-fabric-1.20plus' }
+version = '0.1.18'
 dependencies {
     implementation project(':bridge-common')
     compileOnly 'net.fabricmc:fabric-loader:0.15.7'
-    // Mixin annotations only. At runtime Fabric Loader supplies the mixin service; the annotation
-    // processor is disabled so this module can be built without Minecraft on the classpath. Only
-    // the annotation classes are needed, so transitive ASM/Guava dependencies are excluded.
+    // Mixin plugin and annotations. At runtime Fabric Loader supplies the mixin service; the annotation
+    // processor is disabled so this module can be built without Minecraft on the classpath.
+    // Request the ASM tree API explicitly instead of pulling in all Mixin transitives.
     compileOnly('net.fabricmc:sponge-mixin:0.13.1+mixin.0.8.5') { transitive = false }
+    compileOnly 'org.ow2.asm:asm-tree:9.7' // plugin inspects Loader-supplied ASM nodes
     compileOnly 'com.google.code.gson:gson:2.10.1'
-    // Tests use the published, intermediary-named Fabric event implementation, not a mock Event.
-    testImplementation('net.fabricmc.fabric-api:fabric-api-base:0.4.37+78d798af4f') { transitive = false }
-    testImplementation('net.fabricmc.fabric-api:fabric-message-api-v1:6.0.6+78d798af4f') { transitive = false }
+    testImplementation('net.fabricmc:sponge-mixin:0.13.1+mixin.0.8.5') { transitive = false }
+    testImplementation 'org.ow2.asm:asm-tree:9.7'
     testImplementation 'net.fabricmc:fabric-loader:0.15.7'
     testImplementation 'com.google.code.gson:gson:2.10.1'
-    testRuntimeOnly 'com.google.guava:guava:32.1.2-jre'
-    testRuntimeOnly 'org.slf4j:slf4j-api:2.0.9'
 }
 
 tasks.withType(JavaCompile).configureEach {
@@ -47,11 +45,11 @@ tasks.register('releaseManifest') {
         def digest = java.security.MessageDigest.getInstance('SHA-256').digest(artifact.bytes).encodeHex().toString()
         def metadata = [
             schema: 1,
-            artifact_id: "mc-bridge-fabric-1.18plus-${project.version}",
+            artifact_id: "mc-bridge-fabric-1.20plus-${project.version}",
             bridge_version: project.version.toString(),
             protocol: 1,
             loader: 'fabric',
-            mc_versions: ['>=26.1 <27'],
+            mc_versions: ['>=1.20 <1.22', '>=26.1 <27'],
             loader_versions: ['>=0.14.0'],
             java_major: 17,
             sha256: digest,
@@ -63,20 +61,10 @@ tasks.register('releaseManifest') {
     }
 }
 
-// Standalone assertion probe: no Minecraft server, sockets, world, or production instance.
-tasks.register('fabricMessageProbe', JavaExec) {
+tasks.register('fabricNativeMessageProbe', JavaExec) {
     dependsOn tasks.testClasses
     classpath = sourceSets.test.runtimeClasspath
     mainClass = 'dev.mcs.bridge.fabric.FabricMessageProbe'
-    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(17) }
 }
-tasks.register('fabricNoApiProbe', JavaExec) {
-    dependsOn tasks.testClasses
-    classpath = sourceSets.test.runtimeClasspath.filter {
-        !it.name.startsWith('fabric-api-base-') && !it.name.startsWith('fabric-message-api-v1-')
-    }
-    mainClass = 'dev.mcs.bridge.fabric.FabricNoApiProbe'
-    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(17) }
-}
-tasks.check { dependsOn tasks.fabricMessageProbe, tasks.fabricNoApiProbe }
+tasks.check { dependsOn tasks.fabricNativeMessageProbe }
 tasks.build { dependsOn tasks.releaseManifest }
