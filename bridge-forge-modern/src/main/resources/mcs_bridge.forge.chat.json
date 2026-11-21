@@ -1,0 +1,8 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.mcs.bridge.forge.modern.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": ["PublicBroadcastMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

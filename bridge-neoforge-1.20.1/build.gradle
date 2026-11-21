@@ -1,0 +1,68 @@
+buildscript {
+    repositories { maven { url = 'https://maven.minecraftforge.net' }; mavenCentral(); gradlePluginPortal() }
+    dependencies { classpath 'net.minecraftforge.gradle:ForgeGradle:6.0.36' }
+}
+apply plugin: 'net.minecraftforge.gradle'
+
+version = '0.1.19'
+base { archivesName = 'mc-bridge-neoforge-1.20.1-47.1.106' }
+java { toolchain.languageVersion = JavaLanguageVersion.of(17) }
+minecraft { mappings channel: 'official', version: '1.20.1' }
+dependencies {
+    // Compile using the same mapped Forge 47 API as the SRG adapter, then
+    // reobfuscate and test on the actual fork. Do not tag the stock Forge JAR.
+    minecraft 'net.minecraftforge:forge:1.20.1-47.3.0'
+    implementation project(':bridge-common')
+}
+
+// Keep one copy of the Forge implementation. The fork retains the internal
+// mod id "forge"; only the negotiated platform changes. Fail on upstream drift.
+def shared = file('../bridge-forge-modern/src/main/java')
+def prepare = tasks.register('forkSources', Sync) {
+    from(shared) {
+        filesMatching('**/McsBridgeForgeModern.java') {
+            def before = 'new BridgeCore("forge", loaderVersion,'
+            if (file.text.count(before) != 1) throw new GradleException('Review Forge adapter identity binding')
+            filter { it.replace(before, 'new BridgeCore(ForkIdentity.verified(loaderVersion), loaderVersion,') }
+        }
+    }
+    into layout.buildDirectory.dir('generated/fork-adapter')
+}
+sourceSets.main.java.srcDirs += ['../bridge-forge-1.20.1/src/main/java', '../bridge-forge-modern/src/classic/java',
+    '../bridge-forge-modern/src/bus6/java', '../bridge-neoforge-chat/src/main/java']
+sourceSets.main.java.srcDir(prepare)
+sourceSets.main.java.exclude 'dev/mcs/bridge/neoforge/chat/mixin/**'
+sourceSets.main.resources.srcDir '../bridge-forge-modern/src/main/resources'
+processResources {
+    inputs.property('bridgeVersion', project.version.toString())
+    filesMatching('META-INF/mods.toml') { expand(bridgeVersion: project.version.toString()) }
+}
+jar {
+    manifest { attributes('Implementation-Version': project.version, 'MCS-Protocol': '1', 'MixinConfigs': 'mcs_bridge.forge.chat.json') }
+    from(project(':bridge-common').sourceSets.main.output)
+}
+jar.finalizedBy 'reobfJar'
+
+def evidence = file('verified.json')
+tasks.register('releaseManifest') {
+    dependsOn 'reobfJar'
+    inputs.files(tasks.jar.archiveFile, evidence)
+    outputs.file(layout.buildDirectory.file('libs/manifest.json'))
+    doLast {
+        def artifact = tasks.jar.archiveFile.get().asFile
+        def proof = new groovy.json.JsonSlurper().parse(evidence)
+        def digest = java.security.MessageDigest.getInstance('SHA-256').digest(artifact.bytes).encodeHex().toString()
+        def output = new File(artifact.parentFile, 'manifest.json')
+        if (proof.hello.mc_version != '1.20.1' || proof.hello.loader != 'neoforge' ||
+                proof.hello.loader_version != '47.1.106' || proof.hello.bridge_version != project.version.toString() ||
+                proof.jar_sha256 != digest) {
+            output.delete()
+            throw new GradleException('Fork release requires live evidence for this exact reobfuscated JAR')
+        }
+        def metadata = [schema: 1, artifact_id: "mc-bridge-neoforge-1.20.1-47.1.106-${project.version}",
+            bridge_version: project.version.toString(), protocol: 1, loader: 'neoforge', mc_versions: ['1.20.1'],
+            loader_versions: ['47.1.106'], java_major: 17, size: artifact.length(), file: artifact.name, sha256: digest]
+        output.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(metadata)) + '\n'
+    }
+}
+tasks.build { dependsOn tasks.releaseManifest }

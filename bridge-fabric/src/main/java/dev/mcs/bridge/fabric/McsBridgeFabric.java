@@ -9,6 +9,8 @@ import dev.mcs.bridge.common.SnapshotBudget;
 import net.fabricmc.api.DedicatedServerModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
 
+import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
@@ -53,7 +55,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  *       {@code method_9231}.</li>
  *   <li>{@code ServerLevel} = {@code net.minecraft.class_3218}, getChunkSource = {@code method_14178},
  *       getAllEntities = {@code method_27909}.</li>
- *   <li>{@code ServerChunkCache.getLoadedChunksCount} = {@code method_17301}.</li>
+ *   <li>{@code ServerChunkCache.getLoadedChunksCount} = {@code method_14151}.</li>
  *   <li>{@code Entity.getX/Y/Z} = {@code method_23317/method_23318/method_23321}; player
  *       {@code level()} = {@code method_37908}.</li>
  *   <li>{@code Level.dimension} = {@code method_27983}; {@code ResourceKey.location} (renamed
@@ -358,7 +360,8 @@ public final class McsBridgeFabric implements DedicatedServerModInitializer, Ser
     public void completeCommand(IpcClient.Session session, JsonObject request, AtomicInteger completionsInFlight) {
         String buffer = BridgeCore.canonical(request, "buffer");
         if (!request.has("cursor") || !request.get("cursor").isJsonPrimitive()
-                || !request.get("cursor").getAsJsonPrimitive().isNumber()) {
+                || !request.get("cursor").getAsJsonPrimitive().isNumber()
+                || !request.get("cursor").getAsString().matches("[0-9]{1,5}")) {
             throw new IllegalArgumentException("cursor must be a nonnegative UTF-16 integer offset");
         }
         int cursor = request.get("cursor").getAsInt();
@@ -496,7 +499,7 @@ public final class McsBridgeFabric implements DedicatedServerModInitializer, Ser
                         if (count++ >= MAX_PLAYERS) {
                             break;
                         }
-                        JsonObject entry = player(player);
+                        JsonObject entry = telemetryPlayer(player);
                         String dimension = entry.has("dimension") ? entry.get("dimension").getAsString() : null;
                         if (dimension != null) {
                             playersByDimension.merge(dimension, 1, Integer::sum);
@@ -526,7 +529,7 @@ public final class McsBridgeFabric implements DedicatedServerModInitializer, Ser
                         dimension.addProperty("id", id);
                     }
                     Object chunkSource = callOrNull(level, 0, "getChunkSource", "method_14178");
-                    Object loadedChunks = callOrNull(chunkSource, 0, "getLoadedChunksCount", "method_17301");
+                    Object loadedChunks = callOrNull(chunkSource, 0, "getLoadedChunksCount", "method_14151");
                     if (loadedChunks instanceof Number n) {
                         dimension.addProperty("loaded_chunks", n.longValue());
                     }
@@ -558,6 +561,35 @@ public final class McsBridgeFabric implements DedicatedServerModInitializer, Ser
         }
     }
 
+    // 1.20/1.20.1 expose latency directly on ServerPlayer; 1.20.2+ moved it to the
+    // connection. Resolve once per player class, including misses on an unknown layout.
+    private record PingAccess(Field latency, Field connection) {}
+    private static final ClassValue<PingAccess> PING = new ClassValue<>() {
+        @Override protected PingAccess computeValue(Class<?> playerType) {
+            return new PingAccess(publicField(playerType, "latency", "field_13967"),
+                    publicField(playerType, "connection", "field_13987"));
+        }
+    };
+
+    private static Field publicField(Class<?> owner, String... names) {
+        for (String name : names) {
+            try {
+                Field field = owner.getField(name);
+                if (!Modifier.isStatic(field.getModifiers())) return field;
+            } catch (NoSuchFieldException ignored) {}
+        }
+        return null;
+    }
+
+    static JsonObject telemetryPlayer(Object player) throws ReflectiveOperationException {
+        JsonObject entry = player(player);
+        PingAccess access = PING.get(player.getClass());
+        Object ping = access.latency != null ? access.latency.get(player)
+                : access.connection == null ? null : callOrNull(access.connection.get(player), 0, "latency", "method_52405");
+        if (ping instanceof Integer ms && ms >= 0) entry.addProperty("ping", ms);
+        return entry;
+    }
+
     private static JsonObject player(Object player) throws ReflectiveOperationException {
         JsonObject entry = new JsonObject();
         Object profile = callOrNull(player, 0, "getGameProfile", "method_7334");
@@ -583,7 +615,7 @@ public final class McsBridgeFabric implements DedicatedServerModInitializer, Ser
         if (z instanceof Number n) {
             entry.addProperty("z", n.doubleValue());
         }
-        Object level = callOrNull(player, 0, "level", "serverLevel", "method_37908");
+        Object level = callOrNull(player, 0, "level", "serverLevel", "method_51469", "method_37908");
         if (level != null) {
             String id = dimensionId(level);
             if (id != null) {

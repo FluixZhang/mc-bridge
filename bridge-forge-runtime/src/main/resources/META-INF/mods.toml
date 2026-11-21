@@ -1,0 +1,24 @@
+modLoader="javafml"
+loaderVersion="[${fmlMajor},)"
+license="All Rights Reserved"
+
+[[mods]]
+modId="mcs_bridge"
+version="${bridgeVersion}"
+displayName="MCS Bridge"
+description='''Server-side private Unix-domain socket bridge for MCS.'''
+displayTest="IGNORE_ALL_VERSION"
+
+[[dependencies.mcs_bridge]]
+modId="forge"
+mandatory=true
+versionRange="[${forgeVersion}]"
+ordering="NONE"
+side="SERVER"
+
+[[dependencies.mcs_bridge]]
+modId="minecraft"
+mandatory=true
+versionRange="[${mcVersion}]"
+ordering="NONE"
+side="SERVER"

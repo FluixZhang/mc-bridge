@@ -1,0 +1,387 @@
+[
+  {
+    "mc": "1.20.3",
+    "neoforge": "20.3.8-beta",
+    "sha256": "b074f8a28a8af899686f9f6ec4617dc38b969f3de46bad9267e17f6dbb35e7eb",
+    "bridge_version": "0.1.19",
+    "observed_chat": [
+      "physical-stdin",
+      "panel-ipc"
+    ],
+    "player_test": false,
+    "parity": {
+      "telemetry_frames": 5,
+      "command_results": 7,
+      "completion_results": 2,
+      "clean_exit": true
+    }
+  },
+  {
+    "mc": "1.20.5",
+    "neoforge": "20.5.21-beta",
+    "sha256": "6d04038808edeb01e96fe60e85415a4981e9e08afc04602ae97531e47c5c7775",
+    "bridge_version": "0.1.19",
+    "observed_chat": [
+      "physical-stdin",
+      "panel-ipc"
+    ],
+    "player_test": false,
+    "parity": {
+      "telemetry_frames": 5,
+      "command_results": 7,
+      "completion_results": 2,
+      "clean_exit": true
+    }
+  },
+  {
+    "mc": "1.21",
+    "neoforge": "21.0.167",
+    "sha256": "ec01c80ae1f583f15d257377cf4afbc2adbe17cdfa7ca1908a5128b3227900d0",
+    "bridge_version": "0.1.19",
+    "observed_chat": [
+      "physical-stdin",
+      "panel-ipc"
+    ],
+    "player_test": false,
+    "parity": {
+      "telemetry_frames": 5,
+      "command_results": 5,
+      "completion_results": 2,
+      "clean_exit": true
+    }
+  },
+  {
+    "mc": "1.21.1",
+    "neoforge": "21.1.267",
+    "sha256": "5572f22942fda4b0df01f1215c1c008a916fd811cc0220cc4be2aa0e4282c80c",
+    "bridge_version": "0.1.19",
+    "observed_chat": [
+      "physical-stdin",
+      "panel-ipc"
+    ],
+    "player_test": false,
+    "parity": {
+      "telemetry_frames": 6,
+      "command_results": 5,
+      "completion_results": 2,
+      "clean_exit": true
+    }
+  },
+  {
+    "mc": "1.21.2",
+    "neoforge": "21.2.1-beta",
+    "sha256": "f2b0fb9c1cc1fe3a758c19d8f86cf2810f3ee8f4ade6c3a5fa35402882eaf3c3",
+    "bridge_version": "0.1.19",
+    "observed_chat": [
+      "physical-stdin",
+      "panel-ipc"
+    ],
+    "player_test": false,
+    "parity": {
+      "telemetry_frames": 5,
+      "command_results": 5,
+      "completion_results": 2,
+      "clean_exit": true
+    }
+  },
+  {
+    "mc": "1.21.3",
+    "neoforge": "21.3.100",
+    "sha256": "bcd6c92570a33a3f2c3c3459e34901ba28d99e8d11fb6f8a45216e667d2945a8",
+    "bridge_version": "0.1.19",
+    "observed_chat": [
+      "physical-stdin",
+      "panel-ipc"
+    ],
+    "player_test": false,
+    "parity": {
+      "telemetry_frames": 5,
+      "command_results": 7,
+      "completion_results": 2,
+      "clean_exit": true
+    }
+  },
+  {
+    "mc": "1.21.4",
+    "neoforge": "21.4.161",
+    "sha256": "a0ceb67645ca40ece866a7a7ef43fb6ff813f8a187228753d4848e7c3ad515fb",
+    "bridge_version": "0.1.19",
+    "observed_chat": [
+      "physical-stdin",
+      "panel-ipc"
+    ],
+    "player_test": false,
+    "parity": {
+      "telemetry_frames": 5,
+      "command_results": 7,
+      "completion_results": 2,
+      "clean_exit": true
+    }
+  },
+  {
+    "mc": "1.21.5",
+    "neoforge": "21.5.101",
+    "sha256": "d8c4e141540685ac007a13e23a5571be9d2e262a803e405fbe8cbe63d9568736",
+    "bridge_version": "0.1.19",
+    "observed_chat": [
+      "physical-stdin",
+      "panel-ipc"
+    ],
+    "player_test": false,
+    "parity": {
+      "telemetry_frames": 5,
+      "command_results": 5,
+      "completion_results": 2,
+      "clean_exit": true
+    }
+  },
+  {
+    "mc": "1.21.6",
+    "neoforge": "21.6.20-beta",
+    "sha256": "e4559758f7fd5220f2292f8a15276dbcfdd2316cbed1e925b7c7033af2959bc2",
+    "bridge_version": "0.1.19",
+    "observed_chat": [
+      "physical-stdin",
+      "panel-ipc"
+    ],
+    "player_test": false,
+    "parity": {
+      "telemetry_frames": 5,
+      "command_results": 5,
+      "completion_results": 2,
+      "clean_exit": true
+    }
+  },
+  {
+    "mc": "1.21.7",
+    "neoforge": "21.7.25-beta",
+    "sha256": "5ab4d5458e6aa926fb3d8471904de0aa0d97e38b3ea733a4100f419bebaccd20",
+    "bridge_version": "0.1.19",
+    "observed_chat": [
+      "physical-stdin",
+      "panel-ipc"
+    ],
+    "player_test": false,
+    "parity": {
+      "telemetry_frames": 6,
+      "command_results": 5,
+      "completion_results": 2,
+      "clean_exit": true
+    }
+  },
+  {
+    "mc": "1.21.8",
+    "neoforge": "21.8.57",
+    "sha256": "f58d55fb55b5df468e472a4ec90b44b1837fd0504589761a17a8d18799a90069",
+    "bridge_version": "0.1.19",
+    "observed_chat": [
+      "physical-stdin",
+      "panel-ipc"
+    ],
+    "player_test": false,
+    "parity": {
+      "telemetry_frames": 6,
+      "command_results": 5,
+      "completion_results": 2,
+      "clean_exit": true
+    }
+  },
+  {
+    "mc": "1.21.9",
+    "neoforge": "21.9.16-beta",
+    "sha256": "6ede9ea7fba0e82b9ef5a2f950439ff240ef329c3b24046b6bf93edaaec6507e",
+    "bridge_version": "0.1.19",
+    "observed_chat": [
+      "physical-stdin",
+      "panel-ipc"
+    ],
+    "player_test": false,
+    "parity": {
+      "telemetry_frames": 5,
+      "command_results": 5,
+      "completion_results": 2,
+      "clean_exit": true
+    }
+  },
+  {
+    "mc": "1.21.10",
+    "neoforge": "21.10.64",
+    "sha256": "3ddb5f82c7ddecdf19ec7468bebd4db47204771cb04b50fa5e5b28681975a1a4",
+    "bridge_version": "0.1.19",
+    "observed_chat": [
+      "physical-stdin",
+      "panel-ipc"
+    ],
+    "player_test": false,
+    "parity": {
+      "telemetry_frames": 7,
+      "command_results": 5,
+      "completion_results": 2,
+      "clean_exit": true
+    }
+  },
+  {
+    "mc": "1.21.11",
+    "neoforge": "21.11.48",
+    "sha256": "62bb43819267e112ee5aa7a1b06b027c8318cf85160a3cf824a75bec9f9f0d82",
+    "bridge_version": "0.1.19",
+    "observed_chat": [
+      "physical-stdin",
+      "panel-ipc"
+    ],
+    "player_test": false,
+    "parity": {
+      "telemetry_frames": 5,
+      "command_results": 5,
+      "completion_results": 2,
+      "clean_exit": true
+    }
+  },
+  {
+    "mc": "26.1",
+    "neoforge": "26.1.0.1-beta",
+    "sha256": "77f4dbb5b711aefe2f401b3d73b6d18eaface2e4d24e8ced6cbd194ab6b76ed9",
+    "bridge_version": "0.1.19",
+    "observed_chat": [
+      "physical-stdin",
+      "panel-ipc",
+      "normal-player",
+      "player-say",
+      "online-physical",
+      "welcome McsAuditPlayer"
+    ],
+    "player_test": true,
+    "parity": {
+      "telemetry_frames": 9,
+      "command_results": 9,
+      "completion_results": 2,
+      "clean_exit": true
+    }
+  },
+  {
+    "mc": "26.1.1",
+    "neoforge": "26.1.1.0-beta",
+    "sha256": "04cc6d3cbbfea5a7a50b760c571a765cdc6697a3b5e2df4efb70532591525ac8",
+    "bridge_version": "0.1.19",
+    "observed_chat": [
+      "physical-stdin",
+      "panel-ipc",
+      "normal-player",
+      "player-say",
+      "online-physical",
+      "welcome McsAuditPlayer"
+    ],
+    "player_test": true,
+    "parity": {
+      "telemetry_frames": 7,
+      "command_results": 8,
+      "completion_results": 2,
+      "clean_exit": true
+    }
+  },
+  {
+    "mc": "26.1.2",
+    "neoforge": "26.1.2.71",
+    "sha256": "ea5b56d635bcf36c5e243908e9a2550f48c8646bba55940de18c96c889913dd9",
+    "bridge_version": "0.1.19",
+    "observed_chat": [
+      "physical-stdin",
+      "panel-ipc",
+      "normal-player",
+      "player-say",
+      "online-physical",
+      "welcome McsAuditPlayer"
+    ],
+    "player_test": true,
+    "parity": {
+      "telemetry_frames": 8,
+      "command_results": 9,
+      "completion_results": 2,
+      "clean_exit": true
+    }
+  },
+  {
+    "mc": "26.1.2",
+    "neoforge": "26.1.2.128",
+    "sha256": "f160fe84a099f27f003046d16028ab9c0b245ff5f583de299813e5e575e9a0b3",
+    "bridge_version": "0.1.19",
+    "observed_chat": [
+      "physical-stdin",
+      "panel-ipc",
+      "normal-player",
+      "player-say",
+      "online-physical",
+      "welcome McsAuditPlayer"
+    ],
+    "player_test": true,
+    "parity": {
+      "telemetry_frames": 7,
+      "command_results": 5,
+      "completion_results": 2,
+      "clean_exit": true
+    }
+  },
+  {
+    "mc": "26.2",
+    "neoforge": "26.2.0.57",
+    "sha256": "0dd6785f80a5331bd846198cc880c9f700413b9328083a9f273f3519f0783481",
+    "bridge_version": "0.1.19",
+    "observed_chat": [
+      "physical-stdin",
+      "panel-ipc",
+      "normal-player",
+      "player-say",
+      "online-physical",
+      "welcome McsAuditPlayer"
+    ],
+    "player_test": true,
+    "parity": {
+      "telemetry_frames": 8,
+      "command_results": 9,
+      "completion_results": 2,
+      "clean_exit": true
+    }
+  },
+  {
+    "mc": "26.3",
+    "neoforge": "26.3.0.76",
+    "sha256": "bd0e1123781fb63de80fa5c8b32b15f100e6fe0f9cbf54ca22edbf088cca4b21",
+    "bridge_version": "0.1.19",
+    "observed_chat": [
+      "physical-stdin",
+      "panel-ipc",
+      "normal-player",
+      "player-say",
+      "online-physical",
+      "welcome McsAuditPlayer"
+    ],
+    "player_test": true,
+    "parity": {
+      "telemetry_frames": 9,
+      "command_results": 5,
+      "completion_results": 2,
+      "clean_exit": true
+    }
+  },
+  {
+    "mc": "26.3",
+    "neoforge": "26.3.0.114",
+    "sha256": "cf7402604adcba9426e879a80cf83497c2ec2d7ecc3f7c6bdd10dd1702aa1672",
+    "bridge_version": "0.1.19",
+    "observed_chat": [
+      "physical-stdin",
+      "panel-ipc",
+      "normal-player",
+      "player-say",
+      "online-physical",
+      "welcome McsAuditPlayer"
+    ],
+    "player_test": true,
+    "parity": {
+      "telemetry_frames": 9,
+      "command_results": 9,
+      "completion_results": 2,
+      "clean_exit": true
+    }
+  }
+]

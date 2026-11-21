@@ -1,0 +1,100 @@
+{
+  "1.20-46.0.14": {
+    "co_mods": {},
+    "elapsed_seconds": 31.31,
+    "exit_code": 0,
+    "expected": {
+      "bridge_version": "0.1.19",
+      "loader": "forge",
+      "loader_version": "46.0.14",
+      "mc_version": "1.20",
+      "protocol": 1,
+      "run_id": "bf74d11553184c9096937abe8aa236b5",
+      "type": "hello"
+    },
+    "frames": [
+      "hello",
+      "telemetry",
+      "telemetry",
+      "command_result",
+      "command_result",
+      "command_result",
+      "command_result",
+      "command_result",
+      "command_result",
+      "complete_result",
+      "complete_result",
+      "command_result",
+      "event",
+      "event",
+      "telemetry",
+      "telemetry",
+      "telemetry"
+    ],
+    "java": "openjdk version \"17.0.20.1\" 2026-08-18\nOpenJDK Runtime Environment (build 17.0.20.1+1-1-24.04-Ubuntu)\nOpenJDK 64-Bit Server VM (build 17.0.20.1+1-1-24.04-Ubuntu, mixed mode, sharing)\n",
+    "passed": true,
+    "player_test": false,
+    "sha256": "de0ca01b1dcb01e732b757c59745f900aa8bd8d1a8d39bb4e0eabea1bf68ec15"
+  },
+  "1.20.2-48.1.0": {
+    "co_mods": {},
+    "elapsed_seconds": 29.51,
+    "exit_code": 0,
+    "expected": {
+      "bridge_version": "0.1.19",
+      "loader": "forge",
+      "loader_version": "48.1.0",
+      "mc_version": "1.20.2",
+      "protocol": 1,
+      "run_id": "8efe7017514848f6b3c1f8a837b294b3",
+      "type": "hello"
+    },
+    "frames": [
+      "hello",
+      "telemetry",
+      "telemetry",
+      "command_result",
+      "command_result",
+      "command_result",
+      "command_result",
+      "command_result",
+      "command_result",
+      "complete_result",
+      "complete_result",
+      "event",
+      "command_result",
+      "event",
+      "telemetry",
+      "telemetry",
+      "telemetry"
+    ],
+    "java": "openjdk version \"17.0.20.1\" 2026-08-18\nOpenJDK Runtime Environment (build 17.0.20.1+1-1-24.04-Ubuntu)\nOpenJDK 64-Bit Server VM (build 17.0.20.1+1-1-24.04-Ubuntu, mixed mode, sharing)\n",
+    "passed": true,
+    "player_test": false,
+    "sha256": "cae9b295be27365a217a7325419582cf2bde424461e1cddcc0922d1a61590339"
+  },
+  "1.20.3-49.0.2": {
+    "co_mods": {},
+    "elapsed_seconds": 42.82,
+    "exit_code": 0,
+    "expected": {
+      "bridge_version": "0.1.19",
+      "loader": "forge",
+      "loader_version": "49.0.2",
+      "mc_version": "1.20.3",
+      "protocol": 1,
+      "run_id": "3a34515f68a04a518706609f672c76f7",
+      "type": "hello"
+    },
+    "frames": [
+      "hello", "telemetry", "telemetry", "command_result", "command_result",
+      "command_result", "command_result", "command_result", "command_result",
+      "complete_result", "complete_result", "event", "command_result", "event",
+      "telemetry", "telemetry", "telemetry"
+    ],
+    "java": "openjdk version \"17.0.20.1\" 2026-08-18\nOpenJDK Runtime Environment (build 17.0.20.1+1-1-24.04-Ubuntu)\nOpenJDK 64-Bit Server VM (build 17.0.20.1+1-1-24.04-Ubuntu, mixed mode, sharing)\n",
+    "passed": true,
+    "player_test": false,
+    "sha256": "a4c840ccaeda249accd7d70acd6492beb1c4f505c44414f36e57e4bc618c073a"
+  }
+}

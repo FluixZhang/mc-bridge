@@ -27,8 +27,11 @@ def digest(path):
 
 def main():
     p = argparse.ArgumentParser()
-    for name in ('server', 'launcher', 'bridge', 'java', 'eula', 'mc', 'output'):
+    for name in ('server', 'bridge', 'java', 'eula', 'mc', 'output'):
         p.add_argument('--' + name, required=True)
+    boot = p.add_mutually_exclusive_group(required=True)
+    boot.add_argument('--launcher', help='installed server launcher JAR')
+    boot.add_argument('--loader-dir', type=Path, help='flat directory of exact Fabric server profile classpath JARs')
     p.add_argument('--api', action='append', default=[], help='compatibility co-mod only')
     p.add_argument('--libraries', type=Path, help='installed launcher library tree from test fixture; --launcher must be its .fabric/server loader JAR')
     p.add_argument('--delivery-veto-mod', type=Path, help='test-only private delivery HEAD cancellation fixture')
@@ -50,12 +53,21 @@ def main():
     work = Path(tempfile.mkdtemp(prefix='mcs-fab-audit-'))
     work.chmod(0o700)
     shutil.copyfile(a.server, work / 'server.jar')
+    if a.loader_dir and a.libraries:
+        p.error('--libraries requires --launcher')
     launcher = Path('fabric-server-launch.jar')
     if a.libraries:
         launcher = Path('.fabric/server') / Path(a.launcher).name
         (work / launcher.parent).mkdir(parents=True)
         shutil.copytree(a.libraries, work / 'libraries')
-    shutil.copyfile(a.launcher, work / launcher)
+    if a.loader_dir:
+        (work / 'loader').mkdir()
+        for dep in a.loader_dir.glob('*.jar'):
+            shutil.copyfile(dep, work / 'loader' / dep.name)
+        boot_args = ['-cp', 'loader/*', 'net.fabricmc.loader.impl.launch.server.FabricServerLauncher']
+    else:
+        shutil.copyfile(a.launcher, work / launcher)
+        boot_args = ['-jar', str(launcher)]
     shutil.copyfile(a.eula, work / 'eula.txt')
     names = [NAME, 'QuietAudit', 'PublicAudit', 'TeamAudit'] if a.gameplay else [NAME]
     (work / 'whitelist.json').write_text(json.dumps([
@@ -84,7 +96,8 @@ def main():
     evidence = {'mc': a.mc, 'workdir': str(work), 'bridge_sha256': digest(a.bridge),
                 'delivery_veto_sha256': digest(a.delivery_veto_mod) if a.delivery_veto_mod else None,
                 'moderation_sha256': digest(a.moderation_mod) if a.moderation_mod else None,
-                'launcher_sha256': digest(a.launcher), 'server_sha256': digest(a.server), 'api_sha256': {Path(x).name: digest(x) for x in a.api},
+                'loader_sha256': {p.name: digest(p) for p in (work / 'loader').glob('*.jar')},
+                'launcher_sha256': digest(a.launcher) if a.launcher else None, 'server_sha256': digest(a.server), 'api_sha256': {Path(x).name: digest(x) for x in a.api},
                 'java': subprocess.check_output([a.java, '-version'], stderr=subprocess.STDOUT, text=True),
                 'frames': []}
     listener = socket.socket(socket.AF_UNIX)
@@ -96,8 +109,7 @@ def main():
     conn = None
     log = open(work / 'server.log', 'w')
     try:
-        proc = subprocess.Popen([a.java, '-Xms256M', '-Xmx1200M', '-jar',
-                                 str(launcher), 'nogui'], cwd=work,
+        proc = subprocess.Popen([a.java, '-Xms256M', '-Xmx1200M', *boot_args, 'nogui'], cwd=work,
                                 env=env, stdin=subprocess.PIPE, stdout=log,
                                 stderr=subprocess.STDOUT, text=True)
         deadline = time.monotonic() + 180
@@ -173,6 +185,8 @@ def main():
                 actor = until(lambda x: x.get('event') == 'player_join', 12)['player']
                 assert actor['name'] == NAME and actor['uuid'] == str(PLAYER_UUID), actor
                 occupied = until(lambda x: x.get('online_players') == 1, 12)
+                actor_ping = occupied['players'][0].get('ping')
+                assert type(actor_ping) is int and actor_ping >= 0, occupied
                 assert occupied['players'][0]['name'] == NAME, occupied
                 if a.moderation_mod:
                     player.chat('audit-denied')

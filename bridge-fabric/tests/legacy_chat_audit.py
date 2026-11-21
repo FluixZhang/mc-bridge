@@ -23,6 +23,7 @@ def main():
     p = argparse.ArgumentParser()
     for arg in ('fixture', 'mc', 'java', 'bridge', 'eula', 'out'):
         p.add_argument('--' + arg, required=True)
+    p.add_argument('--loader-version', help='require this loader version in hello')
     p.add_argument('--gameplay', action='store_true')
     p.add_argument('--team-death', action='store_true', help='also prove a restricted team death is not forwarded')
     p.add_argument('--bridge-version', help='require an exact release identity in hello')
@@ -79,6 +80,8 @@ def main():
                     hello = recv()
                     evidence['hello'] = hello
                     assert hello['mc_version'] == a.mc and {'event_chat', 'event_server_chat'} <= set(hello['capabilities']), hello
+                    if a.loader_version:
+                        assert hello['loader_version'] == a.loader_version, hello
                     if a.bridge_version:
                         assert hello['bridge_version'] == a.bridge_version, hello
                     send({'type':'hello_ack','protocol':1,'run_id':run_id,'telemetry_interval_ms':1000})
@@ -89,6 +92,15 @@ def main():
                         pass
                     evidence['list'] = result
                     assert result.get('success') and result.get('callback_received'), result
+                    for key, cursor in [('complete', 10), ('fraction', 1.5), ('overflow', 4294967296)]:
+                        send({'type': 'complete', 'buffer': 'time set d', 'cursor': cursor, 'id': key})
+                        while (result := recv()).get('id') != key:
+                            pass
+                        assert result['type'] == 'complete_result' and result['success'] == (key == 'complete'), result
+                        if key == 'complete':
+                            assert any(s['text'] in ('day', 'minecraft:day') and (s['start'], s['end']) == (9, 10)
+                                       for s in result['suggestions']), result
+                        evidence[key] = result
                     if a.gameplay:
                         assert {'event_player_death', 'event_player_advancement'} <= set(hello['capabilities']), hello
                         frames = evidence['gameplay_frames'] = []
@@ -132,6 +144,14 @@ def main():
                                 server.stdin.write('say hello @a\nme audit-not-say\ntellraw @a "audit-not-chat"\n')
                                 server.stdin.flush()
                                 send({'type':'command','id':'panel-say','command':'say audit-panel @a'})
+                        elif f['type'] == 'telemetry' and f.get('online_players') == 1:
+                            actor, = f['players']
+                            assert actor['name'] == 'AuditPlayer' and type(actor.get('ping')) is int and actor['ping'] >= 0, actor
+                            assert actor['dimension'] == 'minecraft:overworld', actor
+                            assert f['tps'] > 0 and f['mspt'] > 0, f
+                            assert any(d['id'] == actor['dimension'] and d['players'] == 1
+                                       and d['entities'] > 0 and d['loaded_chunks'] > 0 for d in f['dimensions']), f
+                            evidence['occupied'] = f
                         elif f.get('id') == 'panel-say':
                             evidence['panel_command'] = f
                         if bot.poll() is not None and any(e['event']=='player_leave' for e in events):
@@ -140,7 +160,7 @@ def main():
                     evidence['events'] = events
                     chats = [e for e in events if e['event']=='chat']
                     assert collections.Counter(e['message'] for e in chats) == {'audit-public':1, 'audit-action':1, 'audit-player-say':1, 'hello AuditPlayer':1, 'audit-panel AuditPlayer':1, 'audit-end':1}, chats
-                    assert evidence['panel_command']['success']
+                    assert evidence['panel_command']['success'] and 'occupied' in evidence
                     for e in chats:
                         if e['message'] in ('hello AuditPlayer', 'audit-panel AuditPlayer'):
                             assert e.get('source') == 'server' and 'player' not in e, e

@@ -11,11 +11,20 @@ import subprocess
 import sys
 import tempfile
 import time
+import zipfile
 
 def main():
     libs, jar, eula, java = map(Path, sys.argv[1:5])
+    with zipfile.ZipFile(jar) as archive:
+        manifest = archive.read('META-INF/MANIFEST.MF').decode('utf-8')
+    version, = [line.removeprefix('Implementation-Version: ') for line in manifest.splitlines()
+                if line.startswith('Implementation-Version: ')]
     player_test = '--player' in sys.argv
-    args, = libs.glob('net/neoforged/neoforge/*/unix_args.txt')
+    args, = [*libs.glob('net/neoforged/neoforge/*/unix_args.txt'),
+             *libs.glob('net/neoforged/forge/1.20.1-*/unix_args.txt')]
+    loader_version = args.parent.name.removeprefix('1.20.1-')
+    mc_version, = [line.removeprefix('--fml.mcVersion ') for line in args.read_text().splitlines()
+                   if line.startswith('--fml.mcVersion ')]
     assert 'eula=true' in eula.read_text().splitlines()
     with tempfile.TemporaryDirectory(prefix='neo-say-') as tmp:
         root = Path(tmp)
@@ -65,7 +74,8 @@ def main():
                         proc.stdin.write((text + '\n').encode())
                         proc.stdin.flush()
                     hello = until(lambda x: x.get('type') == 'hello')
-                    assert {'event_chat', 'event_server_chat'} <= set(hello['capabilities']) and hello['bridge_version'] == '0.1.18', hello
+                    assert (hello['loader'], hello['loader_version'], hello['mc_version']) == ('neoforge', loader_version, mc_version), hello
+                    assert {'event_chat', 'event_server_chat'} <= set(hello['capabilities']) and hello['bridge_version'] == version, hello
                     send(type='hello_ack', protocol=1, run_id=run, telemetry_interval_ms=1000)
                     until(lambda x: x.get('type') == 'telemetry')
                     stdin('list')

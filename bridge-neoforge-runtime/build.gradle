@@ -1,0 +1,121 @@
+// Build ONE exact game/NeoForge pair from an official, already installed server.
+// Do not guess versions from directory names or resolve unrelated libraries in the installation.
+def runtime = file(providers.gradleProperty('neoRuntime').get())
+def argsFiles = fileTree(runtime) { include 'libraries/net/neoforged/neoforge/*/unix_args.txt' }.files
+if (argsFiles.size() != 1) throw new GradleException('Expected one installed NeoForge version in -PneoRuntime')
+def args = argsFiles.first().readLines()
+def arg = { prefix -> args.find { it.startsWith(prefix) }?.substring(prefix.length()) }
+ext.minecraftVersion = arg('--fml.mcVersion ')
+ext.neoVersion = arg('--fml.neoForgeVersion ')
+if (!(minecraftVersion ==~ /1\.20\.[35]|1\.21(\.(?:[1-9]|10|11))?|26\.(?:1(?:\.[12])?|[23])/ ) ||
+        !(neoVersion ==~ /[0-9]+(\.[0-9]+)+(-beta)?/) || neoVersion != argsFiles.first().parentFile.name)
+    throw new GradleException('Unexpected game/loader in installed runtime arguments')
+def mc26 = minecraftVersion.startsWith('26.')
+def classic = minecraftVersion == '1.20.3'
+def major = mc26 ? 25 : classic ? 17 : 21
+def fml = arg('--fml.fmlVersion ') ?: (args.join(' ') =~ /fancymodloader\/loader\/(\d+\.\d+\.\d+)\//)[0][1]
+def cpIndex = args.indexOf('-classpath')
+def cp = cpIndex < 0 ? arg('-DlegacyClassPath=') : args[cpIndex+1]
+def paths = (cp + ':' + (arg('-p ') ?: '')).split(':').findAll { it }.collect { new File(runtime,it) }
+def artifacts = new File(runtime,"libraries/net/neoforged/neoforge/${neoVersion}")
+def patched = new File(runtime,"libraries/net/neoforged/minecraft-server-patched/${neoVersion}/minecraft-server-patched-${neoVersion}.jar")
+def game = [patched]
+if (!patched.isFile()) {
+    // The older installer only puts patched classes in -server.jar. All other
+    // Minecraft classes live in the matching officially remapped base JAR.
+    def neoForm = arg('--fml.neoFormVersion ')
+    def mappedVersion = "${minecraftVersion}-${neoForm}"
+    game = [new File(artifacts,"neoforge-${neoVersion}-server.jar"),
+            new File(runtime,"libraries/net/minecraft/server/${mappedVersion}/server-${mappedVersion}-srg.jar")]
+}
+def jars = game + [new File(artifacts,"neoforge-${neoVersion}-universal.jar")] + paths
+if (jars.any { !it.isFile() }) throw new GradleException("Incomplete runtime: ${jars.findAll { !it.isFile() }}")
+layout.buildDirectory = file("build/${neoVersion}")
+base { archivesName = "mc-bridge-neoforge-${minecraftVersion}-${neoVersion}" }
+def newApi = mc26 || minecraftVersion == '1.21.11'
+sourceSets.main.java.srcDirs = newApi ? ['../bridge-neoforge-26/src/main/java',
+        "../bridge-neoforge-26/src/${minecraftVersion == '26.3' ? 'record-display' : 'class-display'}/java"] : ['../bridge-neoforge-modern/src/main/java']
+if (classic) sourceSets.main.java.srcDirs = ['../bridge-neoforge/src/main/java']
+if (!classic && !newApi) {
+    def profile = minecraftVersion in ['1.21.9', '1.21.10'] ? 'record' : 'bean'
+    sourceSets.main.java.srcDir "../bridge-neoforge-modern/src/${profile}-profile/java"
+}
+apply from: '../bridge-neoforge-chat/chat.gradle'
+version = '0.1.19'
+if (classic) {
+    // FML 1.0.16 cannot load the synthetic Args$1 emitted by @ModifyArgs.
+    // Use a single-argument injection with the loader's own MixinExtras @Local.
+    sourceSets.main.java.exclude '**/PublicChatMixin.java'
+    sourceSets.main.java.srcDir 'src/classic/java'
+    def extras = tasks.register('classicMixinExtras', Sync) {
+        from(zipTree(new File(artifacts, "neoforge-${neoVersion}-universal.jar"))) {
+            include 'META-INF/jarjar/mixinextras-neoforge-*.jar'
+            eachFile { path = name }
+            includeEmptyDirs = false
+        }
+        into layout.buildDirectory.dir('compile-only-extras')
+    }
+    dependencies { compileOnly fileTree(layout.buildDirectory.dir('compile-only-extras')).builtBy(extras) }
+    processResources.filesMatching('mcs_bridge.neoforge.chat.json') {
+        filter { it.replace('PublicChatMixin', 'ClassicChatMixin') }
+    }
+}
+dependencies {
+    implementation project(':bridge-common')
+    compileOnly files(jars)
+}
+tasks.withType(JavaCompile).configureEach {
+    options.release = major
+    options.compilerArgs += ['-proc:none']
+    if (mc26) {
+        options.fork = true
+        options.forkOptions.executable = "${providers.environmentVariable('JAVA25_HOME').get()}/bin/javac"
+        options.incremental = false
+    } else javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(major) }
+}
+processResources {
+    def substitutions = [bridgeVersion: project.version.toString(), mcVersion: minecraftVersion, neoVersion: neoVersion, fmlMajor: fml.tokenize('.')[0],
+                         dependencyKind: classic ? 'mandatory=true' : 'type="required"']
+    inputs.properties(substitutions)
+    filesMatching('META-INF/neoforge.mods.toml') { expand(substitutions) }
+    if (classic) from('src/main/resources/META-INF/neoforge.mods.toml') {
+        into 'META-INF'
+        rename { 'mods.toml' }
+        expand(substitutions)
+    }
+}
+jar {
+    from(project(':bridge-common').sourceSets.main.output)
+    manifest { attributes('Implementation-Version': project.version, 'MCS-Protocol': '1') }
+}
+
+// A compile or successful Mixin annotation parse is not sufficient to publish
+// compatibility. Allow only pairs with recorded live smoke evidence.
+def evidence = file('verified.json')
+def approved = new groovy.json.JsonSlurper().parse(evidence).find {
+    it.mc == minecraftVersion && it.neoforge == neoVersion && it.bridge_version == project.version.toString()
+}
+tasks.register('releaseManifest') {
+    dependsOn tasks.jar
+    inputs.file(tasks.jar.archiveFile)
+    inputs.file(evidence)
+    inputs.property('bridgeVersion', project.version.toString())
+    outputs.file(layout.buildDirectory.file('libs/manifest.json'))
+    doLast {
+        def artifact = tasks.jar.archiveFile.get().asFile
+        def digest = java.security.MessageDigest.getInstance('SHA-256').digest(artifact.bytes).encodeHex().toString()
+        def manifestFile = new File(artifact.parentFile, 'manifest.json')
+        if (!approved || digest != approved.sha256) {
+            manifestFile.delete()
+            throw new GradleException("No live evidence for ${minecraftVersion}/${neoVersion} JAR ${digest}; candidate jar only")
+        }
+        def metadata = [schema: 1,
+            artifact_id: "mc-bridge-neoforge-${minecraftVersion}-${neoVersion}-${project.version}",
+            bridge_version: project.version.toString(), protocol: 1, loader: 'neoforge',
+            mc_versions: [minecraftVersion], loader_versions: [neoVersion], java_major: major,
+            sha256: digest,
+            size: artifact.length(), file: artifact.name]
+        manifestFile.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(metadata)) + '\n'
+    }
+}
+tasks.build { dependsOn tasks.releaseManifest }

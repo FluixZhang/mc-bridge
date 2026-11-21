@@ -1,1 +1,26 @@
-{"schemaVersion":1,"id":"mcs_bridge","version":"0.1.18","name":"MCS Bridge","description":"Private local MCS telemetry and server console bridge for Fabric.","authors":["MCS Team"],"contact":{},"license":"MIT","environment":"server","entrypoints":{"server":["dev.mcs.bridge.fabric.McsBridgeFabric"]},"mixins":["mcs_bridge.mixins.json"],"depends":{"fabricloader":">=0.14.0","minecraft":[">=1.20 <1.22",">=26.1 <27"],"java":">=17"}}
+{
+  "schemaVersion": 1,
+  "id": "mcs_bridge",
+  "version": "${bridgeVersion}",
+  "name": "MCS Bridge",
+  "description": "Private local MCS telemetry and server console bridge for Fabric.",
+  "authors": [
+    "MCS Team"
+  ],
+  "contact": {},
+  "license": "MIT",
+  "environment": "server",
+  "entrypoints": {
+    "server": [
+      "dev.mcs.bridge.fabric.McsBridgeFabric"
+    ]
+  },
+  "mixins": [
+    "mcs_bridge.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": "${loaderRange}",
+    "minecraft": ${games},
+    "java": ">=${javaMajor}"
+  }
+}

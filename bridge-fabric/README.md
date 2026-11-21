@@ -1,4 +1,4 @@
-# Fabric native player and server events — 0.1.18
+# Fabric server bridge — 0.1.19
 
 Install the server-side bridge JAR; **Fabric API is not required**. There is no
 Fabric message listener or API fallback. `event_chat` means the native hook is
@@ -49,11 +49,31 @@ that capability stays out of hello; the others do not depend on it.
 
 ## Artifact and verification
 
-`build/libs/mc-bridge-fabric-1.20plus-0.1.18.jar` and sibling `manifest.json` are
-produced by `:bridge-fabric:build`. Manifest selectors: `>=1.20 <1.22` and
-`>=26.1 <27`; Java 17 bridge bytecode (use the Java version required by the
-game itself). Manifest selectors are not a list of runtime-tested patch versions.
-The standalone `fabricNativeMessageProbe` runs as part of `check`.
+`:bridge-fabric:build` packages the same Java 17 bytecode in three disjoint
+profiles. Use the JAR **beside the manifest**; the game JVM requirement, exact
+Minecraft releases and bounded Loader interval agree in both. Combining the
+intervals into one release manifest would allow nonsensical cross-products
+(e.g. the 1.20-era Loader or Java 17 on 26.3).
+
+| Release manifest (under `build/libs/`) | Minecraft releases (inclusive) | Java minimum | Fabric Loader interval (inclusive) |
+|---|---|---:|---|
+| `manifest.json` | 1.20 through 1.20.4 | 17 | 0.14.21–0.20.1 |
+| `java21/manifest.json` | 1.20.5, 1.20.6, 1.21 through 1.21.11 | 21 | 0.16.14–0.20.1 |
+| `java25/manifest.json` | 26.1, 26.1.1, 26.1.2, 26.2, 26.3 | 25 | 0.18.4–0.20.1 |
+
+These are supported **selection** bounds, not proof of every Loader/MC pair
+or a claim that older Loaders cannot work. No snapshots or future patches are
+included. `check` runs `fabricProfilesProbe` against the packaged descriptors,
+Fabric's version-predicate implementation, manifest digests and sizes; the
+native message probe exercises wire behavior without a game. The runtime
+[evidence](AUDIT-PROFILES.md) distinguishes real console/telemetry checks from
+real-player event tests.
+
+0.1.19 uses the actual connection latency (or ServerPlayer latency on
+1.20/1.20.1), resolves the newer intermediary player-world accessor, and reads
+loaded chunks from the chunk source's count rather than an obsolete accessor.
+Completion rejects fractional/overflow cursors instead of coercing them into
+a UTF-16 offset.
 
 - [0.1.18 console `/say` and advancement display gameplay verification](AUDIT-CONSOLE.md)
 - [0.1.17 public death and advancement gameplay verification](AUDIT-GAMEPLAY.md)

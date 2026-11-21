@@ -10,7 +10,9 @@ buildscript {
 apply plugin: 'net.minecraftforge.gradle'
 
 base { archivesName = 'mc-bridge-forge-1.20.1' }
-version = '0.1.14'
+ext.mcVersion = '1.20.1'
+ext.forgeVersion = '47.3.0'
+ext.javaMajor = 17
 
 java { toolchain.languageVersion = JavaLanguageVersion.of(17) }
 tasks.withType(JavaCompile).configureEach { options.release = 17 }
@@ -22,43 +24,8 @@ dependencies {
     implementation project(':bridge-common')
 }
 
-processResources {
-    inputs.property('bridgeVersion', project.version.toString())
-    filesMatching('META-INF/mods.toml') { expand bridgeVersion: project.version.toString() }
-}
+apply from: '../bridge-forge-modern/modern.gradle'
+jar.finalizedBy 'reobfJar'
+sourceSets.main.java.srcDirs += ['../bridge-forge-modern/src/classic/java', '../bridge-forge-modern/src/bus6/java']
 
-jar {
-    manifest {
-        attributes('Implementation-Version': project.version, 'MCS-Protocol': '1')
-    }
-    from(project(':bridge-common').sourceSets.main.output)
-    finalizedBy 'reobfJar'
-}
-
-// Hash only the reobfuscated runtime artifact, never the development JAR.
-tasks.register('releaseManifest') {
-    dependsOn 'reobfJar'
-    inputs.file(tasks.jar.archiveFile)
-    inputs.property('bridgeVersion', project.version.toString())
-    outputs.file(layout.buildDirectory.file('libs/manifest.json'))
-    doLast {
-        def artifact = tasks.jar.archiveFile.get().asFile
-        def digest = java.security.MessageDigest.getInstance('SHA-256').digest(artifact.bytes).encodeHex().toString()
-        def metadata = [
-            schema: 1,
-            artifact_id: "mc-bridge-forge-1.20.1-47.3.0-${project.version}",
-            bridge_version: project.version.toString(),
-            protocol: 1,
-            loader: 'forge',
-            mc_versions: ['1.20.1'],
-            loader_versions: ['47.3.0'],
-            java_major: 17,
-            sha256: digest,
-            size: artifact.length(),
-            file: artifact.name
-        ]
-        new File(artifact.parentFile, 'manifest.json').text =
-            groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(metadata)) + '\n'
-    }
-}
-tasks.build { dependsOn tasks.releaseManifest }
+apply from: '../bridge-forge-modern/live-release.gradle'

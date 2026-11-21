@@ -18,8 +18,15 @@ public final class FabricMessageProbe {
         public Profile method_7334() { return profile; }
     }
 
+    public static final class LegacyPing { public int field_13967 = 47; }
+    public static final class ModernPing { public Listener field_13987 = new Listener(); }
+    public static final class Listener { public int method_52405() { return 13; } }
+
     public static void main(String[] args) throws Exception {
         FabricChatTransformProbe.run();
+        check(McsBridgeFabric.telemetryPlayer(new LegacyPing()).get("ping").getAsInt() == 47, "pre-1.20.2 ping");
+        check(McsBridgeFabric.telemetryPlayer(new ModernPing()).get("ping").getAsInt() == 13, "connection ping");
+        check(!McsBridgeFabric.telemetryPlayer(new Object()).has("ping"), "never invent missing ping");
         check(!NativeChatSupport.available(), "no transformed player-list class on this probe classpath");
         check(!NativeServerChatSupport.available(), "no transformed command broadcast");
         check(!NativeDeathSupport.available(), "no transformed server player class");

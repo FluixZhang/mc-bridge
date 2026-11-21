@@ -1,0 +1,35 @@
+buildscript {
+    repositories {
+        maven { url = 'https://maven.minecraftforge.net' }
+        mavenCentral()
+        gradlePluginPortal()
+    }
+    dependencies { classpath 'net.minecraftforge.gradle:ForgeGradle:6.0.36' }
+}
+
+def candidates = [
+    '1.20': ['46.0.14', '../bridge-forge-1.20.1/src/main/java'],
+    '1.20.2': ['48.1.0', 'src/1.20.2/java'],
+    '1.20.3': ['49.0.2', '../bridge-forge-runtime/src/main/java'],
+    '1.20.4': ['49.2.13', '../bridge-forge-runtime/src/main/java']
+]
+ext.mcVersion = providers.gradleProperty('forgeSrgMc').get()
+def target = candidates[mcVersion]
+if (target == null) throw new GradleException('forgeSrgMc must be 1.20, 1.20.2, 1.20.3 or 1.20.4')
+ext.forgeVersion = target[0]
+ext.javaMajor = 17
+layout.buildDirectory.set(file("build/${mcVersion}-${forgeVersion}/forgegradle-candidate"))
+apply plugin: 'net.minecraftforge.gradle'
+base { archivesName = "mc-bridge-forge-${mcVersion}-${forgeVersion}" }
+minecraft { mappings channel: 'official', version: mcVersion }
+
+dependencies {
+    minecraft "net.minecraftforge:forge:${mcVersion}-${forgeVersion}"
+    implementation project(':bridge-common')
+}
+apply from: '../bridge-forge-modern/modern.gradle'
+sourceSets.main.java.srcDirs += [target[1], '../bridge-forge-modern/src/classic/java', '../bridge-forge-modern/src/bus6/java']
+sourceSets.main.resources.srcDir '../bridge-forge-runtime/src/main/resources'
+// ForgeGradle bytes are development candidates, never release metadata.
+jar.finalizedBy 'reobfJar'
+tasks.named('releaseManifest') { enabled = false }

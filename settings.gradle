@@ -23,3 +23,14 @@ include 'bridge-fabric'
 include 'bridge-forge'
 include 'bridge-forge-1.20.1'
 include 'bridge-forge-1.7.10'
+
+// Opt-in exact runtime build; ordinary multi-project builds need no extra installations.
+if (providers.gradleProperty('neoRuntime').isPresent()) include 'bridge-neoforge-runtime'
+
+// Named Forge distributions: build only the exact supplied pre-26 runtime.
+if (providers.gradleProperty('forgeRuntime').isPresent()) include 'bridge-forge-runtime'
+
+// Opt in only with an exact installed, checksum-verified Forge 26.x classpath.
+if (providers.gradleProperty('forge26Runtime').isPresent()) include 'bridge-forge-26-runtime'
+if (providers.gradleProperty('neoForge47Fork').isPresent()) include 'bridge-neoforge-1.20.1'
+if (providers.gradleProperty('forgeSrgMc').isPresent()) include 'bridge-forge-srg'

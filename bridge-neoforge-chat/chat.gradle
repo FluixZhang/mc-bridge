@@ -1,5 +1,6 @@
 // Shared by all NeoForge adapter generations, never by Forge.
-version = '0.1.18'
+// Bounded 1.20/1.21 descriptors changed; leave exact-pair 26.x artifacts untouched.
+version = project.findProperty('neoChatVersion') ?: (project.hasProperty('neoMin') ? '0.1.19' : '0.1.18')
 sourceSets.main.java.srcDir '../bridge-neoforge-chat/src/main/java'
 sourceSets.main.resources.srcDir '../bridge-neoforge-chat/src/main/resources'
 
@@ -7,6 +8,10 @@ sourceSets.main.resources.srcDir '../bridge-neoforge-chat/src/main/resources'
 if (!project.hasProperty('minecraftVersion')) {
     processResources {
         inputs.property('bridgeVersion', project.version.toString())
-        filesMatching('META-INF/*mods.toml') { expand(bridgeVersion: project.version.toString()) }
+        inputs.property('neoMin', neoMin)
+        inputs.property('neoMax', neoMax)
+        filesMatching('META-INF/*mods.toml') {
+            expand(bridgeVersion: project.version.toString(), neoMin: neoMin, neoMax: neoMax)
+        }
     }
 }

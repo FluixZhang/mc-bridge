@@ -15,7 +15,7 @@ bot.once('spawn', async () => {
   if (process.argv[4]) {
     // Hold this real player online until the parent has completed IPC commands.
     // 1.21.11 defers damage until this play-state acknowledgement.
-    if (process.argv[3] === '1.21.11') {
+    if (bot.registry.protocol.play.toServer.types.packet_player_loaded) {
       bot._client.write('player_loaded', {});
       // Spawn protection also uses server ticks; do not /kill in the join tick.
       await bot.waitForTicks(100);

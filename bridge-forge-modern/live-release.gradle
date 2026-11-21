@@ -1,0 +1,32 @@
+// Used only by the fixed 47.3.0 and prepared named-runtime modules. The legacy
+// SRG candidate module has its own acceptance policy. A JAR build is not a release.
+def evidence = rootProject.file('bridge-forge-modern/tests/evidence-0.1.19.json')
+def manifest = layout.buildDirectory.file('libs/manifest.json')
+
+// CI may reuse the same build directory after withdrawing evidence, changing
+// sources, or failing a compile. Remove old selection metadata before producing
+// the candidate, including when `jar` itself is already up to date.
+def clearManifest = tasks.register('clearCandidateReleaseManifest') {
+    doLast { java.nio.file.Files.deleteIfExists(manifest.get().asFile.toPath()) }
+}
+[tasks.compileJava, tasks.processResources, tasks.jar].each { it.dependsOn(clearManifest) }
+
+tasks.named('releaseManifest') {
+    dependsOn clearManifest
+    inputs.file(evidence)
+    // modern.gradle orders this task after jar (or, on Forge 47, reobfJar).
+    // Only inspect the final runtime bytes. Never approve a range or copy a
+    // digest out of the ledger into the release manifest in place of hashing.
+    doFirst {
+        def jarFile = tasks.jar.archiveFile.get().asFile
+        def sha = java.security.MessageDigest.getInstance('SHA-256').digest(jarFile.bytes).encodeHex().toString()
+        def ledger = new groovy.json.JsonSlurper().parse(evidence)
+        def matches = { row -> row.minecraft == mcVersion && row.forge == forgeVersion && row.sha256 == sha }
+        def accepted = ledger.cases.findAll { row ->
+            matches(row) && row.bridge == project.version.toString() && row.java_major == javaMajor && row.size == jarFile.length()
+        }
+        if (accepted.size() != 1 || ledger.not_accepted.any(matches)) {
+            throw new GradleException("No accepted live evidence for Forge ${mcVersion}/${forgeVersion} JAR ${sha}; candidate jar only")
+        }
+    }
+}

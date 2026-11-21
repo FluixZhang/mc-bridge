@@ -1,0 +1,65 @@
+// Unobfuscated game: compile against only Forge's exact patched server classpath.
+version = '0.1.19'
+def root = file(providers.gradleProperty('forge26Runtime').get())
+def shims = fileTree(root) { include 'forge-*-shim.jar' }.files
+if (shims.size() != 1) throw new GradleException('Expected one installer shim in -Pforge26Runtime')
+def shim = shims.first()
+def pair = shim.name.substring('forge-'.length(), shim.name.length() - '-shim.jar'.length())
+def pins = new groovy.json.JsonSlurper().parse(file('pairs.json'))
+if (!pins.containsKey(pair)) throw new GradleException("Unverified Forge 26 pair: ${pair}")
+def (mc, forge) = pair.split('-')
+def java25 = providers.gradleProperty('java25Home').orElse(providers.environmentVariable('JAVA25_HOME'))
+layout.buildDirectory = file("build/${pair}")
+def display = mc == '26.3' ? 'record' : 'class'
+sourceSets.main.java.srcDir "src/${display}/java"
+def classpath = providers.provider {
+    def sha256 = { f -> java.security.MessageDigest.getInstance('SHA-256').digest(f.bytes).encodeHex().toString() }
+    if (!shim.isFile() || sha256(shim) != pins[pair])
+        throw new GradleException("Incorrect bootstrap shim: ${shim}")
+    new java.util.zip.ZipFile(shim).withCloseable { zip ->
+        zip.getInputStream(zip.getEntry('bootstrap-shim.list')).readLines('UTF-8').collect { line ->
+            def (hash, coordinate, path) = line.split('\t')
+            def library = new File(root, "libraries/${path}")
+            if (!library.isFile() || sha256(library) != hash) throw new GradleException("Incorrect runtime library: ${coordinate}")
+            library
+        }
+    }
+}
+// The official-name chat observer uses only Minecraft APIs, not NeoForge.
+sourceSets.main.java.srcDir '../bridge-neoforge-chat/src/main/java'
+sourceSets.main.resources.srcDir '../bridge-neoforge-chat/src/main/resources'
+dependencies {
+    implementation project(':bridge-common')
+    compileOnly files(classpath)
+}
+tasks.withType(JavaCompile).configureEach {
+    options.release = 25
+    options.fork = true
+    options.forkOptions.executable = "${java25.getOrElse('/usr/lib/jvm/java-25-openjdk-amd64')}/bin/javac"
+    options.incremental = false
+    options.compilerArgs += ['-proc:none']
+}
+processResources {
+    inputs.properties(bridgeVersion: project.version.toString(), mc: mc, forge: forge)
+    filesMatching('META-INF/mods.toml') { expand bridgeVersion: project.version.toString(), mc: mc, forge: forge, forgeMajor: forge.tokenize('.')[0] }
+}
+base { archivesName = "mc-bridge-forge-${pair}" }
+jar {
+    from(project(':bridge-common').sourceSets.main.output)
+    manifest { attributes('Implementation-Version': project.version, 'MCS-Protocol': '1', 'MixinConfigs': 'mcs_bridge.neoforge.chat.json,mcs_bridge.forge26.death.json') }
+}
+tasks.register('releaseManifest') {
+    dependsOn tasks.jar
+    inputs.file(tasks.jar.archiveFile)
+    inputs.properties(bridgeVersion: project.version.toString(), mc: mc, forge: forge)
+    outputs.file(layout.buildDirectory.file('libs/manifest.json'))
+    doLast {
+        def artifact = tasks.jar.archiveFile.get().asFile
+        def metadata = [schema: 1, artifact_id: "mc-bridge-forge-${mc}-${forge}-${project.version}",
+            bridge_version: project.version.toString(), protocol: 1, loader: 'forge', mc_versions: [mc],
+            loader_versions: [forge], java_major: 25, size: artifact.length(), file: artifact.name,
+            sha256: java.security.MessageDigest.getInstance('SHA-256').digest(artifact.bytes).encodeHex().toString()]
+        new File(artifact.parentFile, 'manifest.json').text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(metadata)) + '\n'
+    }
+}
+tasks.build { dependsOn tasks.releaseManifest }

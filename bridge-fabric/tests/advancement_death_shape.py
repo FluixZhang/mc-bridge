@@ -45,6 +45,17 @@ def check(mapping, server):
         name = members['net/minecraft/class_' + str(owner), kind, inter, desc]
         return name, desc
 
+    # Telemetry: the common chunk-source API remains mapped when the older server-
+    # specific method disappears. ServerPlayer's covariant world getter survives
+    # the removal of Entity.getWorld. Check the old field/new connection ping split.
+    member(2802, 'method_14151', '()I')
+    member(3222, 'method_51469', '()#3218')
+    if 'net/minecraft/class_8609' in classes:
+        member(3222, 'field_13987', '#3244', 'f')
+        member(8609, 'method_52405', '()I')
+    else:
+        member(3222, 'field_13967', 'I', 'f')
+
     holder = 'net/minecraft/class_8779' in classes
     arg = '#8779' if holder else '#161'
     award = member(2985, 'method_12878', '(' + arg + 'Ljava/lang/String;)Z')

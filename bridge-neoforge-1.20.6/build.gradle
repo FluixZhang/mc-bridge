@@ -19,8 +19,10 @@ dependencies {
     implementation 'net.neoforged:neoforge:20.6.119'
 }
 
-sourceSets.main.java.srcDirs = ['../bridge-neoforge-modern/src/main/java']
+sourceSets.main.java.srcDirs = ['../bridge-neoforge-modern/src/main/java', '../bridge-neoforge-modern/src/bean-profile/java']
 
+ext.neoMin = '20.6.115'
+ext.neoMax = '20.6.144'
 apply from: '../bridge-neoforge-chat/chat.gradle'
 
 runs {
@@ -41,6 +43,8 @@ jar {
 tasks.register('releaseManifest') {
     dependsOn tasks.jar
     inputs.file(tasks.jar.archiveFile)
+    inputs.property('neoMin', neoMin)
+    inputs.property('neoMax', neoMax)
     inputs.property('bridgeVersion', project.version.toString())
     outputs.file(layout.buildDirectory.file('libs/manifest.json'))
     doLast {
@@ -53,7 +57,7 @@ tasks.register('releaseManifest') {
             protocol: 1,
             loader: 'neoforge',
             mc_versions: ['1.20.6'],
-            loader_versions: ['>=20.6.115 <=20.6.144'],
+            loader_versions: [">=${neoMin} <=${neoMax}".toString()],
             java_major: 21,
             sha256: digest,
             size: artifact.length(),

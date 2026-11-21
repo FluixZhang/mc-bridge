@@ -1,0 +1,167 @@
+{
+  "artifacts": [
+    {
+      "artifact_id": "mc-bridge-forge-1.20-46.0.14-0.1.19",
+      "bridge_version": "0.1.19",
+      "file": "mc-bridge-forge-1.20-46.0.14-0.1.19.jar",
+      "java_major": 17,
+      "loader": "forge",
+      "loader_versions": [
+        "46.0.14"
+      ],
+      "mc_versions": [
+        "1.20"
+      ],
+      "protocol": 1,
+      "schema": 1,
+      "sha256": "de0ca01b1dcb01e732b757c59745f900aa8bd8d1a8d39bb4e0eabea1bf68ec15",
+      "size": 35340
+    },
+    {
+      "artifact_id": "mc-bridge-forge-1.20.2-48.1.0-0.1.19",
+      "bridge_version": "0.1.19",
+      "file": "mc-bridge-forge-1.20.2-48.1.0-0.1.19.jar",
+      "java_major": 17,
+      "loader": "forge",
+      "loader_versions": [
+        "48.1.0"
+      ],
+      "mc_versions": [
+        "1.20.2"
+      ],
+      "protocol": 1,
+      "schema": 1,
+      "sha256": "cae9b295be27365a217a7325419582cf2bde424461e1cddcc0922d1a61590339",
+      "size": 35494
+    },
+    {
+      "artifact_id": "mc-bridge-forge-1.20.3-49.0.2-0.1.19",
+      "bridge_version": "0.1.19",
+      "file": "mc-bridge-forge-1.20.3-49.0.2-0.1.19.jar",
+      "java_major": 17,
+      "loader": "forge",
+      "loader_versions": [
+        "49.0.2"
+      ],
+      "mc_versions": [
+        "1.20.3"
+      ],
+      "protocol": 1,
+      "schema": 1,
+      "sha256": "a4c840ccaeda249accd7d70acd6492beb1c4f505c44414f36e57e4bc618c073a",
+      "size": 35473
+    },
+    {
+      "artifact_id": "mc-bridge-forge-1.20.4-49.2.13-0.1.19",
+      "bridge_version": "0.1.19",
+      "file": "mc-bridge-forge-1.20.4-49.2.13-0.1.19.jar",
+      "java_major": 17,
+      "loader": "forge",
+      "loader_versions": [
+        "49.2.13"
+      ],
+      "mc_versions": [
+        "1.20.4"
+      ],
+      "protocol": 1,
+      "schema": 1,
+      "sha256": "74b7c7360d8a2eb43ad630240a0abcc519bc44e10fac30cfb01ec21bc079c332",
+      "size": 35474
+    }
+  ],
+  "check": "artifact-selection-only",
+  "matched_parity_evidence": [
+    {
+      "artifact": "mc-bridge-forge-1.20-46.0.14-0.1.19",
+      "co_mods": {},
+      "file": "1.20-46.0.14.json",
+      "loader": "forge",
+      "loader_version": "46.0.14",
+      "mc": "1.20",
+      "player_test": false,
+      "sha256": "de0ca01b1dcb01e732b757c59745f900aa8bd8d1a8d39bb4e0eabea1bf68ec15"
+    },
+    {
+      "artifact": "mc-bridge-forge-1.20.2-48.1.0-0.1.19",
+      "co_mods": {},
+      "file": "1.20.2-48.1.0.json",
+      "loader": "forge",
+      "loader_version": "48.1.0",
+      "mc": "1.20.2",
+      "player_test": false,
+      "sha256": "cae9b295be27365a217a7325419582cf2bde424461e1cddcc0922d1a61590339"
+    },
+    {
+      "artifact": "mc-bridge-forge-1.20.3-49.0.2-0.1.19",
+      "co_mods": {},
+      "file": "1.20.3-49.0.2.json",
+      "loader": "forge",
+      "loader_version": "49.0.2",
+      "mc": "1.20.3",
+      "player_test": false,
+      "sha256": "a4c840ccaeda249accd7d70acd6492beb1c4f505c44414f36e57e4bc618c073a"
+    }
+  ],
+  "rows": [
+    {
+      "java": 17,
+      "loader": "forge",
+      "mc": "1.20",
+      "published_candidates": 1,
+      "segments": [
+        {
+          "artifact": "mc-bridge-forge-1.20-46.0.14-0.1.19",
+          "count": 1,
+          "samples": [
+            "46.0.14"
+          ]
+        }
+      ]
+    },
+    {
+      "java": 17,
+      "loader": "forge",
+      "mc": "1.20.2",
+      "published_candidates": 1,
+      "segments": [
+        {
+          "artifact": "mc-bridge-forge-1.20.2-48.1.0-0.1.19",
+          "count": 1,
+          "samples": [
+            "48.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "java": 17,
+      "loader": "forge",
+      "mc": "1.20.3",
+      "published_candidates": 1,
+      "segments": [
+        {
+          "artifact": "mc-bridge-forge-1.20.3-49.0.2-0.1.19",
+          "count": 1,
+          "samples": [
+            "49.0.2"
+          ]
+        }
+      ]
+    },
+    {
+      "java": 17,
+      "loader": "forge",
+      "mc": "1.20.4",
+      "published_candidates": 1,
+      "segments": [
+        {
+          "artifact": "mc-bridge-forge-1.20.4-49.2.13-0.1.19",
+          "count": 1,
+          "samples": [
+            "49.2.13"
+          ]
+        }
+      ]
+    }
+  ]
+}

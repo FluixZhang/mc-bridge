@@ -65,11 +65,11 @@ public final class McsBridgeModern implements ServerBridgeAdapter {
     }
 
     private void emitPlayerEvent(String kind, ServerPlayer player, JsonObject details) {
-        if (core == null || player.getServer() != server) return;
+        if (core == null || player.level().getServer() != server) return;
         JsonObject actor = new JsonObject();
         actor.addProperty("uuid", player.getUUID().toString());
-        actor.addProperty("name", player.getGameProfile().getName());
-        actor.addProperty("dimension", player.serverLevel().dimension().location().toString());
+        actor.addProperty("name", ProfileName.read(player.getGameProfile()));
+        actor.addProperty("dimension", player.level().dimension().location().toString());
         actor.addProperty("x", player.getX());
         actor.addProperty("y", player.getY());
         actor.addProperty("z", player.getZ());
@@ -97,7 +97,7 @@ public final class McsBridgeModern implements ServerBridgeAdapter {
     public void died(net.neoforged.neoforge.event.entity.living.LivingDeathEvent event) {
         if (!event.isCanceled() && event.getEntity() instanceof ServerPlayer player) {
             JsonObject details = new JsonObject();
-            if (!player.level().getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_SHOWDEATHMESSAGES)) return;
+            if (!((ServerLevel) player.level()).getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_SHOWDEATHMESSAGES)) return;
             Component message = event.getSource().getLocalizedDeathMessage(player);
             details.addProperty("message", message.getString());
             details.addProperty("message_legacy", legacyText(message));
@@ -108,7 +108,7 @@ public final class McsBridgeModern implements ServerBridgeAdapter {
     @SubscribeEvent
     public void advanced(net.neoforged.neoforge.event.entity.player.AdvancementEvent.AdvancementEarnEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
-            if (!player.level().getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_ANNOUNCE_ADVANCEMENTS)) return;
+            if (!((ServerLevel) player.level()).getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_ANNOUNCE_ADVANCEMENTS)) return;
             var advancement = event.getAdvancement();
             advancement.value().display().ifPresent(display -> {
                 // Recipe/background advancements are not player-facing notifications.
@@ -224,9 +224,9 @@ public final class McsBridgeModern implements ServerBridgeAdapter {
             ServerPlayer player = online.get(i);
             JsonObject p = new JsonObject();
             p.addProperty("uuid", player.getUUID().toString());
-            p.addProperty("name", player.getGameProfile().getName());
+            p.addProperty("name", ProfileName.read(player.getGameProfile()));
             p.addProperty("ping", player.connection.latency());
-            p.addProperty("dimension", player.serverLevel().dimension().location().toString());
+            p.addProperty("dimension", player.level().dimension().location().toString());
             p.addProperty("x", player.getX());
             p.addProperty("y", player.getY());
             p.addProperty("z", player.getZ());

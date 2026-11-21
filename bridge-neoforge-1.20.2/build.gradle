@@ -21,7 +21,22 @@ dependencies {
 }
 
 
+ext.neoMin = '20.2.86'
+ext.neoMax = '20.2.93'
+ext.neoChatVersion = '0.1.20'
 apply from: '../bridge-neoforge-chat/chat.gradle'
+
+// FML 1.0.16 cannot load the synthetic Args$1 emitted by @ModifyArgs.
+// Reuse the 1.20.3 single-argument hook; MixinExtras is supplied by NeoForge.
+sourceSets.main.java.exclude '**/PublicChatMixin.java'
+sourceSets.main.java.srcDir '../bridge-neoforge-runtime/src/classic/java'
+dependencies { compileOnly 'io.github.llamalad7:mixinextras-neoforge:0.3.1' }
+processResources {
+    inputs.property('chatMixin', 'ClassicChatMixin')
+    filesMatching('mcs_bridge.neoforge.chat.json') {
+        filter { it.replace('PublicChatMixin', 'ClassicChatMixin') }
+    }
+}
 
 runs {
     configureEach { modSource project.sourceSets.main }
@@ -41,6 +56,8 @@ jar {
 tasks.register('releaseManifest') {
     dependsOn tasks.jar
     inputs.file(tasks.jar.archiveFile)
+    inputs.property('neoMin', neoMin)
+    inputs.property('neoMax', neoMax)
     inputs.property('bridgeVersion', project.version.toString())
     outputs.file(layout.buildDirectory.file('libs/manifest.json'))
     doLast {
@@ -53,7 +70,7 @@ tasks.register('releaseManifest') {
             protocol: 1,
             loader: 'neoforge',
             mc_versions: ['1.20.2'],
-            loader_versions: ['>=20.2.86 <=20.2.93'],
+            loader_versions: [">=${neoMin} <=${neoMax}".toString()],
             java_major: 17,
             sha256: digest,
             size: artifact.length(),

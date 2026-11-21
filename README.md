@@ -1,9 +1,10 @@
-# mc-bridge 0.1.1 — NeoForge server bridge
+# mc-bridge — dedicated-server companion for MCS
 
-This is a standalone Gradle project producing a **real server-side NeoForge mod**.
-The earlier README described a future multi-loader architecture; this release implements
-only **Minecraft 1.20.4 / NeoForge 20.4.237 / Java 17 / IPC protocol 1**. Other loaders,
-versions, dimension unload/reset, and entity-type breakdowns are not implemented or advertised.
+Modern builds target Fabric, Forge and NeoForge. Compatibility is determined by the generated release manifest for the exact artifact, **not** by the project name or a neighboring Minecraft release. See [the shared live smoke test and its evidence](tests/PARITY-SMOKE.md); it distinguishes a real server run from a build or a selectable manifest. Loader-specific build instructions and limitations live with each adapter.
+
+## Historical prototype: 0.1.1
+
+The build and wire examples below document the original **Minecraft 1.20.4 / NeoForge 20.4.237 / Java 17 / IPC protocol 1** prototype. Its exact pins and capabilities are not the current multi-loader support matrix.
 Loader-independent transport lives in `dev.mcs.bridge.common`; Minecraft adaptation is
 in `dev.mcs.bridge.neoforge`. Gson is provided by Minecraft, not shaded into the JAR. NeoForge 20.4 metadata is in
 `META-INF/mods.toml`; an identical `META-INF/neoforge.mods.toml` is included for

@@ -1,0 +1,355 @@
+{
+  "probe": "tests/live.py --players",
+  "cases": [
+    {
+      "minecraft": "1.20.1",
+      "forge": "47.3.0",
+      "java_major": 17,
+      "bridge": "0.1.19",
+      "size": 40960,
+      "sha256": "ca85cfb510347522fbd097f53cd1ba5be0ee0a9ae769964fbc15cf290210aff3",
+      "events": {
+        "chat": 8,
+        "player_advancement": 2,
+        "player_death": 1,
+        "player_join": 4,
+        "player_leave": 4
+      }
+    },
+    {
+      "minecraft": "1.20.6",
+      "forge": "50.2.15",
+      "java_major": 21,
+      "bridge": "0.1.19",
+      "size": 40634,
+      "sha256": "1e3c30fd0f04105bbc595d710ce496c134233730ee72957e9c567efd00be11c7",
+      "events": {
+        "chat": 8,
+        "player_advancement": 2,
+        "player_death": 1,
+        "player_join": 4,
+        "player_leave": 4
+      }
+    },
+    {
+      "minecraft": "1.21",
+      "forge": "51.0.33",
+      "java_major": 21,
+      "bridge": "0.1.19",
+      "size": 40633,
+      "sha256": "12bab6243d4722c246094a38ef875cb2a3a0b10cfb8b411337084c203c29e930",
+      "events": {
+        "chat": 8,
+        "player_advancement": 2,
+        "player_death": 1,
+        "player_join": 4,
+        "player_leave": 4
+      }
+    },
+    {
+      "minecraft": "1.21.1",
+      "forge": "52.1.20",
+      "java_major": 21,
+      "bridge": "0.1.19",
+      "size": 40632,
+      "sha256": "07b1a29724e5ca41d2066470f07b2acffa9f937e428dd50d2f12714de4840d1f",
+      "events": {
+        "chat": 8,
+        "player_advancement": 2,
+        "player_death": 1,
+        "player_join": 4,
+        "player_leave": 4
+      }
+    },
+    {
+      "minecraft": "1.21.3",
+      "forge": "53.1.16",
+      "java_major": 21,
+      "bridge": "0.1.19",
+      "size": 40649,
+      "sha256": "2be5f911fe5962f9e358863c62ab700849e510ea480411e38b3997fa13688630",
+      "events": {
+        "chat": 8,
+        "player_advancement": 2,
+        "player_death": 1,
+        "player_join": 4,
+        "player_leave": 4
+      }
+    },
+    {
+      "minecraft": "1.21.4",
+      "forge": "54.1.22",
+      "java_major": 21,
+      "bridge": "0.1.19",
+      "size": 40649,
+      "sha256": "73876aa829fb96b608996ad05e08ea96d653b42f47864bbb9a3940b3d45add9b",
+      "events": {
+        "chat": 8,
+        "player_advancement": 2,
+        "player_death": 1,
+        "player_join": 4,
+        "player_leave": 4
+      }
+    },
+    {
+      "minecraft": "1.21.5",
+      "forge": "55.1.18",
+      "java_major": 21,
+      "bridge": "0.1.19",
+      "size": 40650,
+      "sha256": "50a031f21aa78c10fbd44d63efda33c63003d87effabc475d8c7afd99b52b49d",
+      "events": {
+        "chat": 8,
+        "player_advancement": 2,
+        "player_death": 1,
+        "player_join": 4,
+        "player_leave": 4
+      }
+    },
+    {
+      "minecraft": "1.21.6",
+      "forge": "56.0.9",
+      "java_major": 21,
+      "bridge": "0.1.19",
+      "size": 40702,
+      "sha256": "76ecd8f9456f92b37ea7e9fde949a9b23ef22f030c3f801c9e8888620cd32595",
+      "events": {
+        "chat": 8,
+        "player_advancement": 2,
+        "player_death": 1,
+        "player_join": 4,
+        "player_leave": 4
+      }
+    },
+    {
+      "minecraft": "1.21.7",
+      "forge": "57.0.3",
+      "java_major": 21,
+      "bridge": "0.1.19",
+      "size": 40703,
+      "sha256": "9f2777570fc2ef5ecd83393efeeb1d6b788461e6b6d598d7c34d85e43d8eeec1",
+      "events": {
+        "chat": 8,
+        "player_advancement": 2,
+        "player_death": 1,
+        "player_join": 4,
+        "player_leave": 4
+      }
+    },
+    {
+      "minecraft": "1.21.8",
+      "forge": "58.1.26",
+      "java_major": 21,
+      "bridge": "0.1.19",
+      "size": 40702,
+      "sha256": "6a6cd51db93154b03255d8d18ce76b129bac10334fb490a28f64b1667e454599",
+      "events": {
+        "chat": 8,
+        "player_advancement": 2,
+        "player_death": 1,
+        "player_join": 4,
+        "player_leave": 4
+      }
+    },
+    {
+      "minecraft": "1.21.9",
+      "forge": "59.0.4",
+      "java_major": 21,
+      "bridge": "0.1.19",
+      "size": 40703,
+      "sha256": "b03631c318c85a139ec21494e6488a28f1a854f781ef693f5aaa247052820583",
+      "events": {
+        "chat": 8,
+        "player_advancement": 2,
+        "player_death": 1,
+        "player_join": 4,
+        "player_leave": 4
+      },
+      "clean_player_runs": 2
+    },
+    {
+      "minecraft": "1.21.10",
+      "forge": "60.1.18",
+      "java_major": 21,
+      "bridge": "0.1.19",
+      "size": 40702,
+      "sha256": "2443562948dfd4341dc2aafd4cf39d7f1ce3013e2dbda7c84e9b0c4a2eb2dbef",
+      "events": {
+        "chat": 8,
+        "player_advancement": 2,
+        "player_death": 1,
+        "player_join": 4,
+        "player_leave": 4
+      }
+    },
+    {
+      "minecraft": "1.21.11",
+      "forge": "61.2.4",
+      "java_major": 21,
+      "bridge": "0.1.19",
+      "size": 40712,
+      "sha256": "041bb0746bcc230ff7ae0971ffcc0c78e1f931f99e185bcff44a3b9e03a1473e",
+      "events": {
+        "chat": 8,
+        "player_advancement": 2,
+        "player_death": 1,
+        "player_join": 4,
+        "player_leave": 4
+      }
+    },
+    {
+      "minecraft": "1.20.6",
+      "forge": "50.1.0",
+      "java_major": 21,
+      "bridge": "0.1.19",
+      "size": 40633,
+      "sha256": "bc2ae105bea3103c6f629256ecbd8fb30b35a49fe769f543f623ac5ef98f8b8d",
+      "events": {
+        "chat": 8,
+        "player_advancement": 2,
+        "player_death": 1,
+        "player_join": 4,
+        "player_leave": 4
+      },
+      "probe_environment": "mcs-operation-tests: docker compose run --rm --no-deps tests (network_mode none; disposable seed; Java 21.0.12.1)",
+      "exit_code": 0
+    },
+    {
+      "minecraft": "1.21.1",
+      "forge": "52.0.0",
+      "java_major": 21,
+      "bridge": "0.1.19",
+      "size": 40633,
+      "sha256": "75d33db2f4cab34a4e5f9b069b60fda207a5fa062255b9200cf247125a0f9905",
+      "events": {
+        "chat": 8,
+        "player_advancement": 2,
+        "player_death": 1,
+        "player_join": 4,
+        "player_leave": 4
+      },
+      "probe_environment": "mcs-operation-tests: docker compose run --rm --no-deps tests (network_mode none; disposable seed; Java 21.0.12.1)",
+      "exit_code": 0
+    },
+    {
+      "minecraft": "1.21.8",
+      "forge": "58.0.0",
+      "java_major": 21,
+      "bridge": "0.1.19",
+      "size": 40702,
+      "sha256": "250a7b28de746a5046f9b73b7186539d2b809fbda312e715e85dd843829f071a",
+      "events": {
+        "chat": 8,
+        "player_advancement": 2,
+        "player_death": 1,
+        "player_join": 4,
+        "player_leave": 4
+      },
+      "probe_environment": "mcs-operation-tests: docker compose run --rm --no-deps tests (network_mode none; disposable seed; Java 21.0.12.1)",
+      "exit_code": 0
+    },
+    {
+      "minecraft": "1.21.11",
+      "forge": "61.0.0",
+      "java_major": 21,
+      "bridge": "0.1.19",
+      "size": 40712,
+      "sha256": "56b4b42a9f887226d92e7da4d7505a962e165e15cf2e472fdb162ea52196ea21",
+      "events": {
+        "chat": 8,
+        "player_advancement": 2,
+        "player_death": 1,
+        "player_join": 4,
+        "player_leave": 4
+      },
+      "probe_environment": "mcs-operation-tests: docker compose run --rm --no-deps tests (network_mode none; disposable seed; Java 21.0.12.1)",
+      "exit_code": 0
+    }
+  ],
+  "additional_telemetry_probe": {
+    "command": "tests/parity_smoke.py (without --player)",
+    "cases": [
+      {
+        "minecraft": "1.20.1",
+        "forge": "47.3.0",
+        "sha256": "ca85cfb510347522fbd097f53cd1ba5be0ee0a9ae769964fbc15cf290210aff3"
+      },
+      {
+        "minecraft": "1.20.6",
+        "forge": "50.2.15",
+        "sha256": "1e3c30fd0f04105bbc595d710ce496c134233730ee72957e9c567efd00be11c7"
+      },
+      {
+        "minecraft": "1.21.5",
+        "forge": "55.1.18",
+        "sha256": "50a031f21aa78c10fbd44d63efda33c63003d87effabc475d8c7afd99b52b49d"
+      },
+      {
+        "minecraft": "1.21.11",
+        "forge": "61.2.4",
+        "sha256": "041bb0746bcc230ff7ae0971ffcc0c78e1f931f99e185bcff44a3b9e03a1473e"
+      }
+    ]
+  },
+  "alternate_loader_verification": {
+    "environment": "mcs-operation-tests Docker Compose tests service; read-only inputs; network_mode none; disposable /tmp worlds; no host server execution",
+    "java": "OpenJDK 21.0.12.1",
+    "build": "Gradle 8.8; clean isolated source copy; offline; umask 0002",
+    "tuples": [
+      "1.20.6/50.1.0",
+      "1.21.1/52.0.0",
+      "1.21.8/58.0.0",
+      "1.21.11/61.0.0"
+    ],
+    "full_player_probe_passes": 4,
+    "clean_exit_codes": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "release_manifest_passes": 4,
+    "release_manifest_assertions": [
+      "exact Minecraft and Forge",
+      "Java major 21",
+      "bridge 0.1.19",
+      "JAR byte length",
+      "actual JAR SHA-256 equals accepted SHA-256"
+    ],
+    "release_gate_regression": {
+      "command": "tests/release_gate.sh ACCEPTED_RUNTIME REJECTED_RUNTIME",
+      "accepted": "1.21.8/58.0.0",
+      "rejected": "1.21.9/59.0.5",
+      "passed": [
+        "approved",
+        "digest drift",
+        "rejected tuple",
+        "stale metadata",
+        "incomplete runtime"
+      ]
+    },
+    "reproducibility_note": "A clean umask 0022 build changed archive directory permission metadata without changing entry payloads; SHA admission correctly failed. Clean umask 0002 builds reproduced all four player-tested hashes.",
+    "integration_not_run": [
+      "backend artifact import and registry selection",
+      "managed-instance launch",
+      "extra telemetry parity probe on alternate tuples"
+    ],
+    "scratch_evidence": "test-data/forge-pre26-local/alt-*/compose-live.{json,log}; test-data/forge-pre26-local/compose-release-gates.log"
+  },
+  "not_accepted": [
+    {
+      "minecraft": "1.21.9",
+      "forge": "59.0.5",
+      "sha256": "35198f53595386a135c2f3a26c0f88da5a01f2ae533bc836fe2e52fb5119927f",
+      "events": {
+        "chat": 8,
+        "player_advancement": 2,
+        "player_death": 1,
+        "player_join": 4,
+        "player_leave": 4
+      },
+      "failure": "All protocol/player assertions completed, but the JVM did not exit within 60s of stop. The probe killed the process after worlds were saved.",
+      "control": "The same dedicated Forge server with no bridge and no other mods also saved the world but remained alive after stop. JFR in this control recorded pool-3-thread-1 (non-daemon) created by config-file-watcher-0-0."
+    }
+  ]
+}

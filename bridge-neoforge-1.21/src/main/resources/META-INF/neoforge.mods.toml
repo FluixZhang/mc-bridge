@@ -9,7 +9,7 @@ description='''Private local MCS telemetry and server console bridge.'''
 [[dependencies.mcs_bridge]]
 modId="neoforge"
 type="required"
-versionRange="[21.1,21.2)"
+versionRange="[${neoMin},${neoMax}]"
 ordering="NONE"
 side="SERVER"
 [[dependencies.mcs_bridge]]

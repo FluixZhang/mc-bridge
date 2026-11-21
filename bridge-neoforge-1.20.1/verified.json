@@ -1,0 +1,52 @@
+{
+  "hello": {
+    "type": "hello",
+    "protocol": 1,
+    "run_id": "neo-chat-probe",
+    "mc_version": "1.20.1",
+    "loader": "neoforge",
+    "loader_version": "47.1.106",
+    "bridge_version": "0.1.19",
+    "capabilities": [
+      "telemetry",
+      "tick_metrics",
+      "players",
+      "dimensions",
+      "command",
+      "complete",
+      "event_chat",
+      "event_server_chat",
+      "event_player_join",
+      "event_player_leave",
+      "event_player_death",
+      "event_player_advancement",
+      "events"
+    ]
+  },
+  "chats": [
+    {
+      "type": "event",
+      "event": "chat",
+      "timestamp": 1795164381000,
+      "source": "server",
+      "message": "physical-stdin"
+    },
+    {
+      "type": "event",
+      "event": "chat",
+      "timestamp": 1795164381045,
+      "source": "server",
+      "message": "panel-ipc"
+    }
+  ],
+  "player_test": false,
+  "downstream_cancel_test": false,
+  "jar_sha256": "bebaadcbc3d782850a8c57b5d90c2d37c39ac28a99bef26f695468bf52dd4b89",
+  "parity": {
+    "telemetry_frames": 5,
+    "command_results": 7,
+    "completion_results": 2,
+    "clean_exit": true,
+    "probe_notes": "Used actual net/neoforged/forge argument path. Waited for the IPC say event before writing stdin say: command response is not a delivery barrier."
+  }
+}

@@ -1,21 +1,22 @@
-package dev.mcs.bridge.forge.modern;
+package dev.mcs.bridge.forge.v26;
 
 import com.google.gson.*;
 import dev.mcs.bridge.common.BridgeCore;
+import dev.mcs.bridge.neoforge.chat.PublicChat;
 import dev.mcs.bridge.common.IpcClient;
 import dev.mcs.bridge.common.ServerBridgeAdapter;
 import dev.mcs.bridge.common.SnapshotBudget;
-import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent;
+import net.minecraftforge.event.entity.player.AdvancementEvent.AdvancementEarnEvent;
+import net.minecraftforge.event.TickEvent.ServerTickEvent;
 import net.minecraftforge.event.server.ServerStartedEvent;
 import net.minecraftforge.event.server.ServerStoppingEvent;
 import org.slf4j.Logger;
@@ -26,32 +27,40 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 
 @Mod("mcs_bridge")
-public final class McsBridgeForgeModern implements ServerBridgeAdapter {
+public final class McsBridge26 implements ServerBridgeAdapter {
     private static final Logger LOG = LogUtils.getLogger();
+    private static volatile McsBridge26 active;
     private BridgeCore core;
     private MinecraftServer server;
 
-    public McsBridgeForgeModern() {
-        MinecraftForge.EVENT_BUS.register(this);
+    public McsBridge26() {
+        ServerStartedEvent.BUS.addListener(this::started);
+        ServerStoppingEvent.BUS.addListener(this::stopping);
+        ServerTickEvent.Pre.BUS.addListener(this::tickStart);
+        ServerTickEvent.Post.BUS.addListener(this::tickEnd);
+        PlayerLoggedInEvent.BUS.addListener(this::joined);
+        PlayerLoggedOutEvent.BUS.addListener(this::left);
+        AdvancementEarnEvent.BUS.addListener(this::advanced);
     }
 
-    @SubscribeEvent
     public void started(ServerStartedEvent event) {
         this.server = event.getServer();
-        String loaderVersion = ModList.get().getModContainerById("forge")
+        String loaderVersion = ModList.getModContainerById("forge")
                 .map(m -> m.getModInfo().getVersion().toString())
                 .orElse("unknown");
-        String bridgeVersion = ModList.get().getModContainerById("mcs_bridge")
+        String bridgeVersion = ModList.getModContainerById("mcs_bridge")
                 .map(m -> m.getModInfo().getVersion().toString())
                 .orElse("unknown");
         // Report the Minecraft version the loader actually resolved, not a pinned constant.
-        String mcVersion = ModList.get().getModContainerById("minecraft")
+        String mcVersion = ModList.getModContainerById("minecraft")
                 .map(m -> m.getModInfo().getVersion().toString())
                 .orElse("unknown");
 
         this.core = new BridgeCore("forge", loaderVersion, mcVersion, bridgeVersion, this);
         if (this.core.start()) {
-            LOG.info("MCS bridge enabled for Forge 1.20.1 (protocol 1, version {})", bridgeVersion);
+            PublicChat.start(server, this::chat, core::emitServerChat);
+            active = this;
+            LOG.info("MCS bridge enabled for Forge (protocol 1, version {})", bridgeVersion);
         } else {
             LOG.warn("MCS bridge disabled: environment variables not provided");
         }
@@ -59,61 +68,62 @@ public final class McsBridgeForgeModern implements ServerBridgeAdapter {
 
     @Override
     public String[] eventCapabilities() {
-        return new String[] {"event_chat", "event_player_join", "event_player_leave",
+        return new String[] {"event_chat", "event_server_chat", "event_player_join", "event_player_leave",
                 "event_player_death", "event_player_advancement"};
     }
 
     private void emitPlayerEvent(String kind, ServerPlayer player, JsonObject details) {
-        if (core == null || player.getServer() != server) return;
+        if (core == null || player.level().getServer() != server) return;
         JsonObject actor = new JsonObject();
         actor.addProperty("uuid", player.getUUID().toString());
-        actor.addProperty("name", player.getGameProfile().getName());
-        actor.addProperty("dimension", player.serverLevel().dimension().location().toString());
+        actor.addProperty("name", player.getGameProfile().name());
+        actor.addProperty("dimension", player.level().dimension().identifier().toString());
         actor.addProperty("x", player.getX());
         actor.addProperty("y", player.getY());
         actor.addProperty("z", player.getZ());
         core.emitEvent(kind, actor, details);
     }
 
-    @SubscribeEvent(priority = net.minecraftforge.eventbus.api.EventPriority.LOWEST)
-    public void chat(net.minecraftforge.event.ServerChatEvent event) {
-        if (event.isCanceled()) return;
+    private void chat(ServerPlayer player, Component message) {
         JsonObject details = new JsonObject();
-        details.addProperty("message", event.getRawText());
-        emitPlayerEvent("chat", event.getPlayer(), details);
+        details.addProperty("message", message.getString());
+        details.addProperty("message_legacy", legacyText(message));
+        emitPlayerEvent("chat", player, details);
     }
 
-    @SubscribeEvent
-    public void joined(net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent event) {
+    public void joined(PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) emitPlayerEvent("player_join", player, null);
     }
 
-    @SubscribeEvent
-    public void left(net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent event) {
+    public void left(PlayerLoggedOutEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) emitPlayerEvent("player_leave", player, null);
     }
 
-    @SubscribeEvent(priority = net.minecraftforge.eventbus.api.EventPriority.LOWEST)
-    public void died(net.minecraftforge.event.entity.living.LivingDeathEvent event) {
-        if (!event.isCanceled() && event.getEntity() instanceof ServerPlayer player) {
-            JsonObject details = new JsonObject();
-            details.addProperty("message", event.getSource().getLocalizedDeathMessage(player).getString());
-            emitPlayerEvent("player_death", player, details);
-        }
+    /** Only the unrestricted broadcast branch of ServerPlayer.die calls this hook. */
+    public static void publicDeath(ServerPlayer player, Component message) {
+        var current = active;
+        if (current == null) return;
+        JsonObject details = new JsonObject();
+        details.addProperty("message", message.getString());
+        details.addProperty("message_legacy", legacyText(message));
+        current.emitPlayerEvent("player_death", player, details);
     }
 
-    @SubscribeEvent
-    public void advanced(net.minecraftforge.event.entity.player.AdvancementEvent.AdvancementEarnEvent event) {
+    public void advanced(AdvancementEarnEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
+            if (!player.level().getGameRules().get(net.minecraft.world.level.gamerules.GameRules.SHOW_ADVANCEMENT_MESSAGES)) return;
             var advancement = event.getAdvancement();
-            var display = advancement.getDisplay();
-            // Ignore recipe/background advancements without player-facing announcements.
-            if (display == null || !display.shouldAnnounceChat()) return;
-            JsonObject details = new JsonObject();
-            details.addProperty("advancement_id", advancement.getId().toString());
-            details.addProperty("title", display.getTitle().getString());
-            details.addProperty("description", display.getDescription().getString());
-            emitPlayerEvent("player_advancement", player, details);
+            advancement.value().display().ifPresent(display -> {
+                // Recipe/background advancements are not player-facing notifications.
+                if (!AdvancementDisplay.announce(display)) return;
+                JsonObject details = new JsonObject();
+                details.addProperty("advancement_id", advancement.id().toString());
+                details.addProperty("title", AdvancementDisplay.title(display).getString());
+                details.addProperty("description", AdvancementDisplay.description(display).getString());
+                details.addProperty("title_legacy", legacyText(AdvancementDisplay.title(display)));
+                details.addProperty("description_legacy", legacyText(AdvancementDisplay.description(display)));
+                emitPlayerEvent("player_advancement", player, details);
+            });
         }
     }
 
@@ -217,9 +227,9 @@ public final class McsBridgeForgeModern implements ServerBridgeAdapter {
             ServerPlayer player = online.get(i);
             JsonObject p = new JsonObject();
             p.addProperty("uuid", player.getUUID().toString());
-            p.addProperty("name", player.getGameProfile().getName());
-            p.addProperty("ping", player.latency);
-            p.addProperty("dimension", player.serverLevel().dimension().location().toString());
+            p.addProperty("name", player.getGameProfile().name());
+            p.addProperty("ping", player.connection.latency());
+            p.addProperty("dimension", player.level().dimension().identifier().toString());
             p.addProperty("x", player.getX());
             p.addProperty("y", player.getY());
             p.addProperty("z", player.getZ());
@@ -236,7 +246,7 @@ public final class McsBridgeForgeModern implements ServerBridgeAdapter {
         while (dimensions.size() < 256 && levels.hasNext()) {
             ServerLevel level = levels.next();
             JsonObject d = new JsonObject();
-            d.addProperty("id", level.dimension().location().toString());
+            d.addProperty("id", level.dimension().identifier().toString());
             d.addProperty("loaded_chunks", level.getChunkSource().getLoadedChunksCount());
             Integer entities = entityBudget.count(level.getAllEntities().iterator());
             if (entities == null) {
@@ -254,35 +264,59 @@ public final class McsBridgeForgeModern implements ServerBridgeAdapter {
         telemetry.addProperty("entity_scan_truncated", entityScanTruncated);
     }
 
+    /** Resolve inherited component styles to safe standard legacy color/format codes only. */
+    private static String legacyText(Component component) {
+        StringBuilder out = new StringBuilder();
+        component.visit((style, text) -> {
+            if (out.length() >= 8192) return java.util.Optional.of(Boolean.TRUE);
+            out.append("\u00a7r");
+            if (style.getColor() != null) {
+                int[] rgb = {0x000000, 0x0000aa, 0x00aa00, 0x00aaaa, 0xaa0000, 0xaa00aa,
+                        0xffaa00, 0xaaaaaa, 0x555555, 0x5555ff, 0x55ff55, 0x55ffff,
+                        0xff5555, 0xff55ff, 0xffff55, 0xffffff};
+                for (int i = 0; i < rgb.length; i++) {
+                    if (style.getColor().getValue() == rgb[i]) out.append('\u00a7').append("0123456789abcdef".charAt(i));
+                }
+            }
+            if (style.isBold()) out.append("\u00a7l");
+            if (style.isItalic()) out.append("\u00a7o");
+            if (style.isUnderlined()) out.append("\u00a7n");
+            if (style.isStrikethrough()) out.append("\u00a7m");
+            // Click, hover, insertion and obfuscation actions are deliberately not exported.
+            out.append(text, 0, Math.min(text.length(), 8192 - Math.min(8192, out.length())));
+            return java.util.Optional.empty();
+        }, net.minecraft.network.chat.Style.EMPTY);
+        return out.toString();
+    }
+
     private static CommandSourceStack source(MinecraftServer server, Capture capture) {
-        // Minecraft 1.20.1 uses brigadier's 3-argument ResultConsumer rather than the
-        // 2-argument CommandResultCallback introduced in 1.20.4.
-        return server.createCommandSourceStack().withSource(capture).withCallback((context, success, result) -> {
+        return server.createCommandSourceStack().withSource(capture).withCallback((success, value) -> {
             capture.callbackReceived = true;
             capture.success |= success;
-            capture.result = result;
+            capture.result = value;
         });
     }
 
-    @SubscribeEvent
-    public void tick(TickEvent.ServerTickEvent event) {
+    public void tickStart(ServerTickEvent.Pre event) {
         if (core == null) return;
-        if (event.phase == TickEvent.Phase.START) {
-            core.onTickStart();
-        } else {
-            core.onTickEnd();
-        }
+        core.onTickStart();
     }
 
-    @SubscribeEvent
+    public void tickEnd(ServerTickEvent.Post event) {
+        if (core == null) return;
+        core.onTickEnd();
+    }
+
     public void stopping(ServerStoppingEvent event) {
         if (core != null) {
+            active = null;
+            PublicChat.stop(server);
             core.close();
             core = null;
         }
     }
 
-    private static final class Capture implements CommandSource {
+    private static final class Capture implements PublicChat.PanelSource {
         final List<String> lines = new ArrayList<>();
         int size;
         boolean truncated, callbackReceived, success;

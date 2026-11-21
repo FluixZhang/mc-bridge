@@ -1,0 +1,66 @@
+// Named Forge server distributions declare their exact class path inside the installer shim.
+// Do not compile against a glob of unrelated or stale cached Minecraft/Forge jars.
+def runtime = file(providers.gradleProperty('forgeRuntime').get())
+def shims = fileTree(runtime) { include 'forge-*-shim.jar' }.files
+if (shims.size() != 1) throw new GradleException('Expected one installer shim in -PforgeRuntime')
+def shim = shims.first()
+def entries = new java.util.jar.JarFile(shim).withCloseable { archive ->
+    def index = archive.getJarEntry('bootstrap-shim.list')
+    if (!index) throw new GradleException('Forge shim has no declared classpath')
+    archive.getInputStream(index).readLines('UTF-8').collect { it.split('\t') }
+}
+if (entries.any { it.size() != 3 || !(it[0] ==~ /[0-9a-f]{64}/) })
+    throw new GradleException('Malformed Forge shim classpath entry')
+def servers = entries.findAll { it[1] ==~ /net\.minecraftforge:forge:[\d.]+-[\d.]+:server/ }
+if (servers.size() != 1) throw new GradleException('Expected one patched server in Forge shim')
+def pair = servers.first()[1].split(':')[2]
+def versions = pair.split('-')
+ext.mcVersion = versions[0]
+ext.forgeVersion = versions[1]
+if (!(mcVersion ==~ /1\.20\.6|1\.21(\.(?:1|[3-9]|10|11))?/) || shim.name != "forge-${pair}-shim.jar")
+    throw new GradleException("Not a supported pre-26 named Forge shim: ${shim.name}")
+ext.javaMajor = 21
+def libraries = new File(runtime, 'libraries').canonicalFile.toPath()
+def cp = entries.collect { row ->
+    def jar = libraries.resolve(row[2]).toFile().canonicalFile
+    if (!jar.toPath().startsWith(libraries)) throw new GradleException("Invalid declared Forge library: ${row[2]}")
+    jar
+}
+// Verify before compilation, but after invalidating any previous selection
+// metadata. A damaged on-disk runtime must not leave a stale release behind.
+def verifyRuntime = tasks.register('verifyPreparedRuntime') {
+    dependsOn 'clearCandidateReleaseManifest'
+    doLast {
+        entries.eachWithIndex { row, index ->
+            def jar = cp[index]
+            if (!jar.isFile()) throw new GradleException("Missing declared Forge library: ${row[2]}")
+            def digest = java.security.MessageDigest.getInstance('SHA-256')
+            jar.withInputStream { stream ->
+                byte[] buffer = new byte[65536]
+                int count
+                while ((count = stream.read(buffer)) != -1) digest.update(buffer, 0, count)
+            }
+            if (digest.digest().encodeHex().toString() != row[0]) throw new GradleException("Forge library hash mismatch: ${row[2]}")
+        }
+    }
+}
+tasks.compileJava.dependsOn verifyRuntime
+def buses = entries.findAll { it[1].startsWith('net.minecraftforge:eventbus:') }
+if (buses.size() != 1) throw new GradleException('Missing/ambiguous Forge event bus')
+def bus = buses.first()[1].split(':')[2].tokenize('.')[0]
+if (!(bus in ['6','7'])) throw new GradleException("Unrecognized Forge event bus: ${bus}")
+layout.buildDirectory = file("build/${pair}")
+base { archivesName = "mc-bridge-forge-${pair}" }
+java { toolchain.languageVersion = JavaLanguageVersion.of(javaMajor) }
+tasks.withType(JavaCompile).configureEach { options.release = javaMajor }
+def rules = mcVersion == '1.21.11' ? 'rules12111' :
+    (mcVersion in ['1.21.3', '1.21.4', '1.21.5'] ? 'server-rules' : 'classic')
+sourceSets.main.java.srcDirs += ["../bridge-forge-modern/src/bus${bus}/java",
+    "../bridge-forge-modern/src/${rules}/java"]
+dependencies {
+    implementation project(':bridge-common')
+    compileOnly files(cp)
+}
+apply from: '../bridge-forge-modern/modern.gradle'
+
+apply from: '../bridge-forge-modern/live-release.gradle'

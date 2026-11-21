@@ -1,0 +1,23 @@
+modLoader="javafml"
+loaderVersion="[${fmlMajor},)"
+license="MIT"
+[[mods]]
+modId="mcs_bridge"
+version="${bridgeVersion}"
+displayName="MCS Bridge"
+description='''Private local MCS telemetry and server console bridge.'''
+[[dependencies.mcs_bridge]]
+modId="neoforge"
+${dependencyKind}
+versionRange="[${neoVersion}]"
+ordering="NONE"
+side="SERVER"
+[[dependencies.mcs_bridge]]
+modId="minecraft"
+${dependencyKind}
+versionRange="[${mcVersion}]"
+ordering="NONE"
+side="SERVER"
+
+[[mixins]]
+config="mcs_bridge.neoforge.chat.json"

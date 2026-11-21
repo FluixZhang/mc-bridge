@@ -1,0 +1,71 @@
+[
+  {
+    "mc": "1.20.2",
+    "artifact_id": "mc-bridge-neoforge-1.20.2-20.2.x-0.1.19",
+    "sha256": "f6cea8e7cdf1c93b5a640a1bc1a367a2a4cd9892d3ec04a2bfd65dbb341db88a",
+    "loader_range": ">=20.2.86 <=20.2.93",
+    "live_loader": null,
+    "failed_live_probe": {
+      "loader": "20.2.93",
+      "java": "Temurin 17.0.21+9",
+      "probe": "tests/parity_smoke.py",
+      "elapsed_seconds": 16.38,
+      "frames_received": 0,
+      "failure": "NoClassDefFoundError: org/spongepowered/asm/synthetic/args/Args$1 during dedicated-server startup; no IPC hello"
+    }
+  },
+  {
+    "mc": "1.20.4",
+    "artifact_id": "mc-bridge-neoforge-1.20.4-20.4.x-0.1.19",
+    "sha256": "cf07852cd21c6c37ffe7fb338e9e56b3bd48e33a73505765d53bbb515464fc56",
+    "loader_range": ">=20.4.167 <=20.4.253",
+    "live_loader": "20.4.237",
+    "observed_chat": [
+      {
+        "source": "server",
+        "message": "physical-stdin"
+      },
+      {
+        "source": "server",
+        "message": "panel-ipc"
+      }
+    ],
+    "player_test": false
+  },
+  {
+    "mc": "1.20.6",
+    "artifact_id": "mc-bridge-neoforge-1.20.6-20.6.x-0.1.19",
+    "sha256": "37ea87ff71eca99fe597e8a88f232f88031015a7b5b9e50ae2f22dcda24f505f",
+    "loader_range": ">=20.6.115 <=20.6.144",
+    "live_loader": "20.6.144",
+    "observed_chat": [
+      {
+        "source": "server",
+        "message": "physical-stdin"
+      },
+      {
+        "source": "server",
+        "message": "panel-ipc"
+      }
+    ],
+    "player_test": false
+  },
+  {
+    "mc": "1.21.1",
+    "artifact_id": "mc-bridge-neoforge-1.21.1-21.1.x-0.1.19",
+    "sha256": "408ae24e6f36c74b1d439f23ee68f885553d7799b14413bc97697bfc863b450f",
+    "loader_range": ">=21.1.1 <=21.1.265",
+    "live_loader": "21.1.250",
+    "observed_chat": [
+      {
+        "source": "server",
+        "message": "physical-stdin"
+      },
+      {
+        "source": "server",
+        "message": "panel-ipc"
+      }
+    ],
+    "player_test": false
+  }
+]

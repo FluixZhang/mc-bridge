@@ -1,0 +1,32 @@
+version = '0.1.19'
+sourceSets.main.java.srcDir '../bridge-forge-modern/src/main/java'
+// Reuse the loader-neutral public-chat classifier, not NeoForge's mixin.
+sourceSets.main.java.srcDir '../bridge-neoforge-chat/src/main/java'
+sourceSets.main.java.exclude 'dev/mcs/bridge/neoforge/chat/mixin/**'
+sourceSets.main.resources.srcDir '../bridge-forge-modern/src/main/resources'
+
+processResources {
+    def values = [bridgeVersion: project.version.toString(), mcVersion: mcVersion, forgeVersion: forgeVersion, fmlMajor: forgeVersion.tokenize('.')[0]]
+    inputs.properties(values)
+    filesMatching('META-INF/mods.toml') { expand(values) }
+}
+jar {
+    manifest { attributes('Implementation-Version': project.version, 'MCS-Protocol': '1', 'MixinConfigs': 'mcs_bridge.forge.chat.json') }
+    from(project(':bridge-common').sourceSets.main.output)
+}
+
+tasks.register('releaseManifest') {
+    dependsOn project.name == 'bridge-forge-1.20.1' ? 'reobfJar' : 'jar'
+    inputs.file(tasks.jar.archiveFile)
+    inputs.properties(bridgeVersion: project.version.toString(), mc: mcVersion, forge: forgeVersion, javaMajor: javaMajor)
+    outputs.file(layout.buildDirectory.file('libs/manifest.json'))
+    doLast {
+        def artifact = tasks.jar.archiveFile.get().asFile
+        def metadata = [schema: 1, artifact_id: "mc-bridge-forge-${mcVersion}-${forgeVersion}-${project.version}",
+            bridge_version: project.version.toString(), protocol: 1, loader: 'forge', mc_versions: [mcVersion],
+            loader_versions: [forgeVersion], java_major: javaMajor, size: artifact.length(), file: artifact.name,
+            sha256: java.security.MessageDigest.getInstance('SHA-256').digest(artifact.bytes).encodeHex().toString()]
+        new File(artifact.parentFile, 'manifest.json').text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(metadata)) + '\n'
+    }
+}
+tasks.build { dependsOn tasks.releaseManifest }

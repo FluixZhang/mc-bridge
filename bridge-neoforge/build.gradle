@@ -4,14 +4,13 @@ plugins {
 
 base { archivesName = 'mc-bridge-neoforge-1.20.4' }
 
-// Re-released to advertise the whole verified 20.4.x line. The module still
-// compiles against NeoForge 20.4.237; the 20.4.x patch line is binary compatible.
-
 dependencies {
     implementation project(':bridge-common')
     implementation 'net.neoforged:neoforge:20.4.237'
 }
 
+ext.neoMin = '20.4.167'
+ext.neoMax = '20.4.253'
 apply from: '../bridge-neoforge-chat/chat.gradle'
 
 runs {
@@ -33,6 +32,8 @@ jar {
 tasks.register('releaseManifest') {
     dependsOn tasks.jar
     inputs.file(tasks.jar.archiveFile)
+    inputs.property('neoMin', neoMin)
+    inputs.property('neoMax', neoMax)
     inputs.property('bridgeVersion', project.version.toString())
     outputs.file(layout.buildDirectory.file('libs/manifest.json'))
     doLast {
@@ -45,7 +46,7 @@ tasks.register('releaseManifest') {
             protocol: 1,
             loader: 'neoforge',
             mc_versions: ['1.20.4'],
-            loader_versions: ['>=20.4.167 <=20.4.253'],
+            loader_versions: [">=${neoMin} <=${neoMax}".toString()],
             java_major: 17,
             sha256: digest,
             size: artifact.length(),

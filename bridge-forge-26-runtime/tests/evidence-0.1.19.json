@@ -1,0 +1,335 @@
+{
+  "java": "Eclipse Temurin 25.0.5+8",
+  "bridge_version": "0.1.19",
+  "loader": "forge",
+  "protocol": 1,
+  "tests": [
+    "dedicated server + protocol player gameplay",
+    "command/completion/telemetry parity with protocol player"
+  ],
+  "rejected_build_inputs": [
+    "unlisted 26.1.1-63.0.99 shim",
+    "modified 26.1.1-63.0.0 shim"
+  ],
+  "verified": [
+    {
+      "mc": "26.1",
+      "forge": "62.0.0",
+      "published_candidates_in_catalog": 8,
+      "selected_forge_versions": [
+        "62.0.0"
+      ],
+      "artifact_id": "mc-bridge-forge-26.1-62.0.0-0.1.19",
+      "jar_sha256": "7c4c618ab014e58c246ab954e55961f20eb3784943d2e5d24be965e06f73dcc5",
+      "size": 39144,
+      "upstream_installer_sha1": "db60abafac4a78ae6fd7358783e63b9227bd5eec",
+      "patched_server_sha256": "3d664ae4c62e28a2082fd01f0d0c5e3f8a72c81b14b7e2e674b96c9057a2c031",
+      "compile_classpath_jar_count": 76,
+      "gameplay_counts": {
+        "chat": 5,
+        "player_advancement": 2,
+        "player_death": 1,
+        "player_join": 4,
+        "player_leave": 4
+      },
+      "parity_frames": 25,
+      "player_telemetry_witness": {
+        "sample_ticks": 555,
+        "sample_seconds": 27.654230234,
+        "tps": 20.0,
+        "mspt": 7.2953442324324325,
+        "online_players": 1
+      }
+    },
+    {
+      "mc": "26.1",
+      "forge": "62.0.9",
+      "published_candidates_in_catalog": 8,
+      "selected_forge_versions": [
+        "62.0.9"
+      ],
+      "artifact_id": "mc-bridge-forge-26.1-62.0.9-0.1.19",
+      "jar_sha256": "2461e60e4afad3eb144c0944e355b5addec969970e95c2282be6747d9a808340",
+      "size": 39144,
+      "upstream_installer_sha1": "c056b14c0f11226a0b6a03ed5e27452310353404",
+      "patched_server_sha256": "02ae4caebc61b601b02b8bfdded3dfc6f8a8baa05d4ec142eedc9cd16f3b2b40",
+      "compile_classpath_jar_count": 76,
+      "gameplay_counts": {
+        "chat": 5,
+        "player_advancement": 2,
+        "player_death": 1,
+        "player_join": 4,
+        "player_leave": 4
+      },
+      "parity_frames": 29,
+      "player_telemetry_witness": {
+        "sample_ticks": 131,
+        "sample_seconds": 6.491422181,
+        "tps": 20.0,
+        "mspt": 4.2548683053435115,
+        "online_players": 1
+      }
+    },
+    {
+      "mc": "26.1.1",
+      "forge": "63.0.0",
+      "published_candidates_in_catalog": 3,
+      "selected_forge_versions": [
+        "63.0.0"
+      ],
+      "artifact_id": "mc-bridge-forge-26.1.1-63.0.0-0.1.19",
+      "jar_sha256": "b8daff1a3f5dca30bf6ef0fd9a1c8db90e7439900a7cb510da17e6d4364dbebd",
+      "size": 39145,
+      "upstream_installer_sha1": "73486ffaf48676e14437af596d27c98512536fab",
+      "patched_server_sha256": "3839b57dfd9b3bca6f0c98e902e7b6f902dd49295578427eaec4f76eccfa104b",
+      "compile_classpath_jar_count": 76,
+      "gameplay_counts": {
+        "chat": 5,
+        "player_advancement": 2,
+        "player_death": 1,
+        "player_join": 4,
+        "player_leave": 4
+      },
+      "parity_frames": 25,
+      "player_telemetry_witness": {
+        "sample_ticks": 516,
+        "sample_seconds": 25.707630314,
+        "tps": 20.0,
+        "mspt": 7.699582232558139,
+        "online_players": 1
+      }
+    },
+    {
+      "mc": "26.1.1",
+      "forge": "63.0.1",
+      "published_candidates_in_catalog": 3,
+      "selected_forge_versions": [
+        "63.0.1"
+      ],
+      "artifact_id": "mc-bridge-forge-26.1.1-63.0.1-0.1.19",
+      "jar_sha256": "409d4cca080797c4942e97f92236996ef5a959c6b30ec66fbf235023bbab939c",
+      "size": 39144,
+      "upstream_installer_sha1": "603d6cb181af9a1628d3cbf33835f2600a574d14",
+      "patched_server_sha256": "c1faa30408d5080f203a27c3b25d0a48fbc2d2efb1129b0a8781381d863f15b2",
+      "compile_classpath_jar_count": 76,
+      "gameplay_counts": {
+        "chat": 5,
+        "player_advancement": 2,
+        "player_death": 1,
+        "player_join": 4,
+        "player_leave": 4
+      },
+      "parity_frames": 25,
+      "player_telemetry_witness": {
+        "sample_ticks": 537,
+        "sample_seconds": 26.74916544,
+        "tps": 20.0,
+        "mspt": 8.131065108007448,
+        "online_players": 1
+      }
+    },
+    {
+      "mc": "26.1.1",
+      "forge": "63.0.2",
+      "published_candidates_in_catalog": 3,
+      "selected_forge_versions": [
+        "63.0.2"
+      ],
+      "artifact_id": "mc-bridge-forge-26.1.1-63.0.2-0.1.19",
+      "jar_sha256": "c2d43679ff4f641f19b56b58a082b5f637a161a006c08211b24349707a2c357d",
+      "size": 39145,
+      "upstream_installer_sha1": "e62ae992c27bb98989fbabc70eb627b840bcd168",
+      "patched_server_sha256": "c1faa30408d5080f203a27c3b25d0a48fbc2d2efb1129b0a8781381d863f15b2",
+      "compile_classpath_jar_count": 76,
+      "gameplay_counts": {
+        "chat": 5,
+        "player_advancement": 2,
+        "player_death": 1,
+        "player_join": 4,
+        "player_leave": 4
+      },
+      "parity_frames": 25,
+      "player_telemetry_witness": {
+        "sample_ticks": 504,
+        "sample_seconds": 25.182676732,
+        "tps": 19.97404824566685,
+        "mspt": 6.834388494047619,
+        "online_players": 1
+      }
+    },
+    {
+      "mc": "26.1.2",
+      "forge": "64.0.0",
+      "published_candidates_in_catalog": 24,
+      "selected_forge_versions": [
+        "64.0.0"
+      ],
+      "artifact_id": "mc-bridge-forge-26.1.2-64.0.0-0.1.19",
+      "jar_sha256": "27f186b00f918f9bd9ac42058c8bcc2bd1fe69915f22072c69a3eb35a198d62a",
+      "size": 39145,
+      "upstream_installer_sha1": "37e9d6428b62d85e0fb66ba4279e0d5780bc4ffd",
+      "patched_server_sha256": "57da1cf70db0d1d4a534b094b86e761ce27ba45d9964698fd4dc168b0d1bbdc3",
+      "compile_classpath_jar_count": 76,
+      "gameplay_counts": {
+        "chat": 5,
+        "player_advancement": 2,
+        "player_death": 1,
+        "player_join": 4,
+        "player_leave": 4
+      },
+      "parity_frames": 27,
+      "player_telemetry_witness": {
+        "sample_ticks": 563,
+        "sample_seconds": 28.051739042,
+        "tps": 20.0,
+        "mspt": 8.838459603907637,
+        "online_players": 1
+      }
+    },
+    {
+      "mc": "26.1.2",
+      "forge": "64.1.6",
+      "published_candidates_in_catalog": 24,
+      "selected_forge_versions": [
+        "64.1.6"
+      ],
+      "artifact_id": "mc-bridge-forge-26.1.2-64.1.6-0.1.19",
+      "jar_sha256": "dff3ad1fa52de9bd0855556943d0f3d52641a1f6693329a06c400667ace067a8",
+      "size": 39144,
+      "upstream_installer_sha1": "252bf9802bd95cdcd32d9baec34813e691076fcb",
+      "patched_server_sha256": "c6b85c178b037519464d436a75b7c68408cbe591576270ba0e826542b50bf41b",
+      "compile_classpath_jar_count": 76,
+      "gameplay_counts": {
+        "chat": 5,
+        "player_advancement": 2,
+        "player_death": 1,
+        "player_join": 4,
+        "player_leave": 4
+      },
+      "parity_frames": 27,
+      "player_telemetry_witness": {
+        "sample_ticks": 603,
+        "sample_seconds": 29.991569394,
+        "tps": 20.0,
+        "mspt": 9.371944854063019,
+        "online_players": 1
+      }
+    },
+    {
+      "mc": "26.2",
+      "forge": "65.0.0",
+      "published_candidates_in_catalog": 17,
+      "selected_forge_versions": [
+        "65.0.0"
+      ],
+      "artifact_id": "mc-bridge-forge-26.2-65.0.0-0.1.19",
+      "jar_sha256": "d2edf02b729ce1f31731387834117805b635bb66ad93cc15391c9b3002028626",
+      "size": 39144,
+      "upstream_installer_sha1": "b4c2e2dc6f37cfa0c49066320f6cb135d9ae3403",
+      "patched_server_sha256": "96c007e7a07d878d99927796f71abf53741f580bc8e91db955af75b0cbb5080f",
+      "compile_classpath_jar_count": 76,
+      "gameplay_counts": {
+        "chat": 5,
+        "player_advancement": 2,
+        "player_death": 1,
+        "player_join": 4,
+        "player_leave": 4
+      },
+      "parity_frames": 25,
+      "player_telemetry_witness": {
+        "sample_ticks": 514,
+        "sample_seconds": 25.595831499,
+        "tps": 20.0,
+        "mspt": 7.375516394941634,
+        "online_players": 1
+      }
+    },
+    {
+      "mc": "26.2",
+      "forge": "65.1.6",
+      "published_candidates_in_catalog": 17,
+      "selected_forge_versions": [
+        "65.1.6"
+      ],
+      "artifact_id": "mc-bridge-forge-26.2-65.1.6-0.1.19",
+      "jar_sha256": "fc561d72f78fc015175b2752d2d6f94ee3b19c319e10d6570b5729a38c58b9c3",
+      "size": 39144,
+      "upstream_installer_sha1": "86287b1becc9978c557b1761873730460bb3aa51",
+      "patched_server_sha256": "bf25f79e8b86237dbdd8a029951434b88ed5e5b60f763c3169b2fe1441c16539",
+      "compile_classpath_jar_count": 76,
+      "gameplay_counts": {
+        "chat": 5,
+        "player_advancement": 2,
+        "player_death": 1,
+        "player_join": 4,
+        "player_leave": 4
+      },
+      "parity_frames": 26,
+      "player_telemetry_witness": {
+        "sample_ticks": 563,
+        "sample_seconds": 28.119012049,
+        "tps": 19.986477441691857,
+        "mspt": 7.843018047957371,
+        "online_players": 1
+      }
+    },
+    {
+      "mc": "26.3",
+      "forge": "66.0.0",
+      "published_candidates_in_catalog": 20,
+      "selected_forge_versions": [
+        "66.0.0"
+      ],
+      "artifact_id": "mc-bridge-forge-26.3-66.0.0-0.1.19",
+      "jar_sha256": "c972911bda7bec33fa295ac196a2708f48848dd9ce3f4f413636cda4f8d4117e",
+      "size": 39127,
+      "upstream_installer_sha1": "f3955629d40bb65fd0c48703c0a6f90e9962aa81",
+      "patched_server_sha256": "0448282a6f32a30f8d44a6b9bb44e86566ebcade2dcc246425fe0ab7a46f03ea",
+      "compile_classpath_jar_count": 76,
+      "gameplay_counts": {
+        "chat": 5,
+        "player_advancement": 2,
+        "player_death": 1,
+        "player_join": 4,
+        "player_leave": 4
+      },
+      "parity_frames": 27,
+      "player_telemetry_witness": {
+        "sample_ticks": 582,
+        "sample_seconds": 28.987014401,
+        "tps": 20.0,
+        "mspt": 7.196713204467354,
+        "online_players": 1
+      }
+    },
+    {
+      "mc": "26.3",
+      "forge": "66.1.9",
+      "published_candidates_in_catalog": 20,
+      "selected_forge_versions": [
+        "66.1.9"
+      ],
+      "artifact_id": "mc-bridge-forge-26.3-66.1.9-0.1.19",
+      "jar_sha256": "448d8b09033e042cf37e8be85e6138514ac211590ad13f03b32feecf1ec57326",
+      "size": 39127,
+      "upstream_installer_sha1": "0cd4e36b0b33854cabbf7f7049d881a9a9f1fc23",
+      "patched_server_sha256": "2d4b6c0e5d0d60886843d04405d418e16e284444a1b6c3c965470504bf6cb1ec",
+      "compile_classpath_jar_count": 76,
+      "gameplay_counts": {
+        "chat": 5,
+        "player_advancement": 2,
+        "player_death": 1,
+        "player_join": 4,
+        "player_leave": 4
+      },
+      "parity_frames": 27,
+      "player_telemetry_witness": {
+        "sample_ticks": 560,
+        "sample_seconds": 27.895746164,
+        "tps": 20.0,
+        "mspt": 7.259089501785714,
+        "online_players": 1
+      }
+    }
+  ]
+}

@@ -2,8 +2,15 @@ plugins {
     id 'java-library'
 }
 
-base { archivesName = 'mc-bridge-fabric-1.20plus' }
-version = '0.1.18'
+// The release manifest format is a Cartesian product. One broad MC list and one loader
+// range would wrongly offer Java-17-era Loader/Mixin to Java 25 servers.
+final profiles = [
+    17: [mc: ['1.20', '1.20.1', '1.20.2', '1.20.3', '1.20.4'], min: '0.14.21'],
+    21: [mc: ['1.20.5', '1.20.6', '1.21'] + (1..11).collect { "1.21.${it}".toString() }, min: '0.16.14'],
+    25: [mc: ['26.1', '26.1.1', '26.1.2', '26.2', '26.3'], min: '0.18.4']
+]
+base { archivesName = 'mc-bridge-fabric-java17' }
+version = '0.1.19'
 dependencies {
     implementation project(':bridge-common')
     compileOnly 'net.fabricmc:fabric-loader:0.15.7'
@@ -25,41 +32,47 @@ tasks.withType(JavaCompile).configureEach {
     options.compilerArgs += ['-proc:none']
 }
 
-jar {
-    manifest {
-        attributes(
-            'Implementation-Version': project.version,
-            'MCS-Protocol': '1'
-        )
+def manifests = profiles.collect { major, profile ->
+    def params = [bridgeVersion: version, javaMajor: major, loaderRange: ">=${profile.min} <=0.20.1".toString(),
+                  games: groovy.json.JsonOutput.toJson(profile.mc)]
+    def descriptor = major == 17 ? tasks.named('processResources') : tasks.register("resourcesJava${major}", Copy) {
+        from('src/main/resources') { include 'fabric.mod.json' }
+        into(layout.buildDirectory.dir("profile-resources/java${major}"))
     }
-    from(project(':bridge-common').sourceSets.main.output)
-}
-
-tasks.register('releaseManifest') {
-    dependsOn tasks.jar
-    inputs.file(tasks.jar.archiveFile)
-    inputs.property('bridgeVersion', project.version.toString())
-    outputs.file(layout.buildDirectory.file('libs/manifest.json'))
-    doLast {
-        def artifact = tasks.jar.archiveFile.get().asFile
-        def digest = java.security.MessageDigest.getInstance('SHA-256').digest(artifact.bytes).encodeHex().toString()
-        def metadata = [
-            schema: 1,
-            artifact_id: "mc-bridge-fabric-1.20plus-${project.version}",
-            bridge_version: project.version.toString(),
-            protocol: 1,
-            loader: 'fabric',
-            mc_versions: ['>=1.20 <1.22', '>=26.1 <27'],
-            loader_versions: ['>=0.14.0'],
-            java_major: 17,
-            sha256: digest,
-            size: artifact.length(),
-            file: artifact.name
-        ]
-        def text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(metadata)) + '\n'
-        new File(artifact.parentFile, 'manifest.json').text = text
+    descriptor.configure {
+        inputs.properties(params)
+        filesMatching('fabric.mod.json') { expand(params) }
+    }
+    def artifactTask = major == 17 ? tasks.named('jar') : tasks.register("jarJava${major}", Jar) {
+        archiveBaseName = "mc-bridge-fabric-java${major}"
+        destinationDirectory = layout.buildDirectory.dir("libs/java${major}")
+        from(sourceSets.main.output) { exclude 'fabric.mod.json' }
+        from(descriptor)
+    }
+    artifactTask.configure {
+        from(project(':bridge-common').sourceSets.main.output)
+        manifest { attributes('Implementation-Version': project.version, 'MCS-Protocol': '1') }
+    }
+    tasks.register("manifestJava${major}") {
+        dependsOn artifactTask
+        inputs.file(artifactTask.flatMap { it.archiveFile })
+        def out = artifactTask.flatMap { it.destinationDirectory.file('manifest.json') }
+        outputs.file(out)
+        doLast {
+            def artifact = artifactTask.get().archiveFile.get().asFile
+            def mod = new java.util.zip.ZipFile(artifact).withCloseable { zip ->
+                new groovy.json.JsonSlurper().parse(zip.getInputStream(zip.getEntry('fabric.mod.json')))
+            }
+            def metadata = [schema: 1, artifact_id: artifact.name - '.jar', bridge_version: mod.version,
+                protocol: 1, loader: 'fabric', mc_versions: mod.depends.minecraft,
+                loader_versions: [mod.depends.fabricloader], java_major: major,
+                sha256: java.security.MessageDigest.getInstance('SHA-256').digest(artifact.bytes).encodeHex().toString(),
+                size: artifact.length(), file: artifact.name]
+            out.get().asFile.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(metadata)) + '\n'
+        }
     }
 }
+tasks.register('releaseManifest') { dependsOn manifests }
 
 tasks.register('fabricNativeMessageProbe', JavaExec) {
     dependsOn tasks.testClasses
@@ -68,3 +81,13 @@ tasks.register('fabricNativeMessageProbe', JavaExec) {
 }
 tasks.check { dependsOn tasks.fabricNativeMessageProbe }
 tasks.build { dependsOn tasks.releaseManifest }
+
+tasks.register('fabricProfilesProbe', JavaExec) {
+    dependsOn tasks.releaseManifest, tasks.testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'dev.mcs.bridge.fabric.FabricProfilesProbe'
+    args(['libs/manifest.json', 'libs/java21/manifest.json', 'libs/java25/manifest.json'].collect {
+        layout.buildDirectory.file(it).get().asFile.absolutePath
+    })
+}
+tasks.check { dependsOn tasks.fabricProfilesProbe }
