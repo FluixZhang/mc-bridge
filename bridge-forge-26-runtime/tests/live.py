@@ -1,4 +1,5 @@
 """Exact pair smoke test: live.py INSTALL BRIDGE_JAR PREACCEPTED_EULA JAVA25."""
+import argparse
 import contextlib
 import hashlib
 import json
@@ -10,6 +11,8 @@ import subprocess
 import sys
 import tempfile
 import time
+import tomllib
+import zipfile
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'tests'))
@@ -19,11 +22,25 @@ from gameplay_audit import exercise
 from offline_player import NAME, Player, offline_uuid
 
 
-def probe(seed, jar, eula, java):
-    manifest = json.loads((jar.parent / 'manifest.json').read_text())
-    assert manifest['sha256'] == hashlib.sha256(jar.read_bytes()).hexdigest()
-    mc, = manifest['mc_versions']
-    loader, = manifest['loader_versions']
+def probe(seed, jar, eula, java, candidate=None):
+    digest = hashlib.sha256(jar.read_bytes()).hexdigest()
+    if candidate:
+        mc, loader, bridge_version = candidate
+        with zipfile.ZipFile(jar) as archive:
+            descriptor = tomllib.loads(archive.read('META-INF/mods.toml').decode())
+        assert descriptor['mods'][0]['version'] == bridge_version
+        deps = {r['modId']: r['versionRange'] for r in descriptor['dependencies']['mcs_bridge']}
+        assert deps['minecraft'] == f'[{mc}]'
+        span = deps['forge']
+        assert span.startswith('[') and span.endswith(']')
+        ends = [tuple(map(int, v.split('.'))) for v in span[1:-1].split(',')]
+        assert 1 <= len(ends) <= 2 and ends[0] <= tuple(map(int, loader.split('.'))) <= ends[-1]
+    else:
+        manifest = json.loads((jar.parent / 'manifest.json').read_text())
+        assert manifest['sha256'] == digest
+        bridge_version = manifest['bridge_version']
+        mc, = manifest['mc_versions']
+        loader, = manifest['loader_versions']
     assert [line.strip() for line in eula.read_text().splitlines()
             if line.strip() and not line.lstrip().startswith(('#', '!'))] == ['eula=true']
     with tempfile.TemporaryDirectory(prefix='forge26-smoke-') as tmp:
@@ -82,7 +99,7 @@ def probe(seed, jar, eula, java):
                         send(dict(type='command', id=text, command=text))
                         return until(lambda f: f.get('id') == text)
                     hello = until(lambda f: f['type'] == 'hello')
-                    assert (hello['loader'], hello['mc_version'], hello['loader_version'], hello['bridge_version']) == ('forge', mc, loader, manifest['bridge_version']), hello
+                    assert (hello['loader'], hello['mc_version'], hello['loader_version'], hello['bridge_version']) == ('forge', mc, loader, bridge_version), hello
                     send(dict(type='hello_ack', protocol=1, run_id='forge26-smoke', telemetry_interval_ms=1000))
                     until(lambda f: f['type'] == 'telemetry' and f.get('dimensions'))
                     send(dict(type='complete', id='c', buffer='sa', cursor=2))
@@ -114,9 +131,9 @@ def probe(seed, jar, eula, java):
                 second, _ = listener.accept()
                 with second:
                     expect = dict(type='hello', protocol=1, run_id='forge26-smoke', loader='forge',
-                                  mc_version=mc, loader_version=loader, bridge_version=manifest['bridge_version'])
+                                  mc_version=mc, loader_version=loader, bridge_version=bridge_version)
                     parity(second, proc, expect, report, port)
-                print(json.dumps({'hello': hello, 'events': events, 'parity': report, 'sha256': manifest['sha256']}))
+                result = {'hello': hello, 'events': events, 'parity': report, 'sha256': digest}
             finally:
                 if proc.poll() is None:
                     with contextlib.suppress(BrokenPipeError):
@@ -128,8 +145,16 @@ def probe(seed, jar, eula, java):
                         proc.kill()
                         proc.wait()
 
+            assert proc.returncode == 0, proc.returncode
+            print(json.dumps(result | {'exit_code': proc.returncode}))
+
 
 if __name__ == '__main__':
     if not __debug__:
         sys.exit('assertions required; do not run with -O')
-    probe(*(Path(p).resolve() for p in sys.argv[1:]))
+    parser = argparse.ArgumentParser(description=__doc__)
+    for name in ('seed', 'jar', 'eula', 'java'):
+        parser.add_argument(name, type=Path)
+    parser.add_argument('--candidate', nargs=3, metavar=('MC', 'FORGE', 'BRIDGE'))
+    args = parser.parse_args()
+    probe(args.seed.resolve(), args.jar.resolve(), args.eula.resolve(), args.java.resolve(), args.candidate)

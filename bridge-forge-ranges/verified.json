@@ -1,0 +1,225 @@
+{
+  "1.20.1": {
+    "sha256": "3f731c02ae9a36653d6239622ec9610ac3ca28c7203946804f40c24f9cef6929",
+    "gameplay": {
+      "47.3.0": {
+        "exit_code": 0,
+        "event_counts": {
+          "chat": 8,
+          "player_advancement": 2,
+          "player_death": 1,
+          "player_join": 4,
+          "player_leave": 4
+        },
+        "patched_server_sha256": "729f188c185e1915b4f70c80676ebdd9b4f24c5de6acc2dede21dd0136cbc287"
+      },
+      "47.4.0": {
+        "exit_code": 0,
+        "event_counts": {
+          "chat": 8,
+          "player_advancement": 2,
+          "player_death": 1,
+          "player_join": 4,
+          "player_leave": 4
+        },
+        "patched_server_sha256": "c57f937f2d393f5411f45a1160d3d34baea19321a5975300a3ab62bfd1f4ebb3"
+      },
+      "47.4.28": {
+        "exit_code": 0,
+        "event_counts": {
+          "chat": 8,
+          "player_advancement": 2,
+          "player_death": 1,
+          "player_join": 4,
+          "player_leave": 4
+        },
+        "patched_server_sha256": "993c0ee3f6c3a4e6cf47119a929f490c5b59a8e8ca0a4f3624e1fdb80508f26c"
+      }
+    }
+  },
+  "1.20.3": {
+    "sha256": "21cfe7b457e1246d609f4253d1c44375e5d8ab24a37eda078a846ab00ff66bdf",
+    "gameplay": {
+      "49.0.1": {
+        "exit_code": 0,
+        "event_counts": {
+          "chat": 8,
+          "player_advancement": 2,
+          "player_death": 1,
+          "player_join": 4,
+          "player_leave": 4
+        }
+      },
+      "49.0.2": {
+        "exit_code": 0,
+        "event_counts": {
+          "chat": 8,
+          "player_advancement": 2,
+          "player_death": 1,
+          "player_join": 4,
+          "player_leave": 4
+        }
+      }
+    }
+  },
+  "1.20.4": {
+    "sha256": "012eeba937359b5b125c17528a4da1e88c8f7d1030ffd73665e9052edf98cde1",
+    "gameplay": {
+      "49.0.3": {
+        "exit_code": 0,
+        "event_counts": {
+          "chat": 8,
+          "player_advancement": 2,
+          "player_death": 1,
+          "player_join": 4,
+          "player_leave": 4
+        }
+      },
+      "49.2.13": {
+        "exit_code": 0,
+        "event_counts": {
+          "chat": 8,
+          "player_advancement": 2,
+          "player_death": 1,
+          "player_join": 4,
+          "player_leave": 4
+        }
+      }
+    }
+  },
+  "26.1": {
+    "sha256": "15b838f232958471c860ecdbc01c9085975aa562b93d92278be48055849a39dd",
+    "gameplay": {
+      "62.0.0": {
+        "exit_code": 0,
+        "event_counts": {
+          "chat": 5,
+          "player_advancement": 2,
+          "player_death": 1,
+          "player_join": 4,
+          "player_leave": 4
+        },
+        "parity_frames": 25
+      },
+      "62.0.9": {
+        "exit_code": 0,
+        "event_counts": {
+          "chat": 5,
+          "player_advancement": 2,
+          "player_death": 1,
+          "player_join": 4,
+          "player_leave": 4
+        },
+        "parity_frames": 25
+      }
+    }
+  },
+  "26.1.1": {
+    "sha256": "afa7991dc42b0c4df7fb4af09f95d2fe9d93f00243bf96d155aae92330c6cee5",
+    "gameplay": {
+      "63.0.0": {
+        "exit_code": 0,
+        "event_counts": {
+          "chat": 5,
+          "player_advancement": 2,
+          "player_death": 1,
+          "player_join": 4,
+          "player_leave": 4
+        },
+        "parity_frames": 27
+      },
+      "63.0.2": {
+        "exit_code": 0,
+        "event_counts": {
+          "chat": 5,
+          "player_advancement": 2,
+          "player_death": 1,
+          "player_join": 4,
+          "player_leave": 4
+        },
+        "parity_frames": 25
+      }
+    }
+  },
+  "26.1.2": {
+    "sha256": "e8e28c58f218f6f48bc0a13a53b2ff89e1776e529325c5ddcaa4e2754bd537c6",
+    "gameplay": {
+      "64.0.0": {
+        "exit_code": 0,
+        "event_counts": {
+          "chat": 5,
+          "player_advancement": 2,
+          "player_death": 1,
+          "player_join": 4,
+          "player_leave": 4
+        },
+        "parity_frames": 25
+      },
+      "64.1.6": {
+        "exit_code": 0,
+        "event_counts": {
+          "chat": 5,
+          "player_advancement": 2,
+          "player_death": 1,
+          "player_join": 4,
+          "player_leave": 4
+        },
+        "parity_frames": 25
+      }
+    }
+  },
+  "26.2": {
+    "sha256": "895d4b3de6442b610f5f64cbfd79f26c0e1afdcf529c870d12bced0262547500",
+    "gameplay": {
+      "65.0.0": {
+        "exit_code": 0,
+        "event_counts": {
+          "chat": 5,
+          "player_advancement": 2,
+          "player_death": 1,
+          "player_join": 4,
+          "player_leave": 4
+        },
+        "parity_frames": 26
+      },
+      "65.1.6": {
+        "exit_code": 0,
+        "event_counts": {
+          "chat": 5,
+          "player_advancement": 2,
+          "player_death": 1,
+          "player_join": 4,
+          "player_leave": 4
+        },
+        "parity_frames": 25
+      }
+    }
+  },
+  "26.3": {
+    "sha256": "a6d99d8e66bc067294e5af31a714037f1552b1bbfffab30a708c89a839675fa4",
+    "gameplay": {
+      "66.0.0": {
+        "exit_code": 0,
+        "event_counts": {
+          "chat": 5,
+          "player_advancement": 2,
+          "player_death": 1,
+          "player_join": 4,
+          "player_leave": 4
+        },
+        "parity_frames": 27
+      },
+      "66.1.9": {
+        "exit_code": 0,
+        "event_counts": {
+          "chat": 5,
+          "player_advancement": 2,
+          "player_death": 1,
+          "player_join": 4,
+          "player_leave": 4
+        },
+        "parity_frames": 25
+      }
+    }
+  }
+}

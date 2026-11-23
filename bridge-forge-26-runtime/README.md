@@ -39,3 +39,5 @@ Results are per **MC + Forge + Java + bridge SHA-256**. Tests do not imply compa
 | 26.3 | 66.0.0, 66.1.9 |
 
 See `tests/evidence-0.1.19.json` for the exact JAR and fixture hashes and measured results. With only these manifests, the backend selector matched **11 distinct Forge builds across 5 Minecraft releases**, out of 72 catalog candidates. The other 61 builds remain unverified and unselected. The table is a list of pins, not version ranges.
+
+The [0.1.20 closed-range releases](../bridge-forge-ranges/README.md) use these exact artifacts as verified inputs; this module still produces exact 0.1.19 releases.

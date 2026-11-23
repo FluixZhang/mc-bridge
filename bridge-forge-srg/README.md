@@ -49,3 +49,5 @@ mcs-backend/target/debug/examples/bridge_matrix \
 ```
 
 `evidence/selection.json` records that validation, including the three parity-to-selected-digest matches. This catalog covers only the four exact supported Forge tuples; it does not claim adjacent-version coverage.
+
+See the [separate 0.1.20 closed ranges](../bridge-forge-ranges/README.md) for 1.20.3 and 1.20.4. The exact SRG build and its verified hashes above remain unchanged.

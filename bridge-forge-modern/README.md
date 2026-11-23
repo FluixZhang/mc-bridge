@@ -1,5 +1,7 @@
 # Pre-26 modern Forge — protocol 1, bridge 0.1.19
 
+For the 0.1.20 Java 21 NAMED loader ranges, see [bounds, build steps and evidence](../bridge-forge-ranges/NAMED.md). The 0.1.19 pins below remain exact.
+
 Minecraft code, native public-chat observation, and bounded common transport are
 shared between the fixed ForgeGradle 1.20.1 module and a prepared-runtime builder.
 Per-version code handles command result callbacks, advancement accessors, gamerules,
@@ -135,3 +137,5 @@ The existing `tests/release_gate.sh` also passed with 1.21.8/58.0.0 accepted and
 stale metadata and missing runtime libraries. No backend artifact import,
 registry selection, deployment, or managed-instance integration was performed.
 The extra telemetry parity probe above was not rerun on these four alternates.
+
+The separate [0.1.20 range build](../bridge-forge-ranges/README.md) uses selected exact JARs as verified inputs. It does not relax this module’s exact 0.1.19 admission gate.

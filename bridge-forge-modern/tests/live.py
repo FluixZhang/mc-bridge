@@ -6,6 +6,7 @@ import contextlib
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import socket
@@ -35,7 +36,12 @@ def probe(seed, jar, java, players=False, candidate=None):
         descriptor = tomllib.loads(archive.read('META-INF/mods.toml').decode('utf-8'))
         assert descriptor['mods'][0]['version'] == bridge
         bounds = {e['modId']: e['versionRange'] for e in descriptor['dependencies']['mcs_bridge']}
-        assert bounds['forge'] == f'[{loader}]' and bounds['minecraft'] == f'[{mc}]'
+        assert bounds['minecraft'] == f'[{mc}]'
+        if candidate and (span := re.fullmatch(r'\[([0-9.]+),([0-9.]+)\]', bounds['forge'])):
+            version = lambda v: tuple(map(int, v.split('.')))
+            assert version(span[1]) <= version(loader) <= version(span[2])
+        else:
+            assert bounds['forge'] == f'[{loader}]'
     with tempfile.TemporaryDirectory(prefix='forge-probe-') as tmp:
         root = Path(tmp)
         shutil.copytree(seed / 'libraries', root / 'libraries')
@@ -57,8 +63,13 @@ def probe(seed, jar, java, players=False, candidate=None):
             listener.bind(path)
             listener.listen()
             listener.settimeout(1)
-            proc = subprocess.Popen([java, '-Xmx768M', '-XX:ActiveProcessorCount=2',
-                f'@libraries/net/minecraftforge/forge/{mc}-{loader}/unix_args.txt', 'nogui'],
+            args_file = f'libraries/net/minecraftforge/forge/{mc}-{loader}/unix_args.txt'
+            launch = [f'@{args_file}']
+            shim_only = (mc, loader) in {('1.20.3', '49.0.1'), ('1.20.3', '49.0.2'), ('1.20.4', '49.0.3')}
+            if shim_only and not (root / args_file).is_file():
+                # Early Forge 49 installers supply a runnable shim rather than an args file.
+                launch = ['-jar', f'forge-{mc}-{loader}-shim.jar']
+            proc = subprocess.Popen([java, '-Xmx768M', '-XX:ActiveProcessorCount=2', *launch, 'nogui'],
                 cwd=root, stdin=subprocess.PIPE, stdout=sys.stderr, env=os.environ | {
                 'MCS_BRIDGE_SOCKET': path, 'MCS_BRIDGE_RUN_ID': 'forge-probe'})
             try:

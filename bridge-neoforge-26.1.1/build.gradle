@@ -1,5 +1,5 @@
 ext.minecraftVersion = '26.1.1'
 ext.neoVersion = '26.1.1.15-beta'
 ext.runtimeProperty = 'neoforge2611Runtime'
-ext.defaultRuntime = '/data/srv/mcs/data/verification/bridge26-extra/26.1.1.15-beta'
+ext.defaultRuntime = '../../.test-data/verification/bridge26-extra/26.1.1.15-beta'
 apply from: '../bridge-neoforge-26/runtime.gradle'
