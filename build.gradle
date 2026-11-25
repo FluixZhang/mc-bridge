@@ -4,7 +4,10 @@ plugins {
 
 allprojects {
     group = 'dev.mcs'
-    version = '0.1.14'
+    // Keep digest-pinned historical builds reproducible; opt in to the new release.
+    ext.bridgeVersion = { historical -> providers.gradleProperty('bridgeRelease031').isPresent() ? '0.3.1' : historical }
+    ext.bridgeAllVersions031 = '(,1),[1,)'
+    version = bridgeVersion('0.1.14')
 
     repositories {
         mavenCentral()
@@ -25,6 +28,24 @@ subprojects {
     tasks.withType(JavaCompile).configureEach {
         options.encoding = 'UTF-8'
         options.release = 17
+    }
+
+    // Runtime admission is independent of the pinned compile/remap classpath.
+    if (providers.gradleProperty('bridgeRelease031').isPresent()) {
+        // Some adjacent compile profiles produce identical classes. Keep the profile
+        // identity auditable even though the admission predicates no longer distinguish them.
+        tasks.matching { it.name == 'releaseManifest' && project.name != 'bridge-fabric' }.configureEach { enabled = false }
+        afterEvaluate {
+            if (name != 'bridge-fabric' && name.startsWith('bridge-') && !name.startsWith('bridge-common')) {
+                tasks.named('jar') { manifest { attributes('MCS-Build-Profile': archiveBaseName.get()) } }
+            }
+        }
+        tasks.named('processResources') {
+            inputs.property('unrestrictedRuntime031', bridgeAllVersions031)
+            filesMatching('META-INF/*mods.toml') {
+                filter { line -> line.replaceFirst(/^(loaderVersion|versionRange)="[^"]+"$/, '$1="' + bridgeAllVersions031 + '"') }
+            }
+        }
     }
 
     tasks.withType(AbstractArchiveTask).configureEach {

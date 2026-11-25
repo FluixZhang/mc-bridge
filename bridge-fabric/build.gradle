@@ -4,13 +4,14 @@ plugins {
 
 // The release manifest format is a Cartesian product. One broad MC list and one loader
 // range would wrongly offer Java-17-era Loader/Mixin to Java 25 servers.
+version = bridgeVersion('0.1.21')
 final profiles = [
     17: [mc: ['1.20', '1.20.1', '1.20.2', '1.20.3', '1.20.4'], min: '0.14.21'],
     21: [mc: ['1.20.5', '1.20.6', '1.21'] + (1..11).collect { "1.21.${it}".toString() }, min: '0.16.14'],
-    25: [mc: ['26.1', '26.1.1', '26.1.2', '26.2', '26.3'], min: '0.18.4']
+    25: [mc: ['26.1', '26.1.1', '26.1.2', '26.2', '26.3'], min: version == '0.3.1' ? '0.18.3' : '0.18.4']
 ]
 base { archivesName = 'mc-bridge-fabric-java17' }
-version = '0.1.19'
+if (project.version == '0.3.1') layout.buildDirectory.set(file('build/0.3.1'))
 dependencies {
     implementation project(':bridge-common')
     compileOnly 'net.fabricmc:fabric-loader:0.15.7'
@@ -33,8 +34,11 @@ tasks.withType(JavaCompile).configureEach {
 }
 
 def manifests = profiles.collect { major, profile ->
-    def params = [bridgeVersion: version, javaMajor: major, loaderRange: ">=${profile.min} <=0.20.1".toString(),
+    def selector = ">=${profile.min} <=0.20.1".toString()
+    def params = [bridgeVersion: version, javaMajor: major, loaderRange: ">=${profile.min} <0.21.0-0".toString(),
                   games: groovy.json.JsonOutput.toJson(profile.mc)]
+    params.javaRange = ">=${major}"
+    if (version == '0.3.1') params += [loaderRange: '*', games: '"*"', javaRange: '*']
     def descriptor = major == 17 ? tasks.named('processResources') : tasks.register("resourcesJava${major}", Copy) {
         from('src/main/resources') { include 'fabric.mod.json' }
         into(layout.buildDirectory.dir("profile-resources/java${major}"))
@@ -50,13 +54,16 @@ def manifests = profiles.collect { major, profile ->
         from(descriptor)
     }
     artifactTask.configure {
+        if (version == '0.3.1') manifest { attributes('MCS-Target-Java': major) }
         from(project(':bridge-common').sourceSets.main.output)
         manifest { attributes('Implementation-Version': project.version, 'MCS-Protocol': '1') }
     }
     tasks.register("manifestJava${major}") {
         dependsOn artifactTask
+        inputs.property('loaderSelector', selector)
         inputs.file(artifactTask.flatMap { it.archiveFile })
-        def out = artifactTask.flatMap { it.destinationDirectory.file('manifest.json') }
+        def filename = version == '0.3.1' ? 'build-profile.json' : 'manifest.json'
+        def out = artifactTask.flatMap { it.destinationDirectory.file(filename) }
         outputs.file(out)
         doLast {
             def artifact = artifactTask.get().archiveFile.get().asFile
@@ -64,10 +71,14 @@ def manifests = profiles.collect { major, profile ->
                 new groovy.json.JsonSlurper().parse(zip.getInputStream(zip.getEntry('fabric.mod.json')))
             }
             def metadata = [schema: 1, artifact_id: artifact.name - '.jar', bridge_version: mod.version,
-                protocol: 1, loader: 'fabric', mc_versions: mod.depends.minecraft,
-                loader_versions: [mod.depends.fabricloader], java_major: major,
+                protocol: 1, loader: 'fabric', mc_versions: profile.mc,
+                loader_versions: [selector], java_major: major,
                 sha256: java.security.MessageDigest.getInstance('SHA-256').digest(artifact.bytes).encodeHex().toString(),
                 size: artifact.length(), file: artifact.name]
+            if (version == '0.3.1') {
+                metadata.remove('schema') // informational build report, never an install manifest
+                metadata.remove('loader_versions')
+            }
             out.get().asFile.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(metadata)) + '\n'
         }
     }
@@ -86,7 +97,8 @@ tasks.register('fabricProfilesProbe', JavaExec) {
     dependsOn tasks.releaseManifest, tasks.testClasses
     classpath = sourceSets.test.runtimeClasspath
     mainClass = 'dev.mcs.bridge.fabric.FabricProfilesProbe'
-    args(['libs/manifest.json', 'libs/java21/manifest.json', 'libs/java25/manifest.json'].collect {
+    def filename = version == '0.3.1' ? 'build-profile.json' : 'manifest.json'
+    args(['libs', 'libs/java21', 'libs/java25'].collect { it + '/' + filename }.collect {
         layout.buildDirectory.file(it).get().asFile.absolutePath
     })
 }

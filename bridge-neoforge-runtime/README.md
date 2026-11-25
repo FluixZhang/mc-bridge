@@ -26,8 +26,12 @@ loader and bridge versions, the artifact SHA-256 and observed chat records.
 then can `:bridge-neoforge-runtime:releaseManifest` (also part of `build`) emit
 a selector manifest for the **same game, loader, bridge version and JAR hash**.
 If a source or compiler change produces a different digest, repeat the live
-test; do not copy an old evidence row. Every manifest and mod descriptor pins
-one game and one loader. The existing 1.21.1 range ends at **21.1.265**; do not
+test; do not copy an old evidence row. Every manifest pins one game and one
+loader. In the 0.1.21 stable candidates, the mod descriptor admits later
+patches on the same NeoForge game line; beta candidates remain exact. The
+evidence ledger has not been extended.
+
+The existing 1.21.1 range ends at **21.1.265**; do not
 publish a second 0.1.19 selector overlapping that range. There is no claim for
 intervening untested 26.x betas, snapshots, or future loader patches.
 

@@ -2,9 +2,10 @@ buildscript {
     repositories { maven { url = 'https://maven.minecraftforge.net' }; mavenCentral(); gradlePluginPortal() }
     dependencies { classpath 'net.minecraftforge.gradle:ForgeGradle:6.0.36' }
 }
+if (providers.gradleProperty('bridgeRelease031').isPresent()) layout.buildDirectory.set(file('build/0.3.1'))
 apply plugin: 'net.minecraftforge.gradle'
 
-version = '0.1.19'
+version = bridgeVersion('0.1.19')
 base { archivesName = 'mc-bridge-neoforge-1.20.1-47.1.106' }
 java { toolchain.languageVersion = JavaLanguageVersion.of(17) }
 minecraft { mappings channel: 'official', version: '1.20.1' }

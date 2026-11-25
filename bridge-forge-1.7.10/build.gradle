@@ -22,7 +22,8 @@ base { archivesName = 'mc-bridge-forge-1.7.10' }
 // modules so their hardcoded metadata stays consistent with the root version.
 // The 1.7.10 artifact is re-released to widen its verified build range to the
 // whole 10.13.x line.
-version = '0.1.14'
+version = bridgeVersion('0.1.14')
+if (project.version == '0.3.1') apply from: '../gradle/legacy-version.gradle'
 
 // The 1.7.10 Forge universal jar is published without a POM, so resolve it as a
 // plain artifact from an Ivy repository. Only the compile-time Forge API is

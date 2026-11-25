@@ -12,8 +12,8 @@ These are **bounded ABI inferences**, not claims that every patch or modpack was
 **Build.** Prepare the two digest-pinned 0.1.19 exact JARs as described by that gate (`:bridge-forge-runtime:jar -PforgeRuntime=…` with each checked NAMED installer shim). From `mc-bridge`, run:
 
 ```sh
-python3 bridge-forge-ranges/build.py 1.21.8 --candidate  # JAR only
-python3 bridge-forge-ranges/build.py 1.21.8              # reviewed digest + both reports required
+python3 bridge-forge-ranges/build.py 1.21.8 --historical --candidate  # JAR only
+python3 bridge-forge-ranges/build.py 1.21.8 --historical              # reviewed digest + both reports required
 python3 -m unittest discover -s bridge-forge-ranges -p test_named.py
 ```
 
@@ -26,6 +26,6 @@ The packager uses the oldest accepted payload. Before packaging, it compares eve
 To reproduce for one line, put the official shims and declared JARs in a flat cache (original filenames), then run offline:
 
 ```sh
-python3 bridge-forge-ranges/named_api.py bridge-forge-ranges/build/1.21.8/libs/*.jar \
+python3 bridge-forge-ranges/named_api.py bridge-forge-ranges/build/1.21.8/libs/*-0.1.20.jar \
   58.0.0 58.1.26 maven-metadata.xml /path/to/cache
 ```

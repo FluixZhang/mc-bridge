@@ -1,0 +1,7 @@
+// Never apply optimistic declarations to the digest-pinned historical release recipes.
+ext.forgeDeclaration = { String mc, String pin ->
+    if (project.version != '0.3.1') return "[${pin}]"
+    def rows = new groovy.json.JsonSlurper().parse(rootProject.file('release/forge-0.3.1.json'))
+    if (rows[mc]?.pin != pin) throw new GradleException("Unexpected 0.3.1 Forge compile tuple: ${mc}/${pin}")
+    return rows[mc].loader
+}

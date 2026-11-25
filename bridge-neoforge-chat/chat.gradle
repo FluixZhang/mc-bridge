@@ -1,17 +1,18 @@
 // Shared by all NeoForge adapter generations, never by Forge.
-// Bounded 1.20/1.21 descriptors changed; leave exact-pair 26.x artifacts untouched.
-version = project.findProperty('neoChatVersion') ?: (project.hasProperty('neoMin') ? '0.1.19' : '0.1.18')
+apply from: rootProject.file('bridge-neoforge-chat/loader-range.gradle')
+version = bridgeVersion(project.findProperty('neoChatVersion') ?: (project.findProperty('neoVersion')?.endsWith('-beta') ? '0.1.18' : '0.1.21'))
 sourceSets.main.java.srcDir '../bridge-neoforge-chat/src/main/java'
 sourceSets.main.resources.srcDir '../bridge-neoforge-chat/src/main/resources'
 
-// MC 26 also expands exact game/loader versions in its own runtime.gradle.
+// Runtime-based modules expand their own descriptors.
 if (!project.hasProperty('minecraftVersion')) {
     processResources {
         inputs.property('bridgeVersion', project.version.toString())
+        inputs.property('neoRange', neoDeclaration(neoMin))
         inputs.property('neoMin', neoMin)
         inputs.property('neoMax', neoMax)
         filesMatching('META-INF/*mods.toml') {
-            expand(bridgeVersion: project.version.toString(), neoMin: neoMin, neoMax: neoMax)
+            expand(bridgeVersion: project.version.toString(), neoMin: neoMin, neoMax: neoMax, neoRange: neoDeclaration(neoMin))
         }
     }
 }

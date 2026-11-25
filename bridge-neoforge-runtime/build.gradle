@@ -41,7 +41,7 @@ if (!classic && !newApi) {
     sourceSets.main.java.srcDir "../bridge-neoforge-modern/src/${profile}-profile/java"
 }
 apply from: '../bridge-neoforge-chat/chat.gradle'
-version = '0.1.19'
+version = bridgeVersion(neoVersion.endsWith('-beta') ? '0.1.19' : '0.1.21')
 if (classic) {
     // FML 1.0.16 cannot load the synthetic Args$1 emitted by @ModifyArgs.
     // Use a single-argument injection with the loader's own MixinExtras @Local.
@@ -74,7 +74,7 @@ tasks.withType(JavaCompile).configureEach {
     } else javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(major) }
 }
 processResources {
-    def substitutions = [bridgeVersion: project.version.toString(), mcVersion: minecraftVersion, neoVersion: neoVersion, fmlMajor: fml.tokenize('.')[0],
+    def substitutions = [bridgeVersion: project.version.toString(), mcVersion: minecraftVersion, neoRange: neoDeclaration(neoVersion), fmlMajor: fml.tokenize('.')[0],
                          dependencyKind: classic ? 'mandatory=true' : 'type="required"']
     inputs.properties(substitutions)
     filesMatching('META-INF/neoforge.mods.toml') { expand(substitutions) }
@@ -82,6 +82,7 @@ processResources {
         into 'META-INF'
         rename { 'mods.toml' }
         expand(substitutions)
+        if (project.version == '0.3.1') filter { line -> line.replaceFirst(/^(loaderVersion|versionRange)="[^"]+"$/, '$1="' + bridgeAllVersions031 + '"') }
     }
 }
 jar {

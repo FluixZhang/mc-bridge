@@ -18,7 +18,7 @@ class NamedGate(unittest.TestCase):
         self.assertEqual(set(rows), {'1.20.6', '1.21.1', '1.21.8', '1.21.11'})
         self.assertTrue(set(rows).isdisjoint(build.load(build.HERE / 'matrix.json')))
         for mc, row in rows.items():
-            named.check_live(mc, row['endpoints'], build.VERSION, row['sha256'], build.HERE / 'evidence/named')
+            named.check_live(mc, row['endpoints'], build.HISTORICAL, row['sha256'], build.HERE / 'evidence/named')
 
     def test_packaged_ranges(self):
         for mc, row in build.load(build.HERE / 'named.json').items():
@@ -60,19 +60,26 @@ class NamedGate(unittest.TestCase):
                     report = build.load(path)
                     report['sha256'] = digest
                     path.write_text(json.dumps(report))
-                build.build(mc)
-                self.assertEqual(build.load(manifest)['loader_versions'], ['>=58.0.0 <=58.1.26'])
+                # Even correct fixture bytes cannot reuse a different bridge version's transcript.
+                with self.assertRaisesRegex(ValueError, 'real-player evidence'):
+                    build.build(mc)
+                reviewed = build.build(mc, version=build.HISTORICAL).with_name('manifest.json')
+                snapshot = reviewed.read_bytes()
+                self.assertEqual(build.load(reviewed)['loader_versions'], ['>=58.0.0 <=58.1.26'])
+                manifest.write_text('stale')
                 build.build(mc, candidate=True)
                 self.assertFalse(manifest.exists())
+                self.assertEqual(reviewed.read_bytes(), snapshot)
+                manifest = reviewed
                 # Failure at the second endpoint must not be hidden by a passing first one.
                 for bad in [{'exit_code': 137}, {'events': []}, {'players': False}, {'sha256': 'wrong'}]:
                     manifest.write_text('stale')
                     path.write_text(json.dumps(report | bad))
                     with self.assertRaisesRegex(ValueError, 'real-player evidence'):
-                        build.build(mc)
+                        build.build(mc, version=build.HISTORICAL)
                     self.assertFalse(manifest.exists())
                 path.unlink()
                 manifest.write_text('stale')
                 with self.assertRaises(FileNotFoundError):
-                    build.build(mc)
+                    build.build(mc, version=build.HISTORICAL)
                 self.assertFalse(manifest.exists())

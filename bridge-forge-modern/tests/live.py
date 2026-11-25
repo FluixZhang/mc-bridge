@@ -6,7 +6,6 @@ import contextlib
 import hashlib
 import json
 import os
-import re
 from pathlib import Path
 import shutil
 import socket
@@ -17,6 +16,9 @@ import time
 import uuid
 import tomllib
 import zipfile
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'bridge-forge-ranges'))
+from declaration import admits_forge
 
 
 def probe(seed, jar, java, players=False, candidate=None):
@@ -37,9 +39,8 @@ def probe(seed, jar, java, players=False, candidate=None):
         assert descriptor['mods'][0]['version'] == bridge
         bounds = {e['modId']: e['versionRange'] for e in descriptor['dependencies']['mcs_bridge']}
         assert bounds['minecraft'] == f'[{mc}]'
-        if candidate and (span := re.fullmatch(r'\[([0-9.]+),([0-9.]+)\]', bounds['forge'])):
-            version = lambda v: tuple(map(int, v.split('.')))
-            assert version(span[1]) <= version(loader) <= version(span[2])
+        if candidate:
+            assert admits_forge(bounds['forge'], loader), (bounds['forge'], loader)
         else:
             assert bounds['forge'] == f'[{loader}]'
     with tempfile.TemporaryDirectory(prefix='forge-probe-') as tmp:

@@ -33,16 +33,26 @@ public final class FabricProfilesProbe {
                 check(m.get("size").getAsLong() == Files.size(artifact), m);
                 check(m.get("sha256").getAsString().equals(HexFormat.of().formatHex(
                         MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(artifact)))), m);
-                JsonArray mc = deps.getAsJsonArray("minecraft");
-                check(mc.equals(m.get("mc_versions")), deps);
+                boolean wildcard = mod.get("version").getAsString().equals("0.3.1");
+                JsonArray mc = m.getAsJsonArray("mc_versions");
+                if (wildcard) {
+                    for (String id : Set.of("minecraft", "java", "fabricloader")) {
+                        String value = deps.get(id).getAsString();
+                        check(value.equals("*") && VersionPredicate.parse(value).test(Version.parse("1.0-beta.1")), deps);
+                    }
+                } else check(mc.equals(deps.get("minecraft")), deps);
                 for (var item : mc) {
                     String game = item.getAsString();
                     check(game.matches("\\d+(\\.\\d+)+") && games.add(game), game);
                     int expected = game.startsWith("26.") ? 25 : game.matches("1\\.20(\\.[1-4])?") ? 17 : 21;
-                    check(java == expected && deps.get("java").getAsString().equals(">=" + expected), deps);
+                    check(java == expected && (wildcard || deps.get("java").getAsString().equals(">=" + expected)), deps);
                 }
                 String range = deps.get("fabricloader").getAsString();
-                check(m.getAsJsonArray("loader_versions").size() == 1 && m.getAsJsonArray("loader_versions").get(0).getAsString().equals(range), m);
+                if (wildcard) {
+                    check(!m.has("schema") && !m.has("loader_versions"), m);
+                    continue;
+                }
+                check(m.getAsJsonArray("loader_versions").size() == 1, m);
                 VersionPredicate bounds = VersionPredicate.parse(range);
                 String[] floor = switch (java) {
                     case 17 -> new String[]{"0.14.20", "0.14.21"};
@@ -50,15 +60,17 @@ public final class FabricProfilesProbe {
                     case 25 -> new String[]{"0.18.3", "0.18.4"};
                     default -> throw new AssertionError(java);
                 };
+                check(m.getAsJsonArray("loader_versions").get(0).getAsString().equals(">=" + floor[1] + " <=0.20.1"), m);
                 check(!bounds.test(Version.parse(floor[0])) && bounds.test(Version.parse(floor[1]))
-                        && bounds.test(Version.parse("0.20.1")) && !bounds.test(Version.parse("0.20.2")), range);
+                        && bounds.test(Version.parse("0.20.1")) && bounds.test(Version.parse("0.20.2"))
+                        && !bounds.test(Version.parse("0.21.0-beta.1")) && !bounds.test(Version.parse("0.21.0")), range);
             }
         }
         Set<String> expected = new HashSet<>(Set.of("1.20", "1.21", "26.1", "26.1.1", "26.1.2", "26.2", "26.3"));
         for (int i = 1; i <= 6; i++) expected.add("1.20." + i);
         for (int i = 1; i <= 11; i++) expected.add("1.21." + i);
         check(games.equals(expected), games);
-        System.out.println("FabricProfilesProbe PASS: 3 disjoint profiles; 24 exact MC releases; loader and Java bounds");
+        System.out.println("FabricProfilesProbe PASS: 3 disjoint build profiles; 24 MC targets; runtime predicates validated");
     }
 
     private static void check(boolean ok, Object detail) { if (!ok) throw new AssertionError(detail); }

@@ -17,6 +17,8 @@ import zipfile
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'tests'))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'bridge-fabric/tests'))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'bridge-forge-ranges'))
+from declaration import admits_forge
 from parity_smoke import exercise as parity
 from gameplay_audit import exercise
 from offline_player import NAME, Player, offline_uuid
@@ -31,10 +33,7 @@ def probe(seed, jar, eula, java, candidate=None):
         assert descriptor['mods'][0]['version'] == bridge_version
         deps = {r['modId']: r['versionRange'] for r in descriptor['dependencies']['mcs_bridge']}
         assert deps['minecraft'] == f'[{mc}]'
-        span = deps['forge']
-        assert span.startswith('[') and span.endswith(']')
-        ends = [tuple(map(int, v.split('.'))) for v in span[1:-1].split(',')]
-        assert 1 <= len(ends) <= 2 and ends[0] <= tuple(map(int, loader.split('.'))) <= ends[-1]
+        assert admits_forge(deps['forge'], loader), (deps['forge'], loader)
     else:
         manifest = json.loads((jar.parent / 'manifest.json').read_text())
         assert manifest['sha256'] == digest

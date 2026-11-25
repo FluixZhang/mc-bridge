@@ -1,4 +1,5 @@
 """Build against the exact installed Forge SRG server, offline and read-only."""
+import re
 import argparse
 import hashlib
 import json
@@ -42,6 +43,7 @@ def one(paths):
 
 def build(args, work):
     runtime, jdk = args.runtime.resolve(), args.jdk.resolve() / 'bin'
+    version = '0.3.1' if args.release031 else VERSION
     pair = args.pair
     mc, forge = pair.split('-')
     libs = runtime / 'libraries'
@@ -60,12 +62,12 @@ def build(args, work):
         vanilla = checked(libs/f'net/minecraft/server/{mc}/server-{mc}.jar', vanilla_hash)
         with zipfile.ZipFile(installer) as archive:
             profile = json.loads(archive.read('install_profile.json'))
-            version = json.loads(archive.read('version.json'))
+            game_metadata = json.loads(archive.read('version.json'))
         # Vanilla libraries plus Forge's declared loader/runtime dependencies. Omit installer tools.
         with zipfile.ZipFile(vanilla) as archive:
             cp = [checked(libs/p, digest) for digest, _, p in
                   (r.split('\t') for r in archive.read('META-INF/libraries.list').decode().splitlines())]
-        for lib in version['libraries'] + [l for l in profile['libraries'] if f':{pair}' in l['name']]:
+        for lib in game_metadata['libraries'] + [l for l in profile['libraries'] if f':{pair}' in l['name']]:
             a = lib['downloads']['artifact']
             cp.insert(0, checked(libs/a['path'], a['sha1'], 'sha1'))
         cp = list(dict.fromkeys(cp))
@@ -123,12 +125,22 @@ def build(args, work):
 
     out = HERE/'build'/pair/'candidate'
     out.mkdir(parents=True, exist_ok=True)
-    artifact = out/f'mc-bridge-forge-{pair}-{VERSION}.jar'
+    artifact = out/f'mc-bridge-forge-{pair}-{version}.jar'
     toml = (ROOT/'bridge-forge-runtime/src/main/resources/META-INF/mods.toml').read_text()
-    for key, val in dict(bridgeVersion=VERSION, fmlMajor=forge.split('.')[0], forgeVersion=forge, mcVersion=mc).items():
+    declaration = f'[{forge}]'
+    if args.release031:
+        row = json.loads((ROOT/'release/forge-0.3.1.json').read_text())[mc]
+        if row['pin'] != forge:
+            raise ValueError(f'Unexpected 0.3.1 compile tuple: {pair}')
+        declaration = row['loader']
+    for key, val in dict(bridgeVersion=version, fmlMajor=forge.split('.')[0], forgeRange=declaration, mcVersion=mc).items():
         toml = toml.replace('${'+key+'}', val)
+    if args.release031:
+        toml = re.sub(r'^(loaderVersion|versionRange)="[^"]+"$', r'\1="(,1),[1,)"', toml, flags=re.MULTILINE)
     mixin = 'mcs_bridge.forge.chat.json'
-    manifest = f'Manifest-Version: 1.0\r\nImplementation-Version: {VERSION}\r\nMCS-Protocol: 1\r\nMixinConfigs: {mixin}\r\n\r\n'
+    manifest = f'Manifest-Version: 1.0\r\nImplementation-Version: {version}\r\nMCS-Protocol: 1\r\nMixinConfigs: {mixin}\r\n\r\n'
+    if args.release031:
+        manifest = manifest.rstrip('\r\n') + f'\r\nMCS-Build-Profile: mc-bridge-forge-{pair}\r\n\r\n'
     entries = {'META-INF/MANIFEST.MF': manifest.encode(), 'META-INF/mods.toml': toml.encode(),
                mixin: (ROOT/'bridge-forge-modern/src/main/resources'/mixin).read_bytes()}
     with zipfile.ZipFile(srgjar) as jar:
@@ -136,7 +148,7 @@ def build(args, work):
     with zipfile.ZipFile(artifact, 'w') as jar:
         for name, data in sorted(entries.items()):
             jar.writestr(zipfile.ZipInfo(name), data, compress_type=zipfile.ZIP_DEFLATED)
-    state = 'release' if promote(pair) else 'candidate only'
+    state = 'release' if not args.release031 and promote(pair) else 'candidate only'
     print(artifact, hashlib.sha256(artifact.read_bytes()).hexdigest(), state)
 
 if __name__ == '__main__':
@@ -144,6 +156,7 @@ if __name__ == '__main__':
     parser.add_argument('pair', choices=[*CLASSIC, *SHIM])
     for name in ('runtime','jdk','renamer','srgutils'):
         parser.add_argument(name, type=Path)
+    parser.add_argument('--release031', action='store_true', help='build fresh 0.3.1 bytes without historical promotion')
     parser.add_argument('--installer', type=Path, help='Original installer JAR (classic layouts only)')
     args = parser.parse_args()
     if args.pair in CLASSIC and not args.installer:

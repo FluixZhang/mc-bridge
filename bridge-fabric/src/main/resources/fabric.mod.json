@@ -21,6 +21,6 @@
   "depends": {
     "fabricloader": "${loaderRange}",
     "minecraft": ${games},
-    "java": ">=${javaMajor}"
+    "java": "${javaRange}"
   }
 }

@@ -1,12 +1,15 @@
-version = '0.1.19'
+version = bridgeVersion('0.1.19')
 sourceSets.main.java.srcDir '../bridge-forge-modern/src/main/java'
 // Reuse the loader-neutral public-chat classifier, not NeoForge's mixin.
 sourceSets.main.java.srcDir '../bridge-neoforge-chat/src/main/java'
 sourceSets.main.java.exclude 'dev/mcs/bridge/neoforge/chat/mixin/**'
 sourceSets.main.resources.srcDir '../bridge-forge-modern/src/main/resources'
 
+apply from: rootProject.file('gradle/forge-declaration.gradle')
 processResources {
-    def values = [bridgeVersion: project.version.toString(), mcVersion: mcVersion, forgeVersion: forgeVersion, fmlMajor: forgeVersion.tokenize('.')[0]]
+    def declaration = forgeDeclaration(mcVersion, forgeVersion)
+    inputs.property('forgeRange', declaration)
+    def values = [forgeRange: declaration, bridgeVersion: project.version.toString(), mcVersion: mcVersion, forgeVersion: forgeVersion, fmlMajor: forgeVersion.tokenize('.')[0]]
     inputs.properties(values)
     filesMatching('META-INF/mods.toml') { expand(values) }
 }

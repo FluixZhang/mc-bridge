@@ -2,6 +2,29 @@
 
 Modern builds target Fabric, Forge and NeoForge. Compatibility is determined by the generated release manifest for the exact artifact, **not** by the project name or a neighboring Minecraft release. See [the shared live smoke test and its evidence](tests/PARITY-SMOKE.md); it distinguishes a real server run from a build or a selectable manifest. Loader-specific build instructions and limitations live with each adapter.
 
+## Release 0.3.1
+
+See [the 50-JAR wildcard build, pinned inputs, loader formats and final-byte player tests](release/README.md). Use the opt-in release recipe rather than repackaging historical builds.
+
+## Loader declarations vs. release evidence
+
+A JAR's loader predicate answers “may the loader try this mod?” It is not a
+record of a successful boot. The 0.1.21 candidates keep the following limits:
+
+| Family | Packaged predicate | Boundaries kept |
+|---|---|---|
+| Fabric | From the existing profile floor through the 0.20 patch line | Exact MC list, Java 17/21/25 profiles, Loader-supplied Mixin/ASM and native hook checks; selector still ends at 0.20.1. |
+| NeoForge stable | From the existing floor (or exact compile version) up to, but not including, the next game line. Example: `[26.2.0.95,26.2.1.0)` plus `[26.2]` MC. | FML major floor, exact MC, API/accessor source sets and required Mixins. Keep prerelease compile pins, the identity-checked 47 fork and the 20.2 ClassicChatMixin range unchanged. |
+| Forge reviewed range build | From the reviewed low endpoint to the next minor after the high endpoint, exclusive. Example: `[47.3.0,47.5.0)` plus `[1.20.1]` MC. | Keep the 49.0.2/49.0.3 MC split, event-bus and mapping generation, Java and Mixins. Legacy scanner and exact-only adapters without an audited range (including the 59.0.5 quarantine) are unchanged. |
+
+The Forge [range packager](bridge-forge-ranges/README.md) rewrites the
+final descriptor; its exact input JARs must remain reproducible. Local
+manifest generation, resource checks and ABI comparisons are not live tests.
+Installer selectors have **not** been widened. Evidence gates still require the
+final bytes and exact runtime identity; a changed JAR cannot reuse an archived
+run or digest. Do not import a new local build as a tested release without
+fresh verification. No new runtime combinations are claimed here.
+
 ## Historical prototype: 0.1.1
 
 The build and wire examples below document the original **Minecraft 1.20.4 / NeoForge 20.4.237 / Java 17 / IPC protocol 1** prototype. Its exact pins and capabilities are not the current multi-loader support matrix.

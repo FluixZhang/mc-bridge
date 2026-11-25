@@ -165,6 +165,11 @@ def exercise(conn, proc, expect, report, player_port):
                 mark = len(frames)
                 request('command', command=f'advancement grant {NAME} only {advancement}')
                 assert actor_event('player_advancement', mark)['advancement_id'] == advancement
+                # On the early 26.1 NeoForge runtime, /kill can acknowledge the target
+                # immediately after login without a death. Test actual death after spawn
+                # protection has settled; still require the event, not command success.
+                if (expect['loader'], expect['mc_version']) == ('neoforge', '26.1'):
+                    time.sleep(5)
                 mark = len(frames)
                 request('command', command='kill '+NAME)
                 death = actor_event('player_death', mark)

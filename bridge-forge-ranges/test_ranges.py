@@ -10,6 +10,7 @@ from unittest.mock import patch
 from zipfile import ZipFile
 
 import build
+from declaration import admits_forge
 
 
 class Gate(unittest.TestCase):
@@ -38,6 +39,32 @@ modId="minecraft"
 versionRange="[{mc}]"
 '''.encode(), build.MANIFEST: b'Implementation-Version: 0.1.19\r\n',
                 'sample.class': b'changed' if forge == self.hi and self.changed else b'original'}
+
+    def test_candidate_probe_preflight(self):
+        for declared, allowed, excluded in [
+            ('[49.0.2]', ['49.0.2'], ['49.0.3']),
+            ('[49.0.1,49.0.2]', ['49.0.1', '49.0.2'], ['49.0.0', '49.0.3']),
+            ('[62.0.0,62.1.0)', ['62.0.0', '62.0.10'], ['61.9.9', '62.1.0', '62.1.0-beta']),
+            ('[62.0.0,)', [], ['62.0.1']),
+        ]:
+            for v in allowed:
+                self.assertTrue(admits_forge(declared, v), (declared, v))
+            for v in excluded:
+                self.assertFalse(admits_forge(declared, v), (declared, v))
+
+    def test_candidate_loader_declaration(self):
+        for mc, low, high, expected in [
+            ('1.20.3', '49.0.1', '49.0.2', '[49.0.1,49.0.2]'),
+            ('1.20.4', '49.0.3', '49.2.13', '[49.0.3,49.3.0)'),
+            ('1.20.6', '50.1.0', '50.2.15', '[50.1.0,50.3.0)'),
+            ('26.1', self.lo, self.hi, '[62.0.0,62.1.0)'),
+        ]:
+            for version, wanted in [(build.CURRENT, expected), (build.HISTORICAL, f'[{low},{high}]')]:
+                files = build.payload(mc, high, low, high, version)
+                mod = tomllib.loads(files[build.DESCRIPTOR].decode())
+                self.assertEqual(mod['mods'][0]['version'], version)
+                self.assertEqual({d['modId']: d['versionRange'] for d in mod['dependencies']['mcs_bridge']},
+                                 {'minecraft': f'[{mc}]', 'forge': wanted})
 
     def test_gate(self):
         jar = build.build(self.mc, candidate=True)
@@ -69,7 +96,7 @@ class BuiltMatrix(unittest.TestCase):
         evidence = build.load(build.HERE / 'verified.json')
         self.assertEqual(set(matrix), set(evidence))
         for mc, (lo, hi) in matrix.items():
-            build.check_samples(mc, evidence[mc]['sha256'], evidence[mc]['gameplay'])
+            build.check_samples(mc, evidence[mc]['sha256'], evidence[mc]['gameplay'], build.HISTORICAL)
             for loader in (lo, hi):
                 run = evidence[mc]['gameplay'][loader]
                 self.assertEqual(run['exit_code'], 0)

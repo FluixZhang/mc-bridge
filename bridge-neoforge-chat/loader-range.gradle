@@ -1,0 +1,9 @@
+// Keep the compile/runtime tuple and release selector independent of manual mod admission.
+// For stable NeoForge x.y.patch (26.x: x.y.z.patch), admit later builds in
+// that same game line. Pre-release APIs are not assumed to be patch-stable.
+ext.neoDeclaration = { String floor ->
+    if (floor.endsWith('-beta')) return "[${floor}]"
+    def line = floor.tokenize('.').dropRight(1)
+    line[-1] = (line.last().toInteger() + 1).toString()
+    return "[${floor},${line.join('.')}.0)"
+}

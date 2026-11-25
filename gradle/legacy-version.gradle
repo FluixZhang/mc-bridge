@@ -1,0 +1,22 @@
+// Legacy FML reads @Mod before any mod lifecycle callback. Bind the annotation, IPC hello
+// and mcmod.info to the same release at compile time, without changing historical outputs.
+def template = '0.1.14'
+def release = project.version.toString()
+def generated = tasks.register('releaseJava', Sync) {
+    // Legacy FML rejects (,) as identical boundaries. The disjoint union covers every version.
+    inputs.property('minecraftRange', '(,1),[1,)')
+    inputs.property('version', release)
+    from('src/main/java') {
+        filesMatching('**/*Mod.java') {
+            if (file.text.count('"' + template + '"') != 2) throw new GradleException("Review legacy version bindings in ${file}")
+            filter { line -> line.replace('"' + template + '"', '"' + release + '"')
+                .replaceFirst(/acceptedMinecraftVersions = "\[[^\]]+\]"/, 'acceptedMinecraftVersions = "(,1),[1,)"') }
+        }
+    }
+    into layout.buildDirectory.dir('generated/release-java')
+}
+sourceSets.main.java.setSrcDirs([generated])
+processResources {
+    inputs.property('version', release)
+    filesMatching('mcmod.info') { filter { it.trim().startsWith('"mcversion":') ? null : it.replace('"' + template + '"', '"' + release + '"') } }
+}

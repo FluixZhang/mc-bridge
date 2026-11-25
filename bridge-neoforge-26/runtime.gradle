@@ -38,9 +38,9 @@ tasks.withType(JavaCompile).configureEach {
 processResources {
     inputs.property('bridgeVersion', project.version.toString())
     inputs.property('mcVersion', minecraftVersion)
-    inputs.property('neoVersion', neoVersion)
+    inputs.property('neoRange', neoDeclaration(neoVersion))
     filesMatching('META-INF/neoforge.mods.toml') {
-        expand(bridgeVersion: project.version.toString(), mcVersion: minecraftVersion, neoVersion: neoVersion)
+        expand(bridgeVersion: project.version.toString(), mcVersion: minecraftVersion, neoRange: neoDeclaration(neoVersion))
     }
 }
 jar {

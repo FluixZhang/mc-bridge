@@ -1,5 +1,5 @@
 // Unobfuscated game: compile against only Forge's exact patched server classpath.
-version = '0.1.19'
+version = bridgeVersion('0.1.19')
 def root = file(providers.gradleProperty('forge26Runtime').get())
 def shims = fileTree(root) { include 'forge-*-shim.jar' }.files
 if (shims.size() != 1) throw new GradleException('Expected one installer shim in -Pforge26Runtime')
@@ -9,7 +9,7 @@ def pins = new groovy.json.JsonSlurper().parse(file('pairs.json'))
 if (!pins.containsKey(pair)) throw new GradleException("Unverified Forge 26 pair: ${pair}")
 def (mc, forge) = pair.split('-')
 def java25 = providers.gradleProperty('java25Home').orElse(providers.environmentVariable('JAVA25_HOME'))
-layout.buildDirectory = file("build/${pair}")
+layout.buildDirectory = file("build/${pair}" + (providers.gradleProperty('bridgeRelease031').isPresent() ? '/0.3.1' : ''))
 def display = mc == '26.3' ? 'record' : 'class'
 sourceSets.main.java.srcDir "src/${display}/java"
 def classpath = providers.provider {
@@ -39,9 +39,12 @@ tasks.withType(JavaCompile).configureEach {
     options.incremental = false
     options.compilerArgs += ['-proc:none']
 }
+apply from: rootProject.file('gradle/forge-declaration.gradle')
 processResources {
+    def declaration = forgeDeclaration(mc, forge)
+    inputs.property('forgeRange', declaration)
     inputs.properties(bridgeVersion: project.version.toString(), mc: mc, forge: forge)
-    filesMatching('META-INF/mods.toml') { expand bridgeVersion: project.version.toString(), mc: mc, forge: forge, forgeMajor: forge.tokenize('.')[0] }
+    filesMatching('META-INF/mods.toml') { expand forgeRange: declaration, bridgeVersion: project.version.toString(), mc: mc, forge: forge, forgeMajor: forge.tokenize('.')[0] }
 }
 base { archivesName = "mc-bridge-forge-${pair}" }
 jar {

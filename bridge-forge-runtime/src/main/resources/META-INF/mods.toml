@@ -12,7 +12,7 @@ displayTest="IGNORE_ALL_VERSION"
 [[dependencies.mcs_bridge]]
 modId="forge"
 mandatory=true
-versionRange="[${forgeVersion}]"
+versionRange="${forgeRange}"
 ordering="NONE"
 side="SERVER"
 

@@ -19,7 +19,16 @@ and build gates are unchanged. Nothing here deploys or imports a JAR.
 Four further Java 21 rows (1.20.6, 1.21.1, 1.21.8, 1.21.11), their own ABI
 analysis and eight player probes are documented in [NAMED.md](NAMED.md).
 
-## Rebuild and verify
+## New candidate descriptor (0.1.21)
+
+`build.py MC --candidate` now admits later patches of the highest reviewed
+Forge minor in `mods.toml`, without changing the release selector. The 49.0.2
+MC split remains closed. Existing endpoint digests and reports authorize only
+0.1.20. Candidates are written to `build/0.1.21/<mc>/libs/` without a
+manifest; building one leaves the historical release directory untouched.
+Run the following commands with `--historical` to reproduce the reviewed bytes.
+
+## Rebuild and verify (0.1.20)
 
 From `mc-bridge`, use Python 3.11+. First reproduce the ledger-pinned 0.1.19
 inputs using the original [ForgeGradle](../bridge-forge-1.20.1/README.md),
@@ -30,11 +39,11 @@ is 47.3.0; for the other SRG lines it is the upper endpoint. For named and
 entries must be identical after normalizing the two version descriptors.
 
 ```sh
-python3 bridge-forge-ranges/build.py 1.20.1 --candidate   # no importable manifest
-python3 bridge-forge-ranges/build.py 1.20.1               # admit reviewed final bytes
+python3 bridge-forge-ranges/build.py 1.20.1 --historical --candidate   # no importable manifest
+python3 bridge-forge-ranges/build.py 1.20.1 --historical               # admit reviewed final bytes
 # Build all reviewed rows (requires all the original exact inputs).
 for mc in $(python3 -c "import json; print(*(list(json.load(open('bridge-forge-ranges/matrix.json'))) + list(json.load(open('bridge-forge-ranges/named.json')))))"); do
-  python3 bridge-forge-ranges/build.py "$mc" || exit 1
+  python3 bridge-forge-ranges/build.py "$mc" --historical || exit 1
 done
 python3 -m unittest discover -s bridge-forge-ranges
 ```

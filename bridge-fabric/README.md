@@ -1,4 +1,8 @@
-# Fabric server bridge — 0.1.19
+# Fabric server bridge
+
+0.1.21 candidate JARs retain the three Loader/Mixin floors below but accept later
+0.20.x patches in `fabric.mod.json`. Installer selectors still stop at 0.20.1.
+The live reports below describe the original 0.1.19 bytes, not these candidates.
 
 Install the server-side bridge JAR; **Fabric API is not required**. There is no
 Fabric message listener or API fallback. `event_chat` means the native hook is
@@ -51,7 +55,8 @@ that capability stays out of hello; the others do not depend on it.
 
 `:bridge-fabric:build` packages the same Java 17 bytecode in three disjoint
 profiles. Use the JAR **beside the manifest**; the game JVM requirement, exact
-Minecraft releases and bounded Loader interval agree in both. Combining the
+Minecraft releases and Loader floor agree in both. The manifest has the narrower
+upper bound in the table; the descriptor allows later 0.20.x patches. Combining the
 intervals into one release manifest would allow nonsensical cross-products
 (e.g. the 1.20-era Loader or Java 17 on 26.3).
 

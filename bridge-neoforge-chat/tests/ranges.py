@@ -17,6 +17,11 @@ def check(libs):
     assert hashlib.sha256(jar.read_bytes()).hexdigest() == manifest['sha256'], jar
     bounds = re.fullmatch(r'>=([\d.]+) <=([\d.]+)', loader)
     loader_range = f'[{bounds[1]},{bounds[2]}]' if bounds else f'[{loader}]'
+    if manifest['bridge_version'] == '0.1.21':
+        floor = bounds[1] if bounds else loader
+        line = list(map(int, floor.split('.')[:-1]))
+        line[-1] += 1
+        loader_range = f"[{floor},{'.'.join(map(str, line))}.0)"
     fork = mc == '1.20.1'
     names = ['META-INF/mods.toml' if fork else 'META-INF/neoforge.mods.toml']
     if bounds or mc == '1.20.3':

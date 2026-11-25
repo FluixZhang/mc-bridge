@@ -18,6 +18,8 @@ import tomllib
 from xml.etree import ElementTree
 from zipfile import ZipFile
 
+from declaration import forge_range
+
 
 def classfile(data):
     """Minimal JVM constant pool and declared member table (JVMS §4)."""
@@ -105,7 +107,7 @@ def audit(jar, low, high, metadata, cache):
         desc = tomllib.loads(z.read('META-INF/mods.toml').decode())
         bounds = {d['modId']: d['versionRange'] for d in desc['dependencies']['mcs_bridge']}
         mc, = re.fullmatch(r'\[([0-9.]+)\]', bounds['minecraft']).groups()
-        if bounds['forge'] != f'[{low},{high}]':
+        if bounds['forge'] != forge_range(mc, low, high, desc['mods'][0]['version']):
             raise ValueError('Bounds do not match candidate')
         classes, links = set(), set()
         for n in z.namelist():
