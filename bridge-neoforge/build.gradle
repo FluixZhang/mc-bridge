@@ -13,6 +13,19 @@ ext.neoMin = '20.4.167'
 ext.neoMax = '20.4.253'
 apply from: '../bridge-neoforge-chat/chat.gradle'
 
+// NeoForge 20.4.167-20.4.192 (FML 2.0.11 + SpongeMixin 0.8.5) cannot load the
+// synthetic Args$1 emitted by @ModifyArgs. Reuse the single-argument hook;
+// MixinExtras is supplied by NeoForge across the entire 20.4.x line.
+sourceSets.main.java.exclude '**/PublicChatMixin.java'
+sourceSets.main.java.srcDir '../bridge-neoforge-runtime/src/classic/java'
+dependencies { compileOnly 'io.github.llamalad7:mixinextras-neoforge:0.3.1' }
+processResources {
+    inputs.property('chatMixin', 'ClassicChatMixin')
+    filesMatching('mcs_bridge.neoforge.chat.json') {
+        filter { it.replace('PublicChatMixin', 'ClassicChatMixin') }
+    }
+}
+
 runs {
     configureEach { modSource project.sourceSets.main }
     server { argument '--nogui' }
