@@ -25,7 +25,7 @@ def integer(x, minimum=0):
     return type(x) is int and x >= minimum
 
 
-def telemetry(s, received, actor=None):
+def telemetry(s, received, actor=None, nether_forceloaded=False):
     assert s['type'] == 'telemetry', s
     assert integer(s['timestamp'], 1) and abs(received-s['timestamp']) < 3000, s
     assert integer(s['sample_ticks'], 2) and s['sample_seconds'] >= 3, s
@@ -51,7 +51,16 @@ def telemetry(s, received, actor=None):
         assert integer(d['loaded_chunks']) and integer(d['entities']), d
         assert d['entities_truncated'] is False and integer(d['players']) and d['players'] == (count if d['id'] == WORLD else 0), d
         if d['id'] == WORLD:
-            assert d['loaded_chunks'] > 0 and d['entities'] > 0, d
+            assert 0 < d['loaded_chunks'] < 1000 and d['entities'] > 0, d
+        elif d['id'] == 'minecraft:the_nether':
+            if nether_forceloaded:
+                # One forceloaded chunk produces a small ticking neighborhood (e.g. 9),
+                # never 0 and never hundreds of non-FULL proto-chunk holders.
+                assert 0 < d['loaded_chunks'] <= 25, d
+            else:
+                assert d['loaded_chunks'] == 0, d
+        elif d['id'] == 'minecraft:the_end':
+            assert d['loaded_chunks'] == 0, d
 
 
 def exercise(conn, proc, expect, report, player_port):
@@ -86,10 +95,11 @@ def exercise(conn, proc, expect, report, player_port):
                     assert any(r['output']), r
             return r
 
-        def wait_condition(condition):
+        def wait_condition(condition, dimension=None):
+            prefix = f'execute in {dimension} if ' if dimension else 'execute if '
             deadline = time.monotonic() + 12
             while time.monotonic() < deadline:
-                if request('command', None, command='execute if '+condition)['success']:
+                if request('command', None, command=prefix+condition)['success']:
                     return
                 time.sleep(.25)
             raise TimeoutError('server condition: '+condition)
@@ -103,6 +113,8 @@ def exercise(conn, proc, expect, report, player_port):
         request('command', command='forceload add 0 0')
         # Ticket installation is asynchronous: confirm this specific chunk.
         wait_condition('loaded 0 100 0')
+        request('command', command='execute in minecraft:the_nether run forceload add 0 0')
+        wait_condition('loaded 0 64 0', dimension='minecraft:the_nether')
         request('command', command='summon minecraft:armor_stand 0 100 0 {NoGravity:1b}')
         wait_condition('entity @e[type=minecraft:armor_stand]')
         request('command', False, command='mcs_parity_nonexistent')
@@ -129,11 +141,12 @@ def exercise(conn, proc, expect, report, player_port):
         # Allow the initial unmeasured window; require two genuinely fresh snapshots after setup.
         start = int(time.time()*1000)
         s = until(lambda f: f.get('type') == 'telemetry' and f['timestamp'] > start and f['sample_seconds'] >= 3)
-        samples = [(s, time.time()*1000, None)]
+        samples = [(s, time.time()*1000, None, True)]
         began = time.monotonic()
         t = until(lambda f: f.get('type') == 'telemetry' and f['timestamp'] > s['timestamp'])
-        samples.append((t, time.time()*1000, None))
+        samples.append((t, time.time()*1000, None, True))
         assert 0 < t['timestamp']-s['timestamp'] < 2200 and time.monotonic()-began < 2.2, (s,t)
+        request('command', command='execute in minecraft:the_nether run forceload remove 0 0')
         if player_port:
             # Reuse the existing offline game-protocol client, never a backend/service bot.
             from offline_player import Player, NAME, PLAYER_UUID
@@ -152,7 +165,7 @@ def exercise(conn, proc, expect, report, player_port):
             with Player(player_port, expect['mc_version']) as player:
                 actor_event('player_join')
                 occupied = until(lambda f: f.get('online_players') == 1)
-                samples.append((occupied, time.time()*1000, actor))
+                samples.append((occupied, time.time()*1000, actor, False))
                 public = prefix+'-public'
                 player.chat(public)
                 report['public_echo_packet'] = player.expect_echo(public, 'public')
@@ -176,13 +189,13 @@ def exercise(conn, proc, expect, report, player_port):
                 assert isinstance(death['message'], str) and NAME in death['message'], death
             actor_event('player_leave')
             empty = until(lambda f: f.get('online_players') == 0)
-            samples.append((empty, time.time()*1000, None))
+            samples.append((empty, time.time()*1000, None, False))
         chats = [f for f in frames if f.get('type') == 'event' and f.get('event') == 'chat']
         assert [f['message'] for f in chats] == messages + ([public] if player_port else []), chats
         assert all(f['source'] == 'server' and 'player' not in f and integer(f['timestamp'], 1) for f in chats[:2]), chats
         # Validate all captured samples; a schema regression should not hide event evidence.
-        for sample, received, actor in samples:
-            telemetry(sample, received, actor)
+        for sample, received, actor, nether_forceloaded in samples:
+            telemetry(sample, received, actor, nether_forceloaded)
 
 
 def launch(a, root, report):

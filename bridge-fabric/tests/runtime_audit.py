@@ -159,6 +159,20 @@ def main():
         assert {d['id'] for d in sample['dimensions']} == {
             'minecraft:overworld', 'minecraft:the_nether', 'minecraft:the_end'}
         assert all('loaded_chunks' in d and 'entities' in d for d in sample['dimensions'])
+        dims_before = {d['id']: d['loaded_chunks'] for d in sample['dimensions']}
+        assert dims_before['minecraft:overworld'] < 1000, sample
+        assert dims_before['minecraft:the_nether'] == 0 and dims_before['minecraft:the_end'] == 0, sample
+        send({'type': 'command', 'id': 'nether-forceload', 'command': 'execute in minecraft:the_nether run forceload add 0 0'})
+        nf = until(lambda x: x.get('id') == 'nether-forceload')
+        assert nf['type'] == 'command_result' and nf['success'], nf
+        nether_sample = until(lambda x: x.get('type') == 'telemetry' and any(
+            d['id'] == 'minecraft:the_nether' and d.get('loaded_chunks', 0) > 0 for d in x.get('dimensions', [])), 15)
+        dims_nether = {d['id']: d['loaded_chunks'] for d in nether_sample['dimensions']}
+        assert 0 < dims_nether['minecraft:the_nether'] <= 25, nether_sample
+        assert dims_nether['minecraft:the_end'] == 0, nether_sample
+        send({'type': 'command', 'id': 'nether-unforceload', 'command': 'execute in minecraft:the_nether run forceload remove 0 0'})
+        nu = until(lambda x: x.get('id') == 'nether-unforceload')
+        assert nu['type'] == 'command_result' and nu['success'], nu
         for index, command in enumerate(('list', 'time set day')):
             send({'type': 'command', 'id': index, 'command': command})
             result = until(lambda x: x.get('id') == index)

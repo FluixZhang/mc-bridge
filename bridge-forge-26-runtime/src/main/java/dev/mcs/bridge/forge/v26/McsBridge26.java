@@ -247,7 +247,8 @@ public final class McsBridge26 implements ServerBridgeAdapter {
             ServerLevel level = levels.next();
             JsonObject d = new JsonObject();
             d.addProperty("id", level.dimension().identifier().toString());
-            d.addProperty("loaded_chunks", level.getChunkSource().getLoadedChunksCount());
+            d.addProperty("loaded_chunks", dev.mcs.bridge.common.TickingChunks.count(
+                    level.getChunkSource(), level.getChunkSource().getLoadedChunksCount()));
             Integer entities = entityBudget.count(level.getAllEntities().iterator());
             if (entities == null) {
                 d.add("entities", JsonNull.INSTANCE);

@@ -529,9 +529,14 @@ public final class McsBridgeFabric implements DedicatedServerModInitializer, Ser
                         dimension.addProperty("id", id);
                     }
                     Object chunkSource = callOrNull(level, 0, "getChunkSource", "method_14178");
-                    Object loadedChunks = callOrNull(chunkSource, 0, "getLoadedChunksCount", "method_14151");
-                    if (loadedChunks instanceof Number n) {
-                        dimension.addProperty("loaded_chunks", n.longValue());
+                    Long tickingChunks = dev.mcs.bridge.common.TickingChunks.countOrNull(chunkSource);
+                    if (tickingChunks != null) {
+                        dimension.addProperty("loaded_chunks", tickingChunks.longValue());
+                    } else {
+                        Object loadedChunks = callOrNull(chunkSource, 0, "getLoadedChunksCount", "method_14151");
+                        if (loadedChunks instanceof Number n) {
+                            dimension.addProperty("loaded_chunks", n.longValue());
+                        }
                     }
                     Object entities = callOrNull(level, 0, "getAllEntities", "method_27909");
                     if (entities instanceof Iterable<?> entityIterable) {
