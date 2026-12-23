@@ -201,12 +201,13 @@ jobs:
           if-no-files-found: error
 
   release:
-    name: Publish GitHub Release
+    name: Publish release and packages
     if: startsWith(github.ref, 'refs/tags/v')
     needs: bundle
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      packages: write
     steps:
       - name: Download bundle
         uses: actions/download-artifact@v4
@@ -226,3 +227,45 @@ jobs:
             gh release create "$TAG" dist/*.jar dist/SHA256SUMS \
               --repo "$GITHUB_REPOSITORY" --title "$TAG" --generate-notes
           fi
+
+      - name: Set up JDK 17 for the Maven deploy
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+          server-id: github
+          server-username: GITHUB_ACTOR
+          server-password: GITHUB_TOKEN
+
+      # One Maven package per adapter JAR: dev.mcs:<jar stem>:<version>.
+      # An existing version is skipped, so re-running a tag stays green.
+      - name: Publish adapter JARs to GitHub Packages
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version="${GITHUB_REF_NAME#v}"
+          base="https://maven.pkg.github.com/${GITHUB_REPOSITORY}"
+          published=0
+          for jar in dist/mc-bridge-*.jar; do
+            artifact="$(basename "$jar" .jar)"
+            artifact="${artifact%-$version}"
+            pom="$base/dev/mcs/${artifact}/${version}/${artifact}-${version}.pom"
+            code=$(curl -s -o /dev/null -w '%{http_code}' -u "${GITHUB_ACTOR}:${GITHUB_TOKEN}" "$pom")
+            if [ "$code" = "200" ]; then
+              echo "::notice::dev.mcs:${artifact}:${version} already published"
+              continue
+            fi
+            echo "publishing dev.mcs:${artifact}:${version}"
+            mvn --batch-mode --quiet deploy:deploy-file \
+              -Durl="$base" \
+              -DrepositoryId=github \
+              -DgroupId=dev.mcs \
+              -DartifactId="$artifact" \
+              -Dversion="$version" \
+              -Dpackaging=jar \
+              -Dfile="$jar" \
+              -DgeneratePom=true
+            published=$((published + 1))
+          done
+          echo "published $published new Maven artifact(s) for $version"
