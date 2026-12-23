@@ -1,0 +1,226 @@
+name: Build
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - 'v*'
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GRADLE_FLAGS: --no-daemon --configure-on-demand --max-workers=2 -PbridgeRelease031
+
+jobs:
+  # Adapters that build from a clean checkout: only Maven/NeoGradle downloads are needed.
+  jars:
+    name: jars / ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: fabric
+            tasks: ':bridge-common:classes :bridge-fabric:check'
+            extra: ''
+          - name: legacy-forge
+            tasks: ':bridge-common-legacy:classes :bridge-forge:jar :bridge-forge-1.7.10:jar'
+            extra: ''
+          - name: forge-1.20.1
+            tasks: ':bridge-forge-1.20.1:reobfJar'
+            extra: ''
+          - name: neoforge-1.20.1-fork
+            tasks: ':bridge-neoforge-1.20.1:reobfJar'
+            extra: '-PneoForge47Fork'
+          - name: neoforge-neogradle
+            tasks: ':bridge-neoforge:jar :bridge-neoforge-1.20.2:jar :bridge-neoforge-1.20.6:jar :bridge-neoforge-1.21:jar'
+            extra: ''
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17 toolchain
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up JDK 21 (Gradle)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build
+        run: >
+          ./gradlew $GRADLE_FLAGS ${{ matrix.extra }}
+          -Porg.gradle.java.installations.paths=$JAVA_HOME_17_X64,$JAVA_HOME_21_X64
+          ${{ matrix.tasks }}
+
+      - name: Stage JARs
+        run: |
+          mkdir -p dist
+          find . -type f -name 'mc-bridge-*.jar' -path '*/libs/*' \
+            ! -name '*-sources.jar' ! -name '*-javadoc.jar' -exec cp -v {} dist/ \;
+          ls -l dist
+          test -n "$(ls -A dist)"
+
+      - name: Upload JARs
+        uses: actions/upload-artifact@v4
+        with:
+          name: jars-${{ matrix.name }}
+          path: dist/*.jar
+          if-no-files-found: error
+
+  # Adapters whose compile classpath is a prepared, patched Minecraft runtime.
+  # The runtime is installed on the fly from the official NeoForge installer.
+  neoforge-runtime:
+    name: neoforge-runtime / ${{ matrix.mc }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - mc: '26.1'
+            neoforge: '26.1.2.127'
+            property: neoforge261Runtime
+            module: ':bridge-neoforge-26.1'
+          - mc: '26.1.0'
+            neoforge: '26.1.0.19-beta'
+            property: neoforge2610Runtime
+            module: ':bridge-neoforge-26.1.0'
+          - mc: '26.1.1'
+            neoforge: '26.1.1.15-beta'
+            property: neoforge2611Runtime
+            module: ':bridge-neoforge-26.1.1'
+          - mc: '26.2'
+            neoforge: '26.2.0.95'
+            property: neoforge262Runtime
+            module: ':bridge-neoforge-26.2'
+          - mc: '26.3'
+            neoforge: '26.3.0.113'
+            property: neoforge263Runtime
+            module: ':bridge-neoforge-26.3'
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17 toolchain
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up JDK 21 toolchain
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up JDK 25 toolchain
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Install NeoForge ${{ matrix.neoforge }} runtime
+        run: |
+          RUNTIME="$RUNNER_TEMP/runtime-${{ matrix.neoforge }}"
+          mkdir -p "$RUNTIME"
+          curl -fsSL -o "$RUNNER_TEMP/neoforge-installer.jar" \
+            "https://maven.neoforged.net/releases/net/neoforged/neoforge/${{ matrix.neoforge }}/neoforge-${{ matrix.neoforge }}-installer.jar"
+          java -jar "$RUNNER_TEMP/neoforge-installer.jar" --installServer "$RUNTIME"
+          test -f "$RUNTIME/libraries/net/neoforged/neoforge/${{ matrix.neoforge }}/unix_args.txt"
+          echo "NEO_RUNTIME=$RUNTIME" >> "$GITHUB_ENV"
+
+      - name: Build
+        env:
+          JAVA25_HOME: ${{ env.JAVA_HOME_25_X64 }}
+        run: >
+          ./gradlew $GRADLE_FLAGS
+          -P${{ matrix.property }}=$NEO_RUNTIME
+          -Pjava25Home=$JAVA_HOME_25_X64
+          -Porg.gradle.java.installations.paths=$JAVA_HOME_17_X64,$JAVA_HOME_21_X64,$JAVA_HOME_25_X64
+          ${{ matrix.module }}:jar
+
+      - name: Stage JARs
+        run: |
+          mkdir -p dist
+          find . -type f -name 'mc-bridge-*.jar' -path '*/libs/*' \
+            ! -name '*-sources.jar' ! -name '*-javadoc.jar' -exec cp -v {} dist/ \;
+          ls -l dist
+          test -n "$(ls -A dist)"
+
+      - name: Upload JARs
+        uses: actions/upload-artifact@v4
+        with:
+          name: jars-neoforge-${{ matrix.mc }}
+          path: dist/*.jar
+          if-no-files-found: error
+
+  bundle:
+    name: Bundle all JARs
+    needs: [jars, neoforge-runtime]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all JAR artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: jars-*
+          path: bundle
+          merge-multiple: true
+
+      - name: Checksums
+        run: |
+          cd bundle
+          sha256sum *.jar > SHA256SUMS
+          echo "Packaged $(ls -1 *.jar | wc -l) JAR(s):"
+          cat SHA256SUMS
+
+      - name: Upload bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: mc-bridge-jars
+          path: |
+            bundle/*.jar
+            bundle/SHA256SUMS
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: bundle
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download bundle
+        uses: actions/download-artifact@v4
+        with:
+          name: mc-bridge-jars
+          path: dist
+
+      - name: Create or update release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          ls -l dist
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/*.jar dist/SHA256SUMS --clobber --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create "$TAG" dist/*.jar dist/SHA256SUMS \
+              --repo "$GITHUB_REPOSITORY" --title "$TAG" --generate-notes
+          fi
