@@ -65,7 +65,7 @@ to protocol/MC/loader consistency. Version checks are not authentication. Do not
 For **MCS-managed instances**, do not manually copy or rename this mod: import the release
 using `bridge-artifact`, then call the stopped-instance `ModpackInstanceManager::install_bridge`
 service method. That path verifies compatibility, ownership and integrity and creates the receipt.
-See [artifact lifecycle and protocol](https://gitea.fluix.site/fluix/mcs/src/branch/main/doc/bridge-artifacts-and-protocol.md).
+See [artifact lifecycle and protocol](https://github.com/FluixZhang/mcs/blob/main/doc/bridge-artifacts-and-protocol.md).
 The manual steps below describe an isolated protocol harness or a non-managed test server only.
 
 1. Install the exact NeoForge **20.4.237** dedicated server with Minecraft **1.20.4**.
