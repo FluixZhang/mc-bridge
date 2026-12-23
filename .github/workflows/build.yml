@@ -47,13 +47,13 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Set up JDK 17 toolchain
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
 
       - name: Set up JDK 21 (Gradle)
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'
@@ -115,19 +115,19 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Set up JDK 17 toolchain
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
 
       - name: Set up JDK 21 toolchain
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'
 
       - name: Set up JDK 25 toolchain
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '25'
@@ -146,14 +146,16 @@ jobs:
           echo "NEO_RUNTIME=$RUNTIME" >> "$GITHUB_ENV"
 
       - name: Build
-        env:
-          JAVA25_HOME: ${{ env.JAVA_HOME_25_X64 }}
-        run: >
-          ./gradlew $GRADLE_FLAGS
-          -P${{ matrix.property }}=$NEO_RUNTIME
-          -Pjava25Home=$JAVA_HOME_25_X64
-          -Porg.gradle.java.installations.paths=$JAVA_HOME_17_X64,$JAVA_HOME_21_X64,$JAVA_HOME_25_X64
-          ${{ matrix.module }}:jar
+        run: |
+          # Gradle 8.8 must not run on Java 25 (Groovy rejects class file major 69),
+          # while the 26.x sources are compiled by a forked Java 25 javac.
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          export JAVA25_HOME="$JAVA_HOME_25_X64"
+          ./gradlew $GRADLE_FLAGS \
+            -P${{ matrix.property }}="$NEO_RUNTIME" \
+            -Pjava25Home="$JAVA25_HOME" \
+            -Porg.gradle.java.installations.paths="$JAVA_HOME_17_X64,$JAVA_HOME_21_X64,$JAVA_HOME_25_X64" \
+            ${{ matrix.module }}:jar
 
       - name: Stage JARs
         run: |
